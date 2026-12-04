@@ -6,6 +6,7 @@ import {
   encodeFunctionData,
   http,
   keccak256,
+  nonceManager,
   toHex,
   type Abi,
   type ContractFunctionArgs,
@@ -55,7 +56,8 @@ export function toPrivateKey(k: string): Hex {
   return `0x${h}`;
 }
 
-export const accountOf = (key: string): LocalAccount => privateKeyToAccount(toPrivateKey(key));
+/** a signer; the shared nonce manager keeps sequential sends right even when an RPC node lags */
+export const accountOf = (key: string): LocalAccount => privateKeyToAccount(toPrivateKey(key), { nonceManager });
 
 /** the colony's Sepolia deployer (SEPOLIA_KEY in colony/.env) */
 export function deployerAccount(): LocalAccount {
@@ -144,17 +146,26 @@ export function liveExec(o: { log?: (line: string) => void } = {}): Exec {
   const { publicClient, wallet } = sepoliaClients();
   const wallets = new Map<Address, WalletClient>();
   const trace: TraceStep[] = [];
+  let minBlock = 0n;
   return {
     kind: "live",
     trace,
+    // reads never go behind the last receipt: a load-balanced RPC can answer from a lagging node
     async call(c, from) {
-      try {
-        const r = await publicClient.call({ to: c.to, data: c.data, value: c.value, account: from });
-        return r.data ?? "0x";
-      } catch (e) {
-        const d = revertData(e);
-        if (d) throw new RevertError("call", d);
-        throw e;
+      for (let i = 0; ; i++) {
+        try {
+          const latest = await publicClient.getBlockNumber({ cacheTime: 0 });
+          const r = await publicClient.call({ to: c.to, data: c.data, value: c.value, account: from, blockNumber: latest > minBlock ? latest : minBlock });
+          return r.data ?? "0x";
+        } catch (e) {
+          const d = revertData(e);
+          if (d) throw new RevertError("call", d);
+          if (i < 10 && /header not found|unknown block|block not found|missing trie node|cannot query unfinalized/i.test(String((e as Error)?.message))) {
+            await new Promise((r) => setTimeout(r, 2000));
+            continue;
+          }
+          throw e;
+        }
       }
     },
     async send(from, c, what) {
@@ -170,6 +181,7 @@ export function liveExec(o: { log?: (line: string) => void } = {}): Exec {
       }
       const r = await publicClient.waitForTransactionReceipt({ hash, timeout: 300_000 });
       if (r.status !== "success") throw new RevertError(what, undefined, `reverted on-chain in ${hash}`);
+      if (r.blockNumber > minBlock) minBlock = r.blockNumber;
       trace.push({ what, from: from.address, to: c.to, gasUsed: r.gasUsed, hash });
       o.log?.(`${what}: ${hash}`);
       return { hash, logs: r.logs, gasUsed: r.gasUsed };
@@ -185,29 +197,43 @@ export function liveExec(o: { log?: (line: string) => void } = {}): Exec {
 type SimCall = { from: Address; to: Address; data: Hex; value?: bigint };
 
 /**
- * A dry-run executor: every `send` is appended to a chain of eth_simulateV1 blocks on top of the
- * latest Sepolia block, and the whole chain is re-simulated, so later reads and writes see earlier
- * ones. `sleep` opens a new block with a later timestamp (the commit-reveal wait). Gas is free here
- * (validation off), so unfunded accounts can run the full flow.
+ * A dry-run executor: every `send` is appended to a chain of eth_simulateV1 blocks on top of one
+ * pinned Sepolia block, and the whole chain is re-simulated, so later reads and writes see earlier
+ * ones. Every block has an explicit timestamp (12 s apart; `sleep` opens a later one for the
+ * commit-reveal wait), and every re-run checks that the calls accepted before still succeed. Gas
+ * is free here (validation off), so unfunded accounts can run the full flow.
  */
 export function simExec(o: { publicClient?: PublicClient; log?: (line: string) => void } = {}): Exec {
   const pc = o.publicClient ?? sepoliaClients().publicClient;
-  const blocks: { time?: bigint; calls: SimCall[] }[] = [{ calls: [] }];
+  const blocks: { time: bigint; calls: SimCall[] }[] = [];
   const trace: TraceStep[] = [];
+  let base: { number: bigint; timestamp: bigint } | undefined;
   const run = async (extra?: SimCall) => {
+    if (!base) {
+      const b = await pc.getBlock({ blockTag: "latest" });
+      base = { number: b.number, timestamp: b.timestamp };
+      blocks.push({ time: b.timestamp + 12n, calls: [] });
+    }
     const last = blocks.length - 1;
     const res = await pc.simulateBlocks({
+      blockNumber: base.number,
       blocks: blocks.map((b, i) => ({
-        ...(b.time !== undefined ? { blockOverrides: { time: b.time } } : {}),
+        blockOverrides: { time: b.time },
         calls: [...b.calls, ...(i === last && extra ? [extra] : [])].map((c) => ({ account: c.from, to: c.to, data: c.data, value: c.value })),
       })),
     });
+    // the chain must replay exactly as it was accepted
+    res.forEach((b, i) =>
+      b.calls.slice(0, blocks[i].calls.length).forEach((c, j) => {
+        if (c.status !== "success") throw new RevertError(`replay of block ${i} call ${j}`, c.data);
+      }),
+    );
     return res;
   };
   const lastCall = (res: Awaited<ReturnType<typeof run>>) => res[res.length - 1].calls[res[res.length - 1].calls.length - 1];
   const now = async () => {
-    const res = await run();
-    return res[res.length - 1].timestamp;
+    if (!blocks.length) await run();
+    return blocks[blocks.length - 1].time;
   };
   return {
     kind: "sim",
@@ -232,7 +258,7 @@ export function simExec(o: { publicClient?: PublicClient; log?: (line: string) =
     now,
     async sleep(seconds) {
       const t = await now();
-      blocks.push({ time: t + BigInt(Math.ceil(seconds)), calls: [] });
+      blocks.push({ time: t + BigInt(Math.max(1, Math.ceil(seconds))), calls: [] });
     },
     balance: (a) => pc.getBalance({ address: a }),
   };
