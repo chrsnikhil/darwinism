@@ -9,7 +9,7 @@ function fakeEngine() {
   const events = Object.assign(new EventEmitter(), { recent: [{ v: 1, kind: "birth", at: "t0", agent: "watcher-1" } as ColonyEvent] });
   const e: EngineLike & { events: typeof events } = {
     events,
-    view: () => ({ agents: [{ name: "watcher-1" }], laws: { rent: 0.02 }, nursery: { curve: [] }, approvals: [{ id: "0.0.5", status: "pending" }] }),
+    view: () => ({ colony: { name: "c", network: "testnet" }, agents: [{ name: "watcher-1", species: "watcher", alive: true, gen: 0, dna: "abcd1234", id: "0.0.7", evm: "0x07" }], laws: { rent: 0.02 }, nursery: { curve: [] }, approvals: [{ id: "0.0.5", status: "pending" }] }),
     approve: async (id) => { if (id !== "0.0.5") throw new Error("no such pending approval"); return { id, status: "approved" }; },
     deny: async (id) => ({ id, status: "denied" }),
     signalPreview: () => ({ age: 3 }),
@@ -68,5 +68,17 @@ test("owner actions need the owner's token when one is set", async () => {
   assert.equal((await fetch(`${base}/approve/0.0.5`, { method: "POST" })).status, 401);
   assert.equal((await fetch(`${base}/approve/0.0.5`, { method: "POST", headers: { authorization: "Bearer secret" } })).status, 200);
   assert.equal((await fetch(`${base}/state`)).status, 200);
+  s.close();
+});
+
+test("every agent publishes an A2A card and an ERC-8004 registration file", async () => {
+  const { s, base } = await listen(fakeEngine());
+  const card: any = await (await fetch(`${base}/agents/watcher-1/card.json`)).json();
+  assert.equal(card.name, "watcher-1");
+  assert.ok(card.skills.length >= 1);
+  const reg: any = await (await fetch(`${base}/agents/watcher-1/registration.json`)).json();
+  assert.match(reg.type, /eip-8004/);
+  assert.ok(reg.endpoints.some((e: any) => e.name === "A2A"));
+  assert.equal((await fetch(`${base}/agents/nobody/card.json`)).status, 404);
   s.close();
 });

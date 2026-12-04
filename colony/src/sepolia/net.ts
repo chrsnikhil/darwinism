@@ -2,10 +2,15 @@ import {
   createPublicClient,
   createWalletClient,
   decodeErrorResult,
+  decodeFunctionResult,
+  encodeFunctionData,
   http,
   keccak256,
   toHex,
   type Abi,
+  type ContractFunctionArgs,
+  type ContractFunctionName,
+  type ContractFunctionReturnType,
   type Address,
   type Hex,
   type LocalAccount,
@@ -200,6 +205,10 @@ export function simExec(o: { publicClient?: PublicClient; log?: (line: string) =
     return res;
   };
   const lastCall = (res: Awaited<ReturnType<typeof run>>) => res[res.length - 1].calls[res[res.length - 1].calls.length - 1];
+  const now = async () => {
+    const res = await run();
+    return res[res.length - 1].timestamp;
+  };
   return {
     kind: "sim",
     trace,
@@ -220,12 +229,9 @@ export function simExec(o: { publicClient?: PublicClient; log?: (line: string) =
       o.log?.(`${what}: simulated, ${r.gasUsed} gas`);
       return { hash, logs: r.logs ?? [], gasUsed: r.gasUsed };
     },
-    async now() {
-      const res = await run();
-      return res[res.length - 1].timestamp;
-    },
+    now,
     async sleep(seconds) {
-      const t = await this.now();
+      const t = await now();
       blocks.push({ time: t + BigInt(Math.ceil(seconds)), calls: [] });
     },
     balance: (a) => pc.getBalance({ address: a }),
@@ -235,3 +241,23 @@ export function simExec(o: { publicClient?: PublicClient; log?: (line: string) =
 let shared: Exec | undefined;
 /** the live executor used when a caller passes none */
 export const defaultExec = (): Exec => (shared ??= liveExec());
+
+/** options every write takes: an executor (default live) and the deployer (default SEPOLIA_KEY) */
+export type Opts = { exec?: Exec; deployer?: LocalAccount };
+export type Ctx = { exec: Exec; me: LocalAccount };
+export const ctxOf = (o: Opts = {}): Ctx => ({ exec: o.exec ?? defaultExec(), me: o.deployer ?? deployerAccount() });
+
+/** a typed view call through an executor (so reads see simulated state in sim mode) */
+export async function read<const A extends Abi, F extends ContractFunctionName<A, "pure" | "view">>(
+  exec: Exec,
+  address: Address,
+  abi: A,
+  functionName: F,
+  args: ContractFunctionArgs<A, "pure" | "view", F>,
+): Promise<ContractFunctionReturnType<A, "pure" | "view", F>> {
+  const data = encodeFunctionData({ abi, functionName, args } as any);
+  const out = await exec.call({ to: address, data });
+  return decodeFunctionResult({ abi, functionName, data: out } as any) as ContractFunctionReturnType<A, "pure" | "view", F>;
+}
+
+export const sameAddr = (a?: string | null, b?: string | null) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
