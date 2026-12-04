@@ -30,15 +30,20 @@ decision). In order of urgency.
 - **Plug the iPhone in and unlock it.** The free install expires about 8 Dec; reinstall:
   `wsl -d Ubuntu-24.04 -- bash -l /mnt/c/Users/chrsn/Desktop/agent-os/app/run.sh`.
 - **Point the app at the engine:** Settings, colony URL = `http://<laptop LAN IP>:8790` (or the
-  Tailscale IP `100.71.192.6` with Tailscale on the phone).
+  Tailscale IP `100.71.192.6` with Tailscale on the phone), and the owner token (`OWNER_TOKEN` in
+  `colony/.env`). iOS asks for Local Network permission the first time; allow it.
+- **Check every window once:** `python app/tools/design_review.py out/` with the app open (it pulls a
+  picture of each colony window over USB); the windows have never been drawn on a device yet.
 - **Run the colony at demo pace** while recording:
   `REPLAY=1 DEMO_LAWS=1 TICK_SECONDS=60 node --import tsx src/main.ts`
 - **Make the public link** for outsiders and the web page: a Cloudflare quick tunnel
   (`cloudflared tunnel --url http://localhost:8790`) or Tailscale Funnel, then set `PUBLIC_URL`.
   Post the `/signal` endpoint in the Hedera and ETHGlobal Discords so other teams' agents buy from
   News Reader (Most Profitable needs outside revenue).
-- **Deploy the web page:** `cd web && vercel --prod` (static), then put its URL and `?engine=` /
-  `?topic=0.0.11729817` in SUBMISSION.md.
+- **Deploy the web page (I could not: the deploy was blocked by my permission settings):**
+  `cd web && vercel link --yes --project agent-os-colony && vercel deploy --prod --yes`. It reads the
+  colony's HCS log by default (no engine needed); with a public https engine URL set in
+  `web/config.js` it goes live. Put the URL in SUBMISSION.md.
 
 ## 3. Real money (optional, your call)
 
