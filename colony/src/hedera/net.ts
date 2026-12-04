@@ -2,14 +2,11 @@ import { AccountId, Client, PrivateKey } from "@hiero-ledger/sdk";
 import { cfg, MIRROR } from "../config.ts";
 import { getJson } from "../retry.ts";
 
-/** a DER or raw-hex ECDSA key */
+/** a raw-hex ECDSA key (64 hex characters, optional 0x) or a DER-encoded key */
 export function parseKey(s: string): PrivateKey {
-  const k = s.trim();
-  try {
-    return PrivateKey.fromStringDer(k);
-  } catch {
-    return PrivateKey.fromStringECDSA(k);
-  }
+  const k = s.trim().replace(/^0x/, "");
+  if (/^[0-9a-fA-F]{64}$/.test(k)) return PrivateKey.fromStringECDSA(k);
+  return PrivateKey.fromStringDer(k);
 }
 
 /** an account we can sign for */

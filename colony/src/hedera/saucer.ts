@@ -62,7 +62,7 @@ export async function swap(agent: Signer & { evm: string }, from: "HBAR" | "USDC
     const minOut = (expected * BigInt(Math.round((1 - slippage) * 10_000))) / 10_000n;
     const deadline = Math.floor(Date.now() / 1000) + 600;
     let data: string;
-    let tx = new ContractExecuteTransaction().setContractId(ContractId.fromString(SAUCER.router)).setGas(from === "HBAR" ? 400_000 : 500_000);
+    let tx = new ContractExecuteTransaction().setContractId(ContractId.fromString(SAUCER.router)).setGas(1_200_000);
     if (from === "HBAR") {
       data = ROUTER_ABI.encodeFunctionData("multicall", [[
         ROUTER_ABI.encodeFunctionData("exactInput", [{ path: pathFor("HBAR"), recipient: agent.evm, deadline, amountIn, amountOutMinimum: minOut }]),
@@ -79,7 +79,15 @@ export async function swap(agent: Signer & { evm: string }, from: "HBAR" | "USDC
     }
     const resp = await tx.setFunctionParameters(ethers.getBytes(data)).execute(c);
     const rec = await resp.getRecord(c);
-    const outUnits = Number(expected);
+    // the real amount out is the first multicall result (exactInput's return value)
+    let outUnits = Number(expected);
+    try {
+      const raw = rec.contractFunctionResult?.bytes;
+      if (raw?.length) {
+        const [results] = ROUTER_ABI.decodeFunctionResult("multicall", raw);
+        outUnits = Number(ethers.AbiCoder.defaultAbiCoder().decode(["uint256"], results[0])[0]);
+      }
+    } catch { /* keep the quote */ }
     return {
       ok: true,
       out: outUnits / (from === "HBAR" ? 10 ** SAUCER.usdcDecimals : 1e8),

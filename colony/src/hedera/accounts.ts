@@ -1,5 +1,5 @@
 import {
-  AccountBalanceQuery, AccountCreateTransaction, AccountDeleteTransaction, AccountId, Hbar, HbarUnit,
+  AccountCreateTransaction, AccountDeleteTransaction, AccountId, Hbar, HbarUnit,
   PrivateKey, TokenDissociateTransaction, TokenId, TransferTransaction,
 } from "@hiero-ledger/sdk";
 import { clientFor, mirror, type Signer } from "./net.ts";
@@ -24,18 +24,15 @@ export async function createAccount(payer: Signer, hbar: number, memo = ""): Pro
   return { id, evm: "0x" + key.publicKey.toEvmAddress(), key: key.toStringRaw() };
 }
 
-/** HBAR from the network (instant), tokens from the mirror node (a few seconds behind) */
-export async function balances(payer: Signer, id: string): Promise<{ hbar: number; tokens: Record<string, number> }> {
-  const c = clientFor(payer);
-  const b = await retry(() => new AccountBalanceQuery().setAccountId(id).execute(c));
+/**
+ * Balances from the mirror node (a few seconds behind consensus; the SDK's balance query is
+ * deprecated). Tokens are in their smallest unit.
+ */
+export async function balances(_payer: Signer | null, id: string): Promise<{ hbar: number; tokens: Record<string, number> }> {
+  const a = await mirror<{ balance: { balance: number; tokens: { token_id: string; balance: number }[] } }>(`/accounts/${id}`);
   const tokens: Record<string, number> = {};
-  try {
-    const t = await mirror<{ tokens: { token_id: string; balance: number }[] }>(`/accounts/${id}/tokens?limit=50`);
-    for (const x of t.tokens) tokens[x.token_id] = x.balance;
-  } catch {
-    /* the mirror can lag or rate-limit; HBAR is what matters most */
-  }
-  return { hbar: b.hbars.to(HbarUnit.Hbar).toNumber(), tokens };
+  for (const x of a.balance.tokens) tokens[x.token_id] = x.balance;
+  return { hbar: a.balance.balance / 1e8, tokens };
 }
 
 /** HBAR transfer, `from` signs */
