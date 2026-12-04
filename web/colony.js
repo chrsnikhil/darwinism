@@ -322,6 +322,14 @@ export function reconstruct(events, opts = {}) {
         if (a.id) byAccount.set(a.id, a);
         break;
       }
+      case "name": {
+        // the agent's ENS name and ERC-8004 identity, given once the Sepolia side named it
+        const a = agentOf(e);
+        if (!a) break;
+        if (e.ens) a.ens = String(e.ens);
+        if (e.erc8004 != null) a.erc8004 = String(e.erc8004);
+        break;
+      }
       case "death": {
         const a = agentOf(e);
         if (!a) break;

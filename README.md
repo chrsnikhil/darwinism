@@ -94,11 +94,15 @@ Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
 cd colony
 npm install
 cp .env.example .env        # OPERATOR_ID/OPERATOR_KEY: a Hedera testnet account (portal.hedera.com)
-npm test                    # 37 unit tests; LIVE=1 / GOV=1 add the live Hedera and Bloxchain checks
+npm test                    # 52 unit tests; LIVE=1 / GOV=1 add the live Hedera and Bloxchain checks
 npx tsx scripts/nursery.ts  # breed on real history, see the curve
 node --import tsx src/main.ts --genesis      # create the colony and run it (API on :8790)
 REPLAY=1 DEMO_LAWS=1 TICK_SECONDS=60 node --import tsx src/main.ts   # time-lapse demo pace
 npx tsx scripts/sepolia-setup.ts --demo      # Bloxchain + ColonyLaws on Sepolia (needs Sepolia ETH)
+npx tsx scripts/ens-setup.ts                 # the colony's ENS name and every agent's subname + ERC-8004 identity
+npx tsx scripts/ens-check.ts                 # the whole ENS flow, dry-run against live Sepolia (no ETH needed)
+npx tsx scripts/simulate.ts                  # a fast offline colony on real prices (tune the laws)
+npx tsx scripts/receipts.ts                  # docs/receipts.md from the colony's own HCS log
 ```
 
 The brain: `BRAIN=anthropic` (uses `ANTHROPIC_API_KEY`) or `BRAIN=openai` with `LLM_BASE_URL`,

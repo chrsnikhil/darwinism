@@ -250,3 +250,14 @@ test("decodeMirror: page by page, a chunk group split across pages", () => {
   assert.equal(r2.events[0].kind, "nursery");
   assert.equal(r2.events[0].curve.length, 3);
 });
+
+test("name events attach the ENS name and ERC-8004 id", async () => {
+  const { reconstruct } = await import("../colony.js");
+  const s = reconstruct([
+    { v: 1, kind: "birth", at: "t0", agent: "watcher-1", species: "watcher", gen: 0, parents: [], account: "0.0.7", genes: "size=0.2;trend=0.5;lookback=6;trigger=1;newsTrust=0.3;hold=10;stop=2;take=5;thinkRate=20;caution=0.5" },
+    { v: 1, kind: "name", at: "t1", agent: "watcher-1", ens: "watcher-1.agentoscolony.eth", erc8004: "11607" },
+  ]);
+  const a = s.agents.find((x) => x.name === "watcher-1");
+  assert.equal(a.ens, "watcher-1.agentoscolony.eth");
+  assert.equal(a.erc8004, "11607");
+});

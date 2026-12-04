@@ -116,7 +116,11 @@ export function wireFamily(events: Events, keys: Keystore, getColony: () => Colo
     if (!family.ready) return;
     if (e.kind === "birth") {
       const k = keyOf(String(e.agent));
-      if (k) run(`birth ${e.agent}`, () => family.onBirth(k.a, k.key, base));
+      if (k) run(`birth ${e.agent}`, async () => {
+        const info = await family.onBirth(k.a, k.key, base);
+        // logged on HCS too, so the web page can show names without the engine
+        await events.record("name", { agent: k.a.name, ens: info.name, erc8004: info.agentId, resolver: info.resolver, chain: "sepolia" });
+      });
     } else if (e.kind === "death") {
       run(`death ${e.agent}`, () => family.onDeath(String(e.agent), String(e.cause ?? "")));
     } else if (e.kind === "books" && ++books % 2 === 0) {

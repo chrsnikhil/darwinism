@@ -74,7 +74,8 @@ Every event is `{ v: 1, kind, at, agent?, seq? }` plus:
 | `sale` | `buyer, outsider, hbar, tx` |
 | `books` | every 5 ticks: `price, agents: [{agent, account, energy, fitness, rent, thoughts, trades, sales, dna}]` |
 | `blocked` | an action rejected on-chain (Bloxchain): `what, error, tx` |
-| `law` | a law proposal or change |
+| `law` | a law proposal or change: `key, from, to, by, status` |
+| `name` | the agent got its ENS name: `ens, erc8004, resolver, chain` |
 
 Transaction ids look like `0.0.N@seconds.nanos`; on HashScan use `https://hashscan.io/testnet/transaction/<id>`.
 Reading the topic without the engine: `GET {mirror}/api/v1/topics/{topic}/messages?order=desc&limit=100`, base64 `message`.
