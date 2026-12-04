@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# xtool, with the iPhone relay running and xtool pointed at it.
+export USBMUXD_SOCKET_ADDRESS=127.0.0.1:27015
+/usr/local/bin/iphone-relay || exit 1
+exec /usr/local/bin/xtool "$@"

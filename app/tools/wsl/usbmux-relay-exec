@@ -1,0 +1,3 @@
+#!/bin/sh
+# One relayed connection: hand stdin/stdout to the Windows-side relay (see iphone-relay).
+exec python.exe "C:/Users/chrsn/Desktop/ARCA/agent-os-ar/tools/usbmux_relay.py"

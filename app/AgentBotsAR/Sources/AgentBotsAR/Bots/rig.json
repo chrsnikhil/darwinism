@@ -1,0 +1,904 @@
+{
+ "units": "metres, Y up, the character faces +Z",
+ "eulerOrder": "XYZ (three.js): q = qx * qy * qz",
+ "conventions": "shoulder/hip x<0 swings forward; shoulderL z>0 raises the left arm sideways (mirrored on R); elbow x<0 bends; knee x>0 bends; body x>0 leans forward; face x>0 looks down, y>0 turns to its left (+X)",
+ "constants": {
+  "BODY_Y": 0.14,
+  "SOLE": [
+   [
+    0,
+    -0.034,
+    -0.035
+   ],
+   [
+    0,
+    -0.034,
+    0.07
+   ]
+  ]
+ },
+ "expressions": {
+  "neutral": {
+   "lid": [
+    0.12,
+    0.12
+   ],
+   "browY": 0,
+   "tilt": 0,
+   "pupil": 1,
+   "mouth": "smallsmile"
+  },
+  "happy": {
+   "glyph": "happy",
+   "browY": 0.01,
+   "tilt": 0,
+   "mouth": "grin"
+  },
+  "love": {
+   "glyph": "love",
+   "browY": 0.012,
+   "tilt": 0.1,
+   "mouth": "smile"
+  },
+  "surprised": {
+   "lid": [
+    0,
+    0
+   ],
+   "browY": 0.022,
+   "tilt": 0.05,
+   "pupil": 0.7,
+   "mouth": "o"
+  },
+  "dizzy": {
+   "glyph": "dizzy",
+   "browY": 0.006,
+   "tilt": 0.2,
+   "mouth": "wave"
+  },
+  "oof": {
+   "glyph": "oof",
+   "browY": -0.004,
+   "tilt": -0.3,
+   "mouth": "o"
+  },
+  "sleepy": {
+   "lid": [
+    0.72,
+    0.72
+   ],
+   "browY": -0.006,
+   "tilt": 0,
+   "pupil": 1,
+   "mouth": "flat"
+  },
+  "sad": {
+   "lid": [
+    0.35,
+    0.35
+   ],
+   "browY": 0.006,
+   "tilt": 0.45,
+   "pupil": 1.05,
+   "mouth": "frown"
+  },
+  "focus": {
+   "lid": [
+    0.3,
+    0.3
+   ],
+   "browY": -0.004,
+   "tilt": -0.18,
+   "pupil": 1,
+   "mouth": "flat"
+  },
+  "think": {
+   "lid": [
+    0.3,
+    0.12
+   ],
+   "browY": 0.004,
+   "tilt": -0.15,
+   "pupil": 1,
+   "mouth": "side",
+   "browAsym": 0.016
+  },
+  "wink": {
+   "lid": [
+    1,
+    0.08
+   ],
+   "browY": 0.008,
+   "tilt": 0,
+   "pupil": 1,
+   "mouth": "grin"
+  },
+  "listen": {
+   "lid": [
+    0,
+    0
+   ],
+   "browY": 0.014,
+   "tilt": 0.1,
+   "pupil": 1.15,
+   "mouth": "osmall"
+  },
+  "squint": {
+   "lid": [
+    0.6,
+    0.6
+   ],
+   "browY": -0.004,
+   "tilt": -0.2,
+   "pupil": 1,
+   "mouth": "flat"
+  }
+ },
+ "characters": [
+  {
+   "id": "watcher",
+   "shape": "bean",
+   "topY": 0.755,
+   "faceY": 0.57,
+   "params": {
+    "bodyY": 0.14,
+    "hipY": 0.17,
+    "height": 0.615,
+    "faceY": 0.43,
+    "mouthY": -0.1,
+    "eyeX": 0.066,
+    "shoulderX": 0.19782,
+    "shoulderY": 0.25,
+    "slide": true,
+    "spots": {
+     "phone": [
+      0,
+      0.18,
+      0.25387
+     ],
+     "cash": [
+      0.05,
+      0.17,
+      0.26402
+     ],
+     "paper": [
+      0,
+      0.18,
+      0.31324
+     ],
+     "binoL": [
+      0.05,
+      0.425,
+      0.20648
+     ],
+     "binoR": [
+      -0.05,
+      0.425,
+      0.20648
+     ]
+    }
+   },
+   "joints": [
+    {
+     "name": "hipL",
+     "parent": null,
+     "rest": [
+      0.075,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "kneeL",
+     "parent": "hipL",
+     "rest": [
+      0,
+      -0.08,
+      0
+     ]
+    },
+    {
+     "name": "ankleL",
+     "parent": "kneeL",
+     "rest": [
+      0,
+      -0.06,
+      0
+     ]
+    },
+    {
+     "name": "hipR",
+     "parent": null,
+     "rest": [
+      -0.075,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "kneeR",
+     "parent": "hipR",
+     "rest": [
+      0,
+      -0.08,
+      0
+     ]
+    },
+    {
+     "name": "ankleR",
+     "parent": "kneeR",
+     "rest": [
+      0,
+      -0.06,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "parent": null,
+     "rest": [
+      0,
+      0.14,
+      0
+     ]
+    },
+    {
+     "name": "top",
+     "parent": "body",
+     "rest": [
+      0,
+      0.615,
+      0
+     ]
+    },
+    {
+     "name": "face",
+     "parent": "body",
+     "rest": [
+      0,
+      0.43,
+      0
+     ]
+    },
+    {
+     "name": "eyeR",
+     "parent": "face",
+     "rest": [
+      -0.066,
+      0,
+      0.13782
+     ]
+    },
+    {
+     "name": "pupilR",
+     "parent": "eyeR",
+     "rest": [
+      0,
+      0,
+      0.02
+     ]
+    },
+    {
+     "name": "eyeL",
+     "parent": "face",
+     "rest": [
+      0.066,
+      0,
+      0.13782
+     ]
+    },
+    {
+     "name": "pupilL",
+     "parent": "eyeL",
+     "rest": [
+      0,
+      0,
+      0.02
+     ]
+    },
+    {
+     "name": "shoulderL",
+     "parent": "body",
+     "rest": [
+      0.19782,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "elbowL",
+     "parent": "shoulderL",
+     "rest": [
+      0,
+      -0.085,
+      0
+     ]
+    },
+    {
+     "name": "handL",
+     "parent": "elbowL",
+     "rest": [
+      0,
+      -0.075,
+      0
+     ]
+    },
+    {
+     "name": "shoulderR",
+     "parent": "body",
+     "rest": [
+      -0.19782,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "elbowR",
+     "parent": "shoulderR",
+     "rest": [
+      0,
+      -0.085,
+      0
+     ]
+    },
+    {
+     "name": "handR",
+     "parent": "elbowR",
+     "rest": [
+      0,
+      -0.075,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newsreader",
+   "shape": "block",
+   "topY": 0.7,
+   "faceY": 0.52,
+   "params": {
+    "bodyY": 0.14,
+    "hipY": 0.17,
+    "height": 0.56,
+    "faceY": 0.38,
+    "mouthY": -0.1,
+    "eyeX": 0.078,
+    "shoulderX": 0.188,
+    "shoulderY": 0.28,
+    "slide": false,
+    "spots": {
+     "phone": [
+      0,
+      0.21,
+      0.22
+     ],
+     "cash": [
+      0.05,
+      0.2,
+      0.23
+     ],
+     "paper": [
+      0,
+      0.13,
+      0.28
+     ],
+     "binoL": [
+      0.05,
+      0.375,
+      0.2
+     ],
+     "binoR": [
+      -0.05,
+      0.375,
+      0.2
+     ]
+    }
+   },
+   "joints": [
+    {
+     "name": "hipL",
+     "parent": null,
+     "rest": [
+      0.085,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "kneeL",
+     "parent": "hipL",
+     "rest": [
+      0,
+      -0.08,
+      0
+     ]
+    },
+    {
+     "name": "ankleL",
+     "parent": "kneeL",
+     "rest": [
+      0,
+      -0.06,
+      0
+     ]
+    },
+    {
+     "name": "hipR",
+     "parent": null,
+     "rest": [
+      -0.085,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "kneeR",
+     "parent": "hipR",
+     "rest": [
+      0,
+      -0.08,
+      0
+     ]
+    },
+    {
+     "name": "ankleR",
+     "parent": "kneeR",
+     "rest": [
+      0,
+      -0.06,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "parent": null,
+     "rest": [
+      0,
+      0.14,
+      0
+     ]
+    },
+    {
+     "name": "top",
+     "parent": "body",
+     "rest": [
+      0,
+      0.56,
+      0
+     ]
+    },
+    {
+     "name": "face",
+     "parent": "body",
+     "rest": [
+      0,
+      0.38,
+      0
+     ]
+    },
+    {
+     "name": "eyeR",
+     "parent": "face",
+     "rest": [
+      -0.078,
+      0,
+      0.142
+     ]
+    },
+    {
+     "name": "pupilR",
+     "parent": "eyeR",
+     "rest": [
+      0,
+      0,
+      0.02
+     ]
+    },
+    {
+     "name": "eyeL",
+     "parent": "face",
+     "rest": [
+      0.078,
+      0,
+      0.142
+     ]
+    },
+    {
+     "name": "pupilL",
+     "parent": "eyeL",
+     "rest": [
+      0,
+      0,
+      0.02
+     ]
+    },
+    {
+     "name": "shoulderL",
+     "parent": "body",
+     "rest": [
+      0.188,
+      0.28,
+      0
+     ]
+    },
+    {
+     "name": "elbowL",
+     "parent": "shoulderL",
+     "rest": [
+      0,
+      -0.085,
+      0
+     ]
+    },
+    {
+     "name": "handL",
+     "parent": "elbowL",
+     "rest": [
+      0,
+      -0.075,
+      0
+     ]
+    },
+    {
+     "name": "shoulderR",
+     "parent": "body",
+     "rest": [
+      -0.188,
+      0.28,
+      0
+     ]
+    },
+    {
+     "name": "elbowR",
+     "parent": "shoulderR",
+     "rest": [
+      0,
+      -0.085,
+      0
+     ]
+    },
+    {
+     "name": "handR",
+     "parent": "elbowR",
+     "rest": [
+      0,
+      -0.075,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swapper",
+   "shape": "wedge",
+   "topY": 0.82,
+   "faceY": 0.39,
+   "params": {
+    "bodyY": 0.14,
+    "hipY": 0.17,
+    "height": 0.68,
+    "faceY": 0.25,
+    "mouthY": -0.132,
+    "eyeX": 0.062,
+    "shoulderX": 0.22123,
+    "shoulderY": 0.17,
+    "slide": false,
+    "spots": {
+     "phone": [
+      0,
+      0.1,
+      0.25
+     ],
+     "cash": [
+      0.05,
+      0.09,
+      0.26
+     ],
+     "paper": [
+      0,
+      0,
+      0.31
+     ],
+     "binoL": [
+      0.05,
+      0.245,
+      0.23
+     ],
+     "binoR": [
+      -0.05,
+      0.245,
+      0.23
+     ]
+    }
+   },
+   "joints": [
+    {
+     "name": "hipL",
+     "parent": null,
+     "rest": [
+      0.09,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "kneeL",
+     "parent": "hipL",
+     "rest": [
+      0,
+      -0.08,
+      0
+     ]
+    },
+    {
+     "name": "ankleL",
+     "parent": "kneeL",
+     "rest": [
+      0,
+      -0.06,
+      0
+     ]
+    },
+    {
+     "name": "hipR",
+     "parent": null,
+     "rest": [
+      -0.09,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "kneeR",
+     "parent": "hipR",
+     "rest": [
+      0,
+      -0.08,
+      0
+     ]
+    },
+    {
+     "name": "ankleR",
+     "parent": "kneeR",
+     "rest": [
+      0,
+      -0.06,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "parent": null,
+     "rest": [
+      0,
+      0.14,
+      0
+     ]
+    },
+    {
+     "name": "top",
+     "parent": "body",
+     "rest": [
+      0,
+      0.68,
+      0
+     ]
+    },
+    {
+     "name": "face",
+     "parent": "body",
+     "rest": [
+      0,
+      0.25,
+      0
+     ]
+    },
+    {
+     "name": "eyeR",
+     "parent": "face",
+     "rest": [
+      -0.062,
+      0,
+      0.172
+     ]
+    },
+    {
+     "name": "pupilR",
+     "parent": "eyeR",
+     "rest": [
+      0,
+      0,
+      0.02
+     ]
+    },
+    {
+     "name": "eyeL",
+     "parent": "face",
+     "rest": [
+      0.062,
+      0,
+      0.172
+     ]
+    },
+    {
+     "name": "pupilL",
+     "parent": "eyeL",
+     "rest": [
+      0,
+      0,
+      0.02
+     ]
+    },
+    {
+     "name": "shoulderL",
+     "parent": "body",
+     "rest": [
+      0.22123,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "elbowL",
+     "parent": "shoulderL",
+     "rest": [
+      0,
+      -0.085,
+      0
+     ]
+    },
+    {
+     "name": "handL",
+     "parent": "elbowL",
+     "rest": [
+      0,
+      -0.075,
+      0
+     ]
+    },
+    {
+     "name": "shoulderR",
+     "parent": "body",
+     "rest": [
+      -0.22123,
+      0.17,
+      0
+     ]
+    },
+    {
+     "name": "elbowR",
+     "parent": "shoulderR",
+     "rest": [
+      0,
+      -0.085,
+      0
+     ]
+    },
+    {
+     "name": "handR",
+     "parent": "elbowR",
+     "rest": [
+      0,
+      -0.075,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "bots": [
+  {
+   "id": "watcher",
+   "name": "Watcher",
+   "code": "WT",
+   "ens": "watcher.chris.eth",
+   "color": "#57a8f2",
+   "color2": "#1d4f86",
+   "shape": "bean",
+   "pitch": 1.35,
+   "role": "I watch your ETH on Optimism and shout when the price moves.",
+   "station": [
+    -1.05,
+    0,
+    0.05
+   ],
+   "tasks": [
+    {
+     "title": "Watch ETH on Optimism",
+     "kind": "scan",
+     "steps": [
+      "Connect to Optimism",
+      "Read your ETH balance",
+      "Check the price feed",
+      "Compare with your alert",
+      "Report back"
+     ]
+    },
+    {
+     "title": "Hire a news agent",
+     "kind": "phone",
+     "steps": [
+      "Look up agents in ENS",
+      "Pay 0.02 HBAR over x402",
+      "Wait for the summary"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newsreader",
+   "name": "News Reader",
+   "code": "NR",
+   "ens": "newsreader.agentmarket.eth",
+   "color": "#f4a65c",
+   "color2": "#7a4510",
+   "shape": "block",
+   "pitch": 1.1,
+   "role": "I read crypto news for other agents. They pay me per summary.",
+   "station": [
+    0,
+    0,
+    -0.3
+   ],
+   "tasks": [
+    {
+     "title": "Summarise ETH news",
+     "kind": "read",
+     "steps": [
+      "Fetch 40 news feeds",
+      "Drop the duplicates",
+      "Score the mood",
+      "Write the summary"
+     ]
+    },
+    {
+     "title": "Check the mood on X",
+     "kind": "phone",
+     "steps": [
+      "Collect recent posts",
+      "Filter out bots",
+      "Score the mood"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swapper",
+   "name": "Swapper",
+   "code": "SW",
+   "ens": "swapper.chris.eth",
+   "color": "#5ccf8d",
+   "color2": "#17633a",
+   "shape": "wedge",
+   "pitch": 0.9,
+   "role": "I trade in the agents-only Uniswap pool, inside the limits you set.",
+   "station": [
+    1.05,
+    0,
+    0.05
+   ],
+   "tasks": [
+    {
+     "title": "Rebalance into USDC",
+     "kind": "count",
+     "steps": [
+      "Get a quote from the pool",
+      "Check the agents-only hook",
+      "Ask the OS to sign",
+      "Confirm on Sepolia"
+     ]
+    },
+    {
+     "title": "Top up gas money",
+     "kind": "phone",
+     "steps": [
+      "Check the gas balance",
+      "Swap 5 USDC for ETH",
+      "Confirm the swap"
+     ]
+    }
+   ]
+  }
+ ]
+}

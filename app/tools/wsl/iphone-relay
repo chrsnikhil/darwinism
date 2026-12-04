@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Make the iPhone reachable from WSL: listen on 127.0.0.1:27015 and pass each connection
+# to Windows' Apple Devices service through a tiny Python relay run via interop.
+if ss -ltn 2>/dev/null | grep -q '127.0.0.1:27015 '; then exit 0; fi
+nohup socat TCP-LISTEN:27015,bind=127.0.0.1,reuseaddr,fork EXEC:/usr/local/bin/usbmux-relay-exec >/tmp/iphone-relay.log 2>&1 &
+for _ in 1 2 3 4 5 6 7 8 9 10; do ss -ltn | grep -q '127.0.0.1:27015 ' && exit 0; sleep 0.1; done
+echo "iphone-relay: socat did not start (see /tmp/iphone-relay.log)" >&2
+exit 1
