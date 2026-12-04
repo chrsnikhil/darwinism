@@ -1,0 +1,56 @@
+import { PrivateKey, TopicCreateTransaction, TopicId, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
+import { clientFor, mirror, type Signer } from "./net.ts";
+import { retry } from "../retry.ts";
+
+export async function createTopic(payer: Signer, memo: string, submitKey?: PrivateKey): Promise<string> {
+  const c = clientFor(payer);
+  const t = new TopicCreateTransaction().setTopicMemo(memo.slice(0, 100));
+  if (submitKey) t.setSubmitKey(submitKey.publicKey);
+  const r = await retry(async () => (await t.execute(c)).getReceipt(c));
+  return r.topicId!.toString();
+}
+
+/** one JSON message; returns its sequence number. Large messages are chunked by the SDK. */
+export async function publish(payer: Signer, topicId: string, msg: object, submitKey?: PrivateKey): Promise<number> {
+  const c = clientFor(payer);
+  const body = JSON.stringify(msg);
+  let tx = new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(body).setMaxChunks(20);
+  if (submitKey) tx = await tx.freezeWith(c).sign(submitKey);
+  const resp = await retry(() => tx.execute(c));
+  const r = await resp.getReceipt(c);
+  return Number(r.topicSequenceNumber);
+}
+
+export type TopicMessage = { seq: number; at: string; body: any };
+
+/** messages after `sinceSeq`, oldest first, from the mirror node (chunked messages reassembled) */
+export async function readTopic(topicId: string, sinceSeq = 0, limit = 100): Promise<TopicMessage[]> {
+  const out: TopicMessage[] = [];
+  const parts = new Map<string, string[]>();
+  let next: string | null = `/topics/${topicId}/messages?sequencenumber=gte:${sinceSeq + 1}&limit=${limit}&order=asc`;
+  while (next && out.length < limit) {
+    const page: any = await mirror(next.replace(/^\/api\/v1/, ""));
+    for (const m of page.messages) {
+      const text = Buffer.from(m.message, "base64").toString();
+      if (m.chunk_info && m.chunk_info.total > 1) {
+        const id = m.chunk_info.initial_transaction_id?.transaction_valid_start ?? String(m.sequence_number);
+        const arr = parts.get(id) ?? [];
+        arr[m.chunk_info.number - 1] = text;
+        parts.set(id, arr);
+        if (arr.filter(Boolean).length < m.chunk_info.total) continue;
+        out.push(parse(m, arr.join("")));
+        parts.delete(id);
+      } else {
+        out.push(parse(m, text));
+      }
+    }
+    next = page.links?.next ?? null;
+  }
+  return out;
+}
+
+function parse(m: any, text: string): TopicMessage {
+  let body: any;
+  try { body = JSON.parse(text); } catch { body = { text }; }
+  return { seq: m.sequence_number, at: m.consensus_timestamp, body };
+}
