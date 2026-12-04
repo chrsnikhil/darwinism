@@ -54,3 +54,14 @@ function parse(m: any, text: string): TopicMessage {
   try { body = JSON.parse(text); } catch { body = { text }; }
   return { seq: m.sequence_number, at: m.consensus_timestamp, body };
 }
+
+/** the newest `n` messages, oldest first (single page; chunked messages are skipped) */
+export async function readLatest(topicId: string, n = 200): Promise<TopicMessage[]> {
+  const page: any = await mirror(`/topics/${topicId}/messages?order=desc&limit=${Math.min(100, n)}`);
+  const out: TopicMessage[] = [];
+  for (const m of page.messages) {
+    if (m.chunk_info && m.chunk_info.total > 1) continue;
+    out.push(parse(m, Buffer.from(m.message, "base64").toString()));
+  }
+  return out.reverse();
+}

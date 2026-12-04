@@ -7,7 +7,7 @@ import { makeLLM } from "./llm.ts";
 import type { LLM } from "./llm.ts";
 import { rng, type Rng } from "./rng.ts";
 import { createAccount } from "./hedera/accounts.ts";
-import { createTopic } from "./hedera/hcs.ts";
+import { createTopic, readLatest } from "./hedera/hcs.ts";
 import { operator, parseKey, type Signer } from "./hedera/net.ts";
 import { fetchHistory, livePrice, type Candle } from "./market/prices.ts";
 import { fetchHeadlines } from "./market/news.ts";
@@ -19,6 +19,7 @@ import { birth } from "./colony/lifecycle.ts";
 import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
 import type { Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
+import { quote, SAUCER } from "./hedera/saucer.ts";
 
 export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
 
@@ -31,6 +32,8 @@ export class Engine {
   r: Rng = rng(Date.now() & 0xffff);
   candles: Candle[] = [];
   price = 0;
+  /** USDC per HBAR at the trading venue (testnet: the pool's own price) */
+  venue = 0;
   news: News & { headlines: string[]; at?: string; by?: string } = { score: 0, why: "not read yet", headlines: [] };
   lastTick?: TickReport;
   busy = false;
@@ -49,6 +52,12 @@ export class Engine {
     const treasury = this.c ? this.treasury() : operator();
     this.chain = liveChain({ network: cfg.NETWORK, treasury, keys: this.keys });
     this.events = new Events(this.chain, this.c?.topics.colony ?? null);
+    if (this.c) {
+      // the live feed starts with the colony's recent history, from its own HCS log
+      try {
+        this.events.recent = (await readLatest(this.c.topics.colony, 100)).map((m) => ({ ...m.body, seq: m.seq }));
+      } catch { /* the mirror can lag */ }
+    }
     await this.refreshMarket(true);
   }
 
@@ -101,13 +110,16 @@ export class Engine {
   deps() {
     return {
       chain: this.chain, events: this.events, rng: this.r, llm: this.llm,
-      candles: this.candles, price: this.price, news: this.news, dayTicks: 30,
+      candles: this.candles, price: this.price, venue: this.venue || this.price, news: this.news, dayTicks: 30,
       buySignal: (a: Agent) => this.buySignal(a),
     };
   }
 
   async refreshMarket(full = false) {
     try { this.price = (await livePrice()).usd; } catch { /* keep the last price */ }
+    try {
+      this.venue = cfg.NETWORK === "mainnet" ? this.price : Number(await quote("HBAR", 100_000_000n)) / 10 ** SAUCER.usdcDecimals;
+    } catch { /* keep */ }
     if (full || !this.candles.length || (this.c && this.c.tick % 30 === 0)) {
       try { this.candles = (await fetchHistory(3)).slice(-48); } catch { /* keep */ }
     }
@@ -186,6 +198,7 @@ export class Engine {
     return {
       colony: { name: c.name, network: c.network, treasury: c.treasury, topics: c.topics, tick: c.tick, startEnergy: c.startEnergy, createdAt: c.createdAt, laws: c.laws, sepolia: c.sepolia },
       price: this.price,
+      venue: this.venue,
       news: this.news,
       brain: this.llm?.name ?? "genes",
       agents: c.agents.map((a) => ({ ...a, alive: !a.died })),

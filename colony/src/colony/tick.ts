@@ -12,8 +12,10 @@ export type TickDeps = LifeDeps & {
   llm: LLM | null;
   /** recent real hourly HBAR/USD candles */
   candles: Candle[];
-  /** live HBAR/USD */
+  /** live HBAR/USD (the real market: decisions and display) */
   price: number;
+  /** USDC per HBAR at the trading venue (books and sizes). On testnet the pool's own price, which is not the market's */
+  venue?: number;
   news: News;
   /** ticks that make one "colony day" for thinkRate (demo time runs faster than real time) */
   dayTicks?: number;
@@ -62,7 +64,7 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
 
     if (dec.action === "buy") {
       const usdc = b.usdc * dec.size;
-      const hbarValue = usdc / d.price;
+      const hbarValue = usdc / (d.venue ?? d.price);
       const big = dec.escalate || hbarValue > c.laws.bigMove * (1 - 0.5 * a.genes.caution);
       if (big) {
         if (await askForCapital(c, d, a, dec.reason, hbarValue, candles, news)) r.asked.push(a.name);
@@ -172,7 +174,7 @@ export async function deny(c: Colony, d: LifeDeps, id: string): Promise<Approval
 export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: TickReport) {
   for (const a of alive(c)) {
     try {
-      const e = await energyOf(d.chain, a, d.price);
+      const e = await energyOf(d.chain, a, d.venue ?? d.price);
       const net = e.energy - ((a as any).borrowed ?? 0);
       if (a.energy === undefined) a.books.born = net;
       a.energy = +net.toFixed(6);

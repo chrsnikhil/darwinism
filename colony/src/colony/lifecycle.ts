@@ -6,10 +6,10 @@ import { alive, emptyBooks, type Agent, type Colony } from "./state.ts";
 
 export type LifeDeps = { chain: Chain; events: Events; rng: Rng };
 
-/** what an agent is worth, in HBAR, at the live price */
-export async function energyOf(chain: Chain, a: Agent, hbarUsd: number): Promise<{ hbar: number; usdc: number; energy: number }> {
+/** what an agent is worth in HBAR, its USDC valued at `usdcPerHbar` (the venue's price) */
+export async function energyOf(chain: Chain, a: Agent, usdcPerHbar: number): Promise<{ hbar: number; usdc: number; energy: number }> {
   const b = await chain.balances(a.id);
-  return { ...b, energy: b.hbar + b.usdc / hbarUsd };
+  return { ...b, energy: b.hbar + b.usdc / usdcPerHbar };
 }
 
 /**
