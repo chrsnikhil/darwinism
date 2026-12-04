@@ -1,0 +1,24 @@
+event: genesis
+data: {"v":1,"kind":"genesis","at":"2026-12-04T14:34:56.757Z","colony":"agent-os","network":"testnet","treasury":"0.0.11729816","topics":{"colony":"0.0.11729817","immune":"0.0.11729818"},"laws":{"rent":0.02,"thinkFee":0.01,"birthAt":1.6,"dieAt":0.4,"bigMove":25,"maxPop":8,"minPop":3,"mutation":0.15,"scar":3,"mandate":5,"grace":3},"startEnergy":20,"seq":1}
+
+event: birth
+data: {"v":1,"kind":"birth","at":"2026-12-04T14:35:08.725Z","agent":"watcher-74a7","account":"0.0.11729820","evm":"0x171b2f07d4a1a49f9b2aa30ae2ce9f597d0aa42d","species":"watcher","gen":0,"parents":[],"dna":"74a74af7","genes":"size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0","endowment":{"hbar":20,"usdc":17.368798},"reason":"founder","seq":4}
+
+event: birth
+data: {"v":1,"kind":"birth","at":"2026-12-04T14:35:18.509Z","agent":"reader-da98","account":"0.0.11729824","evm":"0xc5006728620dd87daa8a25e316086648bb55d8c8","species":"reader","gen":0,"parents":[],"dna":"da98723a","genes":"size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0","endowment":{"hbar":20,"usdc":17.341426},"reason":"founder","seq":5}
+
+event: birth
+data: {"v":1,"kind":"birth","at":"2026-12-04T14:35:26.818Z","agent":"swapper-6765","account":"0.0.11729826","evm":"0x32f4cf4efa7baf58c3dba19276737a1d55ef89f9","species":"swapper","gen":0,"parents":[],"dna":"676551c2","genes":"size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0","endowment":{"hbar":20,"usdc":17.314562},"reason":"founder","seq":6}
+
+event: sale
+data: {"v":1,"kind":"sale","at":"2026-12-04T14:37:12.977Z","agent":"reader-da98","buyer":"0.0.11729820","outsider":false,"hbar":0.05,"tx":"0.0.9185802@1796395024.700722338","seq":7}
+
+event: decision
+data: {"v":1,"kind":"decision","at":"2026-12-04T14:37:13.618Z","agent":"watcher-74a7","action":"hold","size":0,"confidence":0.5,"reason":"5h move 0.14%, news 0.00, signal -0.06 vs trigger 2.20","by":"genes","genes":"hold","news":0,"seq":8}
+
+event: sale
+data: {"v":1,"kind":"sale","at":"2026-12-04T14:37:19.987Z","agent":"reader-da98","buyer":"0.0.11729826","outsider":false,"hbar":0.05,"tx":"0.0.9185802@1796395031.674759923","seq":9}
+
+event: decision
+data: {"v":1,"kind":"decision","at":"2026-12-04T14:37:20.427Z","agent":"swapper-6765","action":"hold","size":0,"confidence":0.5,"reason":"7h move -1.15%, news 0.00, signal 0.85 vs trigger 2.20","by":"genes","genes":"hold","news":0,"seq":10}
+

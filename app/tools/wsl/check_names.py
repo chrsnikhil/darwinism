@@ -3,7 +3,7 @@ import os
 from pxr import Usd
 WANT = ['body', 'face', 'top', 'hipL', 'kneeR', 'ankleL', 'shoulderL', 'elbowR', 'handL', 'upperL', 'foreR',
         'eyeL', 'pupilR', 'lidL', 'lidR', 'browL', 'mouth', 'eyeGlyphs', 'badgeFace', 'prop_phone', 'phoneScreen']
-here = '/mnt/c/Users/chrsn/Desktop/ARCA/agent-os-ar/AgentBotsAR/Sources/AgentBotsAR/Bots'
+here = '/mnt/c/Users/chrsn/Desktop/agent-os/app/AgentBotsAR/Sources/AgentBotsAR/Bots'
 for f in ['watcher', 'newsreader', 'swapper']:
     stage = Usd.Stage.Open(os.path.join(here, f + '.usdz'))
     names = {p.GetName() for p in stage.Traverse()}

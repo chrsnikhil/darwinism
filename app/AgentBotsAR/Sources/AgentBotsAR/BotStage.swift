@@ -4,9 +4,10 @@ import RealityKit
 import SwiftUI
 import UIKit
 
-/// The AR side. LiDAR maps the room, the agents live where you put them, and the OS stands in
-/// the room as real objects (see Windows.swift): the main window on the wall behind the desk,
-/// the selected agent's card on the desk beside it, progress widgets framed on the wall.
+/// The AR side. LiDAR maps the room, the colony lives where you put it (one character for each
+/// living agent, see syncCharacters), and the OS stands in the room as real objects (see
+/// Windows.swift): the main window on the wall behind the desk, the selected agent's card on the
+/// desk beside it, the Vitals and Fitness widgets framed on the wall, and the approval window.
 /// Nothing is drawn on the screen itself. You point with your free hand (or the middle of the
 /// view) and whatever you point at glows; pinch or tap to press it, or touch a window that's
 /// within reach with a fingertip.
@@ -94,6 +95,16 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
     private let snapRim = ModelEntity()
     private var focus: SpatialPanel?
     private var focusUntil: Float = 0
+
+    // the colony's characters: where each one stands, and the dead on their way out
+    /// spots in the group (in the characters' own units, times 0.65 x their size): the first
+    /// three are the founders' old stations, then a ring around them
+    private static let slots: [SIMD3<Float>] = [[-1.05, 0, 0.05], [0, 0, -0.3], [1.05, 0, 0.05], [-0.55, 0, 0.75],
+                                                [0.55, 0, 0.75], [-1.6, 0, -0.75], [1.6, 0, -0.75], [0, 0, -1.25]]
+    private var slotOf: [String: Int] = [:]
+    private var dying: [(agent: Agent, until: Float)] = []
+    /// the colony has been in the room since it was placed: anyone new from now on is a birth
+    private var populated = false
 
     // labels in the room: names when you look at an agent, what it says while it talks
     private var nameTags: [String: Label3D] = [:]
@@ -238,6 +249,8 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         }
         makePanels(in: container)
         makeLabels()
+        // the colony engine on the laptop (ColonyClient); the sample colony while it can't be reached
+        store.startColony()
 
         updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
             MainActor.assumeIsolated { self?.tick(Float(event.deltaTime)) }
@@ -270,16 +283,15 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             do {
                 templates[bot.id] = try await Entity(contentsOf: url)
                 diagf("AgentBots: loaded %@", bot.id)
-                if store.placed && !placingAgain && agent(id: bot.id) == nil {
-                    addAgent(bot)
-                    diagf("AgentBots: %@ joined the others after loading", bot.id)
-                }
+                // anyone wearing this character joins the others now
+                if store.placed && !placingAgain { syncCharacters() }
             } catch {
                 loadProblems.append("\(bot.id): \(error.localizedDescription)")
                 diagf("AgentBots: couldn't load %@: %@", bot.id, String(describing: error))
             }
         }
         loading = false
+        if store.placed && !placingAgain { syncCharacters() }
         if !loadProblems.isEmpty { store.status = "Couldn't load: " + loadProblems.joined(separator: "; ") }
     }
 
@@ -457,7 +469,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         if kinds.contains(where: { Surface($0) == .floor }) { found.append("the floor") }
         if kinds.contains(where: { Surface($0) == .seat }) { found.append("a seat") }
         let what = found.isEmpty ? "" : "Found \(found.joined(separator: " and ")). "
-        store.status = "\(what)Tap to put your agents here"
+        store.status = "\(what)Tap to put your colony here"
     }
 
     /// the height of the real surface under a point (LiDAR mesh first, then mapped planes)
@@ -495,43 +507,15 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         return h.position
     }
 
-    /// one agent at its own spot in the group (also for agents that finish loading after the others)
-    private func addAgent(_ bot: BotSpec) {
-        guard let rig, let spot = groupSpot, let template = templates[bot.id],
-              let ch = rig.characters.first(where: { $0.id == bot.id }), agent(id: bot.id) == nil else { return }
-        let size = agents.first?.size ?? 0.16
-        let turn = simd_quatf(angle: groupYaw, axis: [0, 1, 0])
-        let model = template.clone(recursive: true)
-        let offset = turn.act(SIMD3(bot.station[0], 0, bot.station[2]) * 0.65 * size)
-        var at = spot + offset
-        // stand on what the LiDAR mesh measures there (the same surface that hides them), if it's close by
-        if let h = surfaceBelow(at + [0, 0.06, 0]), abs(h - at.y) < 0.04 { at.y = h }
-        world.addChild(model)
-        let agent = Agent(spec: bot, params: ch.params, model: model, size: size, at: at, facing: groupYaw)
-        agent.spawn = { [weak self] kind, at, vel in self?.particles?.spawn(kind, at: at, vel: vel, size: size) }
-        agent.speak = { [weak self] who, text in self?.speak(who, text) }
-        agent.surfaceBelow = { [weak self] p in self?.surfaceBelow(p) }
-        agent.onStep = { [weak self] a, step, finished in self?.store.agentStep(a, step: step, finished: finished) }
-        if let mat = shadowMaterial {
-            let s = ModelEntity(mesh: .generatePlane(width: 0.5, depth: 0.5), materials: [mat])
-            world.addChild(s)
-            agent.shadow = s
-        }
-        agents.append(agent)
-    }
-
     private func place(at spot: SIMD3<Float>) {
-        guard let rig, let view = arView else { return }
+        guard let view = arView else { return }
         // place whoever loaded; only wait while loading is actually still going
         guard !templates.isEmpty else {
             store.status = loading ? "Still loading the agents..." : "Couldn't load the agents: " + loadProblems.joined(separator: "; ")
             return
         }
-        for a in agents {
-            a.model.removeFromParent()
-            a.shadow?.removeFromParent()
-        }
-        agents.removeAll()
+        for a in agents { removeAgent(a) }
+        dying.removeAll()
         store.select(nil)
 
         let size: Float = 0.16 // a 12 cm desk toy wherever you put them; pinch the screen to resize
@@ -539,21 +523,242 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         groupSpot = spot
         groupYaw = atan2(cam.x - spot.x, cam.z - spot.z) // the characters face +Z; turn them toward you
         let turn = simd_quatf(angle: groupYaw, axis: [0, 1, 0])
-        // every agent, including any still loading (they join when they're ready)
-        let reach = rig.bots.map { simd_length(turn.act(SIMD3($0.station[0], 0, $0.station[2]) * 0.65 * size)) }.max() ?? 0
-        for bot in rig.bots { addAgent(bot) }
+        let reach = Self.slots.map { simd_length(turn.act($0 * 0.65 * size)) }.max() ?? 0
         groupRadius = reach + 0.06 * size / 0.16
         placingAgain = false
         store.placed = true
         store.status = ""
         store.showSurfaces = false
+        populated = false
+        syncCharacters()
         store.agentHeightCM = Double((agents.first.map { $0.topY * $0.size } ?? 0.12) * 100).rounded()
         placeMain()
         Perf.phase = "placed"
-        // the windows' data first, so the main window doesn't open empty
         store.refresh(from: agents, now: time)
         store.mainOpen = true
         windowsChanged()
+    }
+
+    // MARK: - the colony in the room
+
+    /// the engine's colony changed (or the sample replaced it, or it replaced the sample)
+    func colonyChanged(sourceChanged: Bool) {
+        syncCharacters(sourceChanged: sourceChanged)
+        windowsChanged()
+    }
+
+    /// One character for each living agent (the oldest 8). Newcomers grow in (a real birth gets
+    /// confetti and its parent cheers); the dead grey out and sink; when the sample colony gives
+    /// way to the real one, the sample's characters just puff away.
+    private func syncCharacters(sourceChanged: Bool = false) {
+        guard store.placed, !placingAgain, groupSpot != nil, !templates.isEmpty else { return }
+        let want = store.livingAgents
+        let ids = Set(want.map(\.name))
+        // the sample gave way to the real colony (or back): everyone is rebuilt, since the same
+        // name there can carry other genes, so another colour
+        if sourceChanged {
+            for a in agents where !a.isDying { vanish(a) }
+        }
+        for a in agents where !a.isDying && !ids.contains(a.id) {
+            let died = store.colony?.agents.contains { $0.name == a.id && !$0.alive } ?? false
+            if died && !sourceChanged { kill(a) } else { vanish(a) }
+        }
+        let births = populated && !sourceChanged
+        for c in want where agent(id: c.name) == nil {
+            addColonyAgent(c, birth: births)
+        }
+        if !loading && !agents.isEmpty { populated = true }
+        // each one's chest badge: its energy, the ring from dying (empty) to a child (full)
+        if let s = store.colony {
+            for c in want {
+                guard let a = agent(id: c.name) else { continue }
+                a.badgeRing = Float(c.energyFraction(in: s))
+                a.badgeLabel = "\(Int(c.energy.rounded()))"
+            }
+        }
+    }
+
+    private func freeSlot() -> Int? {
+        let used = Set(slotOf.values)
+        return Self.slots.indices.first { !used.contains($0) }
+    }
+
+    /// a colony agent's character: its species' model, painted in its genome's colour, at a free spot
+    private func addColonyAgent(_ c: ColonyAgent, birth: Bool) {
+        guard let rig, let spot = groupSpot else { return }
+        let tid = Species.template(c.species)
+        guard let template = templates[tid], let ch = rig.characters.first(where: { $0.id == tid }),
+              let base = rig.bots.first(where: { $0.id == tid }), let slot = freeSlot() else { return }
+        let size = agents.first { $0.spec.shape == base.shape && !$0.isDying }?.size ?? agents.first?.size ?? 0.16
+        let body = UIColor(hex: c.tintHex)
+        let station = Self.slots[slot]
+        let spec = BotSpec(id: c.name, name: c.name, code: c.code, ens: c.ens ?? c.account, color: c.tintHex,
+                           color2: body.mixed(with: .black, 0.55).hexString, shape: base.shape, pitch: base.pitch,
+                           role: Species.role(c.species), station: [station.x, station.y, station.z], tasks: Species.tasks(c.species))
+        let turn = simd_quatf(angle: groupYaw, axis: [0, 1, 0])
+        let model = template.clone(recursive: true)
+        var at = spot + turn.act(station * 0.65 * size)
+        // stand on what the LiDAR mesh measures there (the same surface that hides them), if it's close by
+        if let h = surfaceBelow(at + [0, 0.06, 0]), abs(h - at.y) < 0.04 { at.y = h }
+        world.addChild(model)
+        let agent = Agent(spec: spec, params: ch.params, model: model, size: size, at: at, facing: groupYaw)
+        let painted = agent.tint(body, from: UIColor(hex: base.color), second: UIColor(hex: base.color2))
+        diagf("AgentBots: %@ joins as a %@ (%@), %d parts painted", c.name, tid, c.tintHex, painted)
+        agent.quiet = true
+        agent.spawn = { [weak self] kind, at, vel in self?.particles?.spawn(kind, at: at, vel: vel, size: size) }
+        agent.speak = { [weak self] who, text in self?.speak(who, text) }
+        agent.surfaceBelow = { [weak self] p in self?.surfaceBelow(p) }
+        if let mat = shadowMaterial {
+            let s = ModelEntity(mesh: .generatePlane(width: 0.5, depth: 0.5), materials: [mat])
+            world.addChild(s)
+            agent.shadow = s
+        }
+        agents.append(agent)
+        slotOf[c.name] = slot
+        let tag = Label3D()
+        let bubble = Label3D()
+        world.addChild(tag.entity)
+        world.addChild(bubble.entity)
+        nameTags[c.name] = tag
+        bubbles[c.name] = bubble
+        agent.appear()
+        guard birth else { return }
+        // a real birth: confetti, a hop, and the parent cheers
+        agent.hop(1.5)
+        for _ in 0..<28 {
+            particles?.spawn(.confetti, at: at + [0, 0.1 * size, 0], vel: [Float.random(in: -1...1) * size, Float.random(in: 1.2...2.2) * sqrt(size), Float.random(in: -0.6...0.9) * size], size: size)
+        }
+        agent.say("Hello! Gen \(c.gen)", speak: false)
+        if let parent = c.parents.first.flatMap({ self.agent(id: $0) }), !parent.isDying {
+            parent.play("celebrate")
+            parent.say("A child: \(c.name)", speak: false)
+        }
+    }
+
+    /// apoptosis: it greys and sinks into the desk, its coins fly home, then it's gone
+    private func kill(_ a: Agent) {
+        let cause = store.colony?.agents.first { $0.name == a.id }?.cause ?? "starved"
+        a.die()
+        a.say(cause.prefix(1).uppercased() + cause.dropFirst(), speak: false)
+        let top = a.topWorld()
+        for _ in 0..<8 {
+            particles?.spawn(.coin, at: top, vel: [Float.random(in: -0.4...0.4) * a.size, Float.random(in: 1.0...1.6) * sqrt(a.size), Float.random(in: -0.4...0.4) * a.size], size: a.size)
+        }
+        for other in agents where other !== a && !other.isDying { other.mood(.sad, for: 2.5) }
+        dying.append((a, time + 2.6))
+    }
+
+    /// gone without a death (the sample colony making way): a puff
+    private func vanish(_ a: Agent) {
+        let at = a.model.position(relativeTo: nil)
+        for i in 0..<8 {
+            let k = Float(i) / 8 * 2 * .pi
+            particles?.spawn(.puff, at: at + [cos(k) * 0.05 * a.size, 0.04, sin(k) * 0.05 * a.size], vel: [cos(k) * 0.3 * a.size, 0.1, sin(k) * 0.3 * a.size], size: a.size)
+        }
+        removeAgent(a)
+    }
+
+    private func removeAgent(_ a: Agent) {
+        a.model.removeFromParent()
+        a.shadow?.removeFromParent()
+        agents.removeAll { $0 === a }
+        nameTags.removeValue(forKey: a.id)?.entity.removeFromParent()
+        bubbles.removeValue(forKey: a.id)?.entity.removeFromParent()
+        slotOf[a.id] = nil
+        if held === a { held = nil }
+        if pinchCarrying === a { pinchCarrying = nil }
+        if petTarget === a { petTarget = nil }
+        if aimed.agent === a { aimed.agent = nil }
+        if case .agent(let x) = pinchTarget, x === a { pinchTarget = .none }
+    }
+
+    /// a live event from the engine, acted out by its agent: a bubble over it, and coins, a
+    /// shake of the head or a cheer
+    func colonyEvent(_ e: ColonyEvent) {
+        guard let name = e.agent, let a = agent(id: name), !a.isDying else { return }
+        func short(_ s: String, _ n: Int = 64) -> String { s.count > n ? String(s.prefix(n - 3)) + "..." : s }
+        func coins(_ n: Int) {
+            let top = a.topWorld()
+            for _ in 0..<n {
+                particles?.spawn(.coin, at: top, vel: [Float.random(in: -0.3...0.3) * a.size, Float.random(in: 1.0...1.5) * sqrt(a.size), Float.random(in: -0.3...0.3) * a.size], size: a.size)
+            }
+        }
+        switch e.kind {
+        case "trade":
+            if e.ok == false {
+                a.say(short("Trade failed: \(e.error ?? "no fill")"), speak: false)
+                a.mood(.sad, for: 2)
+                a.play("shrug")
+                return
+            }
+            a.say(e.from == "HBAR" ? "Sold \(hbarText(e.amount ?? 0)) HBAR" : "Bought \(hbarText(e.out ?? 0)) HBAR", speak: false)
+            a.play("thumbsUp")
+            coins(6)
+        case "sale":
+            a.say("Sold my signal" + (e.hbar.map { ", +\(hbarText($0)) HBAR" } ?? ""), speak: false)
+            coins(3)
+        case "antibody":
+            a.say(short("Lesson: \(e.text ?? "")", 80), speak: false)
+            a.play("think")
+            a.mood(.sad, for: 1.5)
+            for other in agents where other !== a && !other.isDying { other.mood(.surprised, for: 0.8) }
+        case "blocked":
+            // a red pill: the chain said no
+            a.say(short("Blocked: \(e.what ?? "not allowed")", 70), speak: false, alert: true)
+            a.play("no")
+            a.mood(.oof, for: 1.5)
+            let at = a.topWorld()
+            for i in 0..<6 {
+                let k = Float(i) / 6 * 2 * .pi
+                particles?.spawn(.puff, at: at, vel: [cos(k) * 0.4 * a.size, 0.15, sin(k) * 0.4 * a.size], size: a.size)
+            }
+        case "approval":
+            switch e.status ?? "pending" {
+            case "approved":
+                a.say("Thank you!", speak: false)
+                a.play("celebrate")
+            case "denied":
+                a.say("Fair enough.", speak: false)
+                a.mood(.sad, for: 2)
+            default:
+                a.say("Asking you for \(hbarText(e.hbarValue ?? 0)) HBAR", speak: false)
+                a.play("point")
+            }
+        case "decision":
+            guard let act = e.action, act != "hold" else { return }
+            a.say("\(act.capitalized) \(Int(((e.size ?? 0) * 100).rounded()))%" + (e.by == "llm" ? ", says the LLM" : ""), speak: false)
+            a.play("think")
+        default:
+            break
+        }
+    }
+
+    /// Settings: the engine's address or the owner token, typed on the phone's keyboard (the
+    /// windows are pictures and can't take text)
+    func editColony(token: Bool) {
+        guard let root = arView?.window?.rootViewController else { return }
+        var top = root
+        while let p = top.presentedViewController { top = p }
+        let current = token ? ColonyClient.savedToken : store.colonyURL
+        let alert = UIAlertController(title: token ? "Owner Token" : "Colony Engine",
+                                      message: token ? "OWNER_TOKEN from colony/.env. Approve and Deny send it." : "The engine on your laptop, for example http://192.168.1.10:8790",
+                                      preferredStyle: .alert)
+        alert.addTextField { f in
+            f.text = current
+            f.keyboardType = token ? .asciiCapable : .URL
+            f.autocapitalizationType = .none
+            f.autocorrectionType = .no
+            f.spellCheckingType = .no
+            f.clearButtonMode = .whileEditing
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self, weak alert] _ in
+            let text = alert?.textFields?.first?.text ?? ""
+            MainActor.assumeIsolated {
+                if token { self?.store.setColonyToken(text) } else { self?.store.setColonyURL(text) }
+            }
+        })
+        top.present(alert, animated: true)
     }
 
     // MARK: - where the windows go
@@ -810,7 +1015,8 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         if store.mainOpen && !mainPanel.hasPlace { placeMain() }
         if store.homeOpen && !homePanel.isOpen { placeFacingYou(homePanel, at: spotInFront(0.8)) }
         if store.controlOpen && !controlPanel.isOpen { placeControl() }
-        if store.alertItem != nil && !alertPanel.isOpen { placeAlert() }
+        let alertWanted = store.alertItem != nil || (store.approvalShown != nil && (store.placed || store.sampleApproval != nil))
+        if alertWanted && !alertPanel.isOpen { placeAlert() }
         if store.selectedID != nil && !cardPanel.isOpen { placeCard() }
         if store.portalOpen && !portalPanel.isOpen {
             makePortalWorld()
@@ -829,7 +1035,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         mainPanel.isOpen = store.mainOpen && store.placed
         homePanel.isOpen = store.homeOpen
         controlPanel.isOpen = store.controlOpen
-        alertPanel.isOpen = store.alertItem != nil
+        alertPanel.isOpen = alertWanted
         cardPanel.isOpen = store.selectedID != nil
         for w in widgetPanels { w.isOpen = store.placed && store.widgetsOpen && !placingAgain }
     }
@@ -848,8 +1054,10 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
 
     // MARK: - design reviews from the laptop
 
-    /// `/panel?name=main&tab=market` (a PNG of a window's picture, after putting it in that state),
-    /// `/theme?main=5294ff&border=3` (change the look live), `/panels` (the window names)
+    /// `/panel?name=main&tab=family` (a PNG of a window's picture, after putting it in that state:
+    /// `tab`, `cardTab=dna|books|thinking`, `agent=<name or prefix>`, `approval=1`, `filter`),
+    /// `/theme?main=5294ff&border=3` (change the look live), `/panels` (the window names),
+    /// `/colony?url=http://...&token=...` (point the app at an engine)
     private func design(_ path: String, _ q: [String: String], reply: @escaping (String, Data) -> Void) {
         switch path {
         case "/theme":
@@ -858,11 +1066,20 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             reply("text/plain", Data(String(format: "border %.1f shadow %.1f radius %.1f window %.1f\n", t.border, t.shadow, t.radius, t.windowRadius).utf8))
         case "/panels":
             reply("text/plain", Data((panels.map(\.name).joined(separator: "\n") + "\n").utf8))
+        case "/colony":
+            if let u = q["url"] { store.setColonyURL(u) }
+            if let token = q["token"] { store.setColonyToken(token) }
+            let state = store.colonyOnline ? "live" : "offline (\(store.colonyProblem))"
+            reply("text/plain", Data("colony engine \(store.colonyURL), \(state), owner token \(store.colonyTokenSet ? "set" : "not set")\n".utf8))
         case "/panel":
-            store.preview(rig?.bots ?? [])
-            if let tab = q["tab"], let t = AgentStore.MainTab(rawValue: tab.capitalized) { store.mainTab = t }
-            if let tab = q["cardTab"], let t = AgentStore.Tab(rawValue: tab.capitalized) { store.tab = t }
-            if let agent = q["agent"] { store.selectedID = agent; store.listID = agent }
+            store.preview()
+            if let tab = q["tab"], let t = AgentStore.MainTab.named(tab) { store.mainTab = t }
+            if let tab = q["cardTab"], let t = AgentStore.Tab.allCases.first(where: { $0.rawValue.lowercased() == tab.lowercased() || "\($0)" == tab }) { store.tab = t }
+            if let name = q["agent"], let a = store.colony?.agents.first(where: { $0.name == name }) ?? store.colony?.agents.first(where: { $0.name.hasPrefix(name) }) {
+                store.selectedID = a.name
+                store.listID = a.name
+            }
+            store.sampleApproval = q["approval"] != nil ? ColonySample.approval : nil
             if let item = q["alert"] { store.alertItem = marketItems.first { $0.id == item } ?? marketItems.first }
             if let f = q["filter"], let i = Int(f) { store.activityFilter = i }
             let name = q["name"] ?? "main"
@@ -880,7 +1097,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                 }
             }
         default:
-            reply("text/plain", Data("Agent Bots: /panel?name=, /panels, /theme?, /stream\n".utf8))
+            reply("text/plain", Data("Agent Bots: /panel?name=, /panels, /theme?, /colony?url=, /stream\n".utf8))
         }
     }
 
@@ -907,7 +1124,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                                  shadowImage: softShadow, glowImage: glow, watching: watch) { MainWindowView(store: store) }
         cardPanel = SpatialPanel("card", size: PanelSize.card, pixelScale: 2.5, interval: 0.5,
                                  edge: .init(rect: whole(PanelSize.card), radius: 36, depth: 0.03, material: faint),
-                                 shadowImage: FaceArt.contactShadow(), glowImage: glow, watching: watch) { AgentWindowView(store: store) }
+                                 shadowImage: FaceArt.contactShadow(), glowImage: glow, watching: watch) { ColonyCardView(store: store) }
         homePanel = SpatialPanel("home", size: PanelSize.home, interval: 0.5,
                                  shadowImage: nil, glowImage: glow, watching: watch) { HomeWindowView(store: store) }
         controlPanel = SpatialPanel("control", size: PanelSize.control, pixelScale: 2.5, interval: 0.3,
@@ -922,11 +1139,11 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         portalPanel = SpatialPanel("portal", size: PanelSize.portal, interval: 1,
                                    solid: [PanelSize.portalOpening, PanelSize.portalSwitch, PanelSize.portalBar],
                                    shadowImage: softShadow, glowImage: glow, watching: watch) { PortalFrameView(store: store) }
-        widgetPanels = (rig?.bots ?? []).map { bot in
-            SpatialPanel("widget-\(bot.id)", size: PanelSize.widget, pixelScale: 2.5, interval: 2,
+        widgetPanels = ColonyWidgetView.Kind.allCases.map { kind in
+            SpatialPanel("widget-\(kind.rawValue)", size: PanelSize.widget, pixelScale: 2.5, interval: 2,
                          // the frame is a slab about 7.5% of its width wider than the picture on every side
                          edge: .init(rect: whole(PanelSize.widget).insetBy(dx: -13, dy: -13), radius: 31, depth: 0.07, material: frame),
-                         shadowImage: softShadow, glowImage: glow, watching: watch) { WidgetView(store: store, id: bot.id) }
+                         shadowImage: softShadow, glowImage: glow, watching: watch) { ColonyWidgetView(store: store, kind: kind) }
         }
         // back to front: the alert is the last word
         panels = [mainPanel] + widgetPanels + [youtubePanel, portalPanel, cardPanel, homePanel, controlPanel, alertPanel]
@@ -938,14 +1155,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
     }
 
     private func makeLabels() {
-        for bot in rig?.bots ?? [] {
-            let tag = Label3D()
-            let bubble = Label3D()
-            world.addChild(tag.entity)
-            world.addChild(bubble.entity)
-            nameTags[bot.id] = tag
-            bubbles[bot.id] = bubble
-        }
+        // (each character's name tag and bubble are made with it, in addColonyAgent)
         world.addChild(hint.entity)
         world.addChild(chevron.entity)
         world.addChild(recPill.entity)
@@ -1438,6 +1648,13 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             for a in agents { a.update(frame, others: agents) }
             particles?.update(dt)
         }
+        if dying.contains(where: { time >= $0.until }) {
+            let gone = dying.filter { time >= $0.until }.map { $0.agent }
+            dying.removeAll { time >= $0.until }
+            for a in gone { removeAgent(a) }
+            // a spot came free: anyone waiting for one joins now
+            syncCharacters()
+        }
 
         // whatever you point at glows; a fingertip on a window wins over the pointer
         Perf.measure("aim") {
@@ -1493,15 +1710,18 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             let looking = aimed.agent === a && pinchCarrying == nil && held == nil
             tag.visible = looking
             if looking {
-                let detail = a.status == "Working" ? "\(Int((a.progress * 100).rounded()))%" : a.status
+                let energy = store.colony?.agents.first { $0.name == a.id }?.energy
+                let detail = energy.map { "\(hbarText($0)) HBAR" } ?? ""
                 tag.set("\(a.name)|\(detail)") { NameTag(name: a.name, detail: detail, color: Color(uiColor: a.color)) }
             }
-            // what it says, only while it's saying it
+            // what it says, only while it's saying it (a blocked action as a red pill)
             let talking = time < a.bubbleUntil && !a.bubble.isEmpty
             bubble.visible = talking
             if talking {
-                let text = a.bubble
-                bubble.set(text, width: 250) { SpeechBubble(text: text) }
+                let text = a.bubble, alert = a.bubbleAlert
+                bubble.set((alert ? "alert|" : "say|") + text, width: 260) {
+                    if alert { AlertPill(text: text) } else { SpeechBubble(text: text) }
+                }
             }
             let top = a.topWorld()
             var y = top.y + 0.012

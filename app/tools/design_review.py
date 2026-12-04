@@ -16,19 +16,19 @@ import phone_stream as ps  # noqa: E402
 
 SHOTS = [
     ("main-agents", "name=main&tab=agents"),
-    ("main-market", "name=main&tab=market"),
+    ("main-family", "name=main&tab=family"),
+    ("main-nursery", "name=main&tab=nursery"),
+    ("main-laws", "name=main&tab=laws"),
     ("main-activity", "name=main&tab=activity"),
     ("main-settings", "name=main&tab=settings"),
-    ("main-hover", "name=main&tab=agents&hover=main-open-watcher"),
-    ("card-task", "name=card&cardTab=task&agent=watcher"),
-    ("card-talk", "name=card&cardTab=talk&agent=watcher"),
-    ("card-moves", "name=card&cardTab=moves&agent=watcher"),
-    ("widget-watcher", "name=widget-watcher"),
-    ("widget-newsreader", "name=widget-newsreader"),
+    ("card-dna", "name=card&cardTab=dna&agent=watcher"),
+    ("card-books", "name=card&cardTab=books&agent=watcher"),
+    ("card-thinking", "name=card&cardTab=thinking&agent=watcher"),
+    ("widget-vitals", "name=widget-vitals"),
+    ("widget-fitness", "name=widget-fitness"),
+    ("approval", "name=alert&approval=1"),
     ("home", "name=home"),
     ("control", "name=control"),
-    ("alert", "name=alert&alert=yieldscout"),
-    ("youtube", "name=youtube"),
 ]
 
 

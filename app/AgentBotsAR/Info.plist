@@ -7,7 +7,14 @@
     <key>NSCameraUsageDescription</key>
     <string>The camera shows your room so your agents can live in it.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Sends a debug view of the app to your laptop over the USB cable.</string>
+    <string>Reads your colony from the engine on your laptop, and sends a debug view of the app to it over the USB cable.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>Saves the videos you record of what you see.</string>
     <key>NSMicrophoneUsageDescription</key>

@@ -12,7 +12,7 @@ for _ in $(seq 1 2160); do [ "$(dev)" != "None" ] && [ -n "$(dev)" ] && break; s
 if [ "$(dev)" = "None" ] || [ -z "$(dev)" ]; then echo "no iPhone on USB after waiting; stopping"; exit 1; fi
 echo "phone: $(dev)"
 if [ "${2:-}" != "--no-install" ]; then
-  MSYS_NO_PATHCONV=1 timeout 600 wsl -d Ubuntu-24.04 -- bash -l /mnt/c/Users/chrsn/Desktop/ARCA/agent-os-ar/run.sh > /tmp/design_install.log 2>&1
+  MSYS_NO_PATHCONV=1 timeout 600 wsl -d Ubuntu-24.04 -- bash -l /mnt/c/Users/chrsn/Desktop/agent-os/app/run.sh > /tmp/design_install.log 2>&1
   sed 's/\x1b\[[0-9;]*m//g' /tmp/design_install.log | tr '\r' '\n' | grep -E "Installing to|Verifying\] 100|rror" | tail -2
 fi
 MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- bash -lc "export USBMUXD_SOCKET_ADDRESS=127.0.0.1:27015; iphone-relay; timeout 60 xtool launch XTL-FQSUN54XFM.com.chrsnikhil.agentbotsar" 2>&1 | tail -2

@@ -146,7 +146,7 @@ enum FaceArt {
 
     enum BadgeState { case work, done, paused, idle }
 
-    static func badge(pct: Float, state: BadgeState, color: UIColor) -> CGImage? {
+    static func badge(pct: Float, state: BadgeState, color: UIColor, label: String? = nil) -> CGImage? {
         render(badgeSize) { g in
             let c = CGPoint(x: 64, y: 64)
             g.setFillColor(UIColor.white.cgColor)
@@ -174,7 +174,7 @@ enum FaceArt {
             case .idle:
                 text("zz", at: c, size: 30, color: darkInk)
             case .work:
-                text("\(Int((pct * 100).rounded()))", at: c, size: 30, color: darkInk)
+                text(label ?? "\(Int((pct * 100).rounded()))", at: c, size: (label?.count ?? 0) > 3 ? 24 : 30, color: darkInk)
             }
         }
     }

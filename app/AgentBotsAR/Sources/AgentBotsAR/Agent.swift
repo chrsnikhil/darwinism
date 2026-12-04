@@ -83,6 +83,8 @@ final class Agent {
     private var heartT: Float = 0
     private(set) var bubble = ""
     private(set) var bubbleUntil: Float = 0
+    /// the bubble is a warning (a blocked action): drawn as a red pill
+    private(set) var bubbleAlert = false
     var chat: [(fromYou: Bool, text: String)] = []
 
     // clips
@@ -115,6 +117,19 @@ final class Agent {
     private var badgeTex: TextureResource?
     private var phoneTex: TextureResource?
     private var badgeX: Float = -0.1
+
+    // a colony agent
+    /// no "Done: ..." bubbles from its idle work (the colony's events speak instead)
+    var quiet = false
+    /// what its chest badge shows instead of task progress: a ring (0...1) and a number
+    var badgeRing: Float?
+    var badgeLabel: String?
+    /// born: it grows in with a bounce
+    private var growSince: Float?
+    private var growPending = false
+    /// died: it greys out and sinks into the desk
+    private(set) var dyingSince: Float?
+    var isDying: Bool { dyingSince != nil }
 
     // callbacks into the stage
     var spawn: ((ParticleKind, SIMD3<Float>, SIMD3<Float>) -> Void)?
@@ -180,10 +195,12 @@ final class Agent {
         }
         glyphEntity = model.findEntity(named: "eyeGlyphs")
         glyphEntity?.isEnabled = false
-        mouthTex = model.findEntity(named: "mouth").flatMap(Self.texture)
-        glyphTex = glyphEntity.flatMap(Self.texture)
-        badgeTex = model.findEntity(named: "badgeFace").flatMap(Self.texture)
-        phoneTex = model.findEntity(named: "phoneScreen").flatMap(Self.texture)
+        // its own copy of each printed part: clones of one character share the template's
+        // textures, so two watchers would draw over each other's mouth and badge
+        mouthTex = model.findEntity(named: "mouth").flatMap(Self.ownTexture)
+        glyphTex = glyphEntity.flatMap(Self.ownTexture)
+        badgeTex = model.findEntity(named: "badgeFace").flatMap(Self.ownTexture)
+        phoneTex = model.findEntity(named: "phoneScreen").flatMap(Self.ownTexture)
         if let badge = model.findEntity(named: "badge") { badgeX = badge.position.x }
         // one capsule to tap, grab and pet
         let h = topY
@@ -204,6 +221,120 @@ final class Agent {
             if let t = texture(in: c) { return t }
         }
         return nil
+    }
+
+    /// Give this clone its own copy of a printed part's texture (blank until it's first drawn).
+    static func ownTexture(in e: Entity) -> TextureResource? {
+        if var m = e.components[ModelComponent.self] {
+            for i in m.materials.indices {
+                if var p = m.materials[i] as? PhysicallyBasedMaterial, let t = p.baseColor.texture?.resource {
+                    guard let own = blank(like: t) else { return t }
+                    p.baseColor.texture = MaterialParameters.Texture(own)
+                    m.materials[i] = p
+                    e.components.set(m)
+                    return own
+                }
+                if var u = m.materials[i] as? UnlitMaterial, let t = u.color.texture?.resource {
+                    guard let own = blank(like: t) else { return t }
+                    u.color.texture = MaterialParameters.Texture(own)
+                    m.materials[i] = u
+                    e.components.set(m)
+                    return own
+                }
+            }
+        }
+        for c in e.children {
+            if let t = ownTexture(in: c) { return t }
+        }
+        return nil
+    }
+
+    private static func blank(like t: TextureResource) -> TextureResource? {
+        guard t.width > 0, t.height > 0, let img = FaceArt.clear(CGSize(width: t.width, height: t.height)) else { return nil }
+        return try? TextureResource(image: img, options: .init(semantic: .color))
+    }
+
+    /// Change the colour of every plain (untextured) material under `root`: `f` gets the current
+    /// colour and returns the new one, or nil to leave it. Returns how many it changed.
+    @discardableResult
+    static func recolor(_ root: Entity, _ f: (UIColor) -> UIColor?) -> Int {
+        var n = 0
+        if var m = root.components[ModelComponent.self] {
+            var changed = false
+            for i in m.materials.indices {
+                if var p = m.materials[i] as? PhysicallyBasedMaterial, p.baseColor.texture == nil, let c = f(p.baseColor.tint) {
+                    p.baseColor.tint = c
+                    m.materials[i] = p
+                    changed = true
+                } else if var p = m.materials[i] as? SimpleMaterial, p.color.texture == nil, let c = f(p.color.tint) {
+                    p.color.tint = c
+                    m.materials[i] = p
+                    changed = true
+                } else if var u = m.materials[i] as? UnlitMaterial, u.color.texture == nil, let c = f(u.color.tint) {
+                    u.color.tint = c
+                    m.materials[i] = u
+                    changed = true
+                }
+            }
+            if changed {
+                root.components.set(m)
+                n += 1
+            }
+        }
+        for c in root.children { n += recolor(c, f) }
+        return n
+    }
+
+    /// Paint the character's body in the genome's colour: every material close to the
+    /// template's main colour (or its dark second colour) takes the new one. The exported
+    /// colours may come back as sRGB or as linear values, so both are tried.
+    @discardableResult
+    func tint(_ body: UIColor, from main: UIColor, second: UIColor) -> Int {
+        let dark = body.mixed(with: .black, 0.55)
+        let pairs: [(from: UIColor, to: UIColor)] = [(main, body), (second, dark)]
+        let n = Self.recolor(model) { c in
+            for p in pairs {
+                if c.near(p.from) { return p.to }
+                if c.near(p.from.linear) { return p.to.linear }
+            }
+            return nil
+        }
+        if n > 0 { return n }
+        // nothing matched exactly (the colours came back in another space): take every saturated
+        // material of the template's hue, the darker ones as the second colour
+        var mh: CGFloat = 0, ms: CGFloat = 0, mb: CGFloat = 0, ma: CGFloat = 0
+        var sh: CGFloat = 0, ss: CGFloat = 0, sb: CGFloat = 0, sa: CGFloat = 0
+        _ = main.getHue(&mh, saturation: &ms, brightness: &mb, alpha: &ma)
+        _ = second.getHue(&sh, saturation: &ss, brightness: &sb, alpha: &sa)
+        let mid = (mb + sb) / 2
+        return Self.recolor(model) { c in
+            var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            guard c.getHue(&h, saturation: &s, brightness: &b, alpha: &a), s > 0.25 else { return nil }
+            let d = abs(h - mh)
+            guard min(d, 1 - d) < 0.07 else { return nil }
+            return b < mid ? dark : body
+        }
+    }
+
+    /// a newborn: it starts tiny and grows in with a bounce
+    func appear() {
+        growPending = true
+        model.scale = SIMD3(repeating: size * 0.01)
+    }
+
+    /// apoptosis: grey, sad, and down into the desk (the stage removes it once it's gone)
+    func die() {
+        guard dyingSince == nil else { return }
+        dyingSince = now
+        paused = true
+        walkTarget = nil
+        for p in playing { stop(p.name) }
+        mood(.sad, for: 30)
+        Self.recolor(model) { c in
+            var w: CGFloat = 0, a: CGFloat = 0
+            _ = c.getWhite(&w, alpha: &a)
+            return UIColor(white: 0.25 + w * 0.5, alpha: a)
+        }
     }
 
     private func place() {
@@ -277,7 +408,7 @@ final class Agent {
                     stepIndex = steps.count - 1
                     stepElapsed = steps[stepIndex]
                     play("celebrate")
-                    say("Done: \(lowerFirst(task.title)).", speak: false)
+                    if !quiet { say("Done: \(lowerFirst(task.title)).", speak: false) }
                 }
             }
         }
@@ -391,8 +522,9 @@ final class Agent {
         stop("sleep")
     }
 
-    func say(_ text: String, speak voice: Bool = true) {
+    func say(_ text: String, speak voice: Bool = true, alert: Bool = false) {
         bubble = text
+        bubbleAlert = alert
         bubbleUntil = now + 2.4 + Float(text.count) * 0.045
         if voice {
             talkingUntil = now + 0.9 + Float(text.split(separator: " ").count) * 0.33
@@ -471,7 +603,7 @@ final class Agent {
             pos.z += vel.z * dt
             vel.x = damp(vel.x, 0, 4, dt)
             vel.z = damp(vel.z, 0, 4, dt)
-            if walkTarget == nil && phase != .idle && !atStation && now - landedAt > 1.6 && now > stayUntil && !hasClip("sleep") && !talking {
+            if dyingSince == nil && walkTarget == nil && phase != .idle && !atStation && now - landedAt > 1.6 && now > stayUntil && !hasClip("sleep") && !talking {
                 walkTarget = station
             }
             var facing: Float?
@@ -529,7 +661,7 @@ final class Agent {
             model.position = pos
             model.orientation = euler([-swing.y, yaw, swing.x])
             dizzy = max(0, dizzy - dt * 0.5)
-            if now > nextFidget && phase != .working && walkTarget == nil && playing.isEmpty && !petting && !talking {
+            if dyingSince == nil && now > nextFidget && phase != .working && walkTarget == nil && playing.isEmpty && !petting && !talking {
                 nextFidget = now + Float.random(in: 7...12)
                 play(["stretch", "checkPhone", "lookAround", "yawn", "wave", "jump"].randomElement()!)
             }
@@ -810,12 +942,36 @@ final class Agent {
             shadow.components.set(OpacityComponent(opacity: k))
         }
 
+        // ---- born: grow in with a bounce; died: sink and fade
+        if growPending {
+            growPending = false
+            growSince = now
+        }
+        if let g = growSince {
+            let u = (now - g) / 0.7
+            if u >= 1 {
+                growSince = nil
+                model.scale = SIMD3(repeating: size)
+            } else {
+                // ease out with an overshoot
+                let c: Float = 2.2, k = u - 1
+                model.scale = SIMD3(repeating: size * max(0.01, 1 + (c + 1) * k * k * k + c * k * k))
+            }
+        }
+        if let d = dyingSince {
+            let u = clamp((now - d) / 2.2, 0, 1)
+            let e = u * u * (3 - 2 * u)
+            model.position -= SIMD3<Float>(0, e * topY * size * 1.05, 0)
+            model.components.set(OpacityComponent(opacity: 1 - 0.85 * e))
+            shadow?.components.set(OpacityComponent(opacity: max(0, 1 - 1.5 * e)))
+        }
+
         // ---- badge + phone screen, a few times a second
         screenT -= dt
         if screenT <= 0 {
             screenT = 0.25
-            let st: FaceArt.BadgeState = paused ? .paused : phase == .done ? .done : phase == .idle ? .idle : .work
-            if let tex = badgeTex, let img = FaceArt.badge(pct: progress, state: st, color: color) {
+            let st: FaceArt.BadgeState = badgeRing != nil ? .work : paused ? .paused : phase == .done ? .done : phase == .idle ? .idle : .work
+            if let tex = badgeTex, let img = FaceArt.badge(pct: badgeRing ?? progress, state: st, color: color, label: badgeLabel) {
                 try? tex.replace(withImage: img, options: .init(semantic: .color))
             }
             if let phone = props[.phone], phone.w > 0.02, let tex = phoneTex,
@@ -924,6 +1080,32 @@ final class Agent {
 }
 
 // MARK: - helpers
+
+extension UIColor {
+    /// within a few percent per channel
+    func near(_ o: UIColor, tolerance: CGFloat = 0.05) -> Bool {
+        var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
+        var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
+        guard getRed(&r1, green: &g1, blue: &b1, alpha: &a1), o.getRed(&r2, green: &g2, blue: &b2, alpha: &a2) else { return false }
+        return abs(r1 - r2) < tolerance && abs(g1 - g2) < tolerance && abs(b1 - b2) < tolerance
+    }
+
+    /// the same numbers taken as linear light (how an exporter may have written the colour)
+    var linear: UIColor {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        _ = getRed(&r, green: &g, blue: &b, alpha: &a)
+        func lin(_ c: CGFloat) -> CGFloat { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        return UIColor(red: lin(r), green: lin(g), blue: lin(b), alpha: a)
+    }
+
+    func mixed(with o: UIColor, _ k: CGFloat) -> UIColor {
+        var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
+        var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
+        _ = getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        _ = o.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        return UIColor(red: r1 + (r2 - r1) * k, green: g1 + (g2 - g1) * k, blue: b1 + (b2 - b1) * k, alpha: a1)
+    }
+}
 
 func lowerFirst(_ s: String) -> String { s.prefix(1).lowercased() + s.dropFirst() }
 

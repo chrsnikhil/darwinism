@@ -1,8 +1,8 @@
 import SwiftUI
 
 // The OS, in a neobrutalist look (after neobrutalism.dev; see Brutal.swift): the main window with
-// its tab bar ornament (Agents, Market, Activity, Settings), each agent's card, the progress
-// widgets, Home, Control Center and the install alert. Each one is drawn into a picture that hangs
+// its tab bar ornament (the colony's Agents, Family Tree, Nursery and Laws, then Activity and
+// Settings), Home, Control Center and the alert (a capital request, see ColonyViews.swift). Each one is drawn into a picture that hangs
 // in the room (see SpatialPanel), so sizes are fixed, nothing scrolls, and every control is a
 // GazeButton. Sizes are in window points; every window is placed so a point shows at about 0.75
 // screen points, so 15 pt is the smallest text, and 60 pt hit regions land at 44 on screen.
@@ -11,14 +11,14 @@ enum PanelSize {
     static let main = CGSize(width: 736, height: 452)
     /// the main window's box inside the picture; the tab bar sits 28 pt to its left, the window bar below
     static let mainGlass = CGRect(x: 96, y: 0, width: 640, height: 380)
-    static let mainTabs = CGRect(x: 0, y: 72, width: 68, height: 236)
+    static let mainTabs = CGRect(x: 0, y: 26, width: 68, height: 328)
     /// the window bar and a generous margin around it, so a pinch just under it still grabs
     static let mainBar = CGRect(x: 96 + 320 - 110, y: 380, width: 220, height: 72)
-    static let card = CGSize(width: 340, height: 470)
+    static let card = CGSize(width: 360, height: 500)
     static let widget = CGSize(width: 158, height: 158)
     static let home = CGSize(width: 500, height: 370)
     static let control = CGSize(width: 384, height: 226)
-    static let alert = CGSize(width: 340, height: 430)
+    static let alert = CGSize(width: 360, height: 500)
 }
 
 /// type sizes (window points)
@@ -190,11 +190,13 @@ struct MainWindowView: View {
             .frame(width: PanelSize.mainTabs.width, height: PanelSize.mainGlass.height)
 
             VStack(spacing: 6) {
-                NBWindow(title: store.mainTab.rawValue, trailing: AnyView(NBBadge(text: "AGENT OS", fill: t.accent))) {
+                NBWindow(title: title, trailing: AnyView(ColonyStatusBadge(store: store))) {
                     Group {
                         switch store.mainTab {
-                        case .agents: agentsPane
-                        case .market: marketPane
+                        case .agents: ColonyAgentsPane(store: store)
+                        case .family: ColonyFamilyPane(store: store)
+                        case .nursery: ColonyNurseryPane(store: store)
+                        case .laws: ColonyLawsPane(store: store)
                         case .activity: activityPane
                         case .settings: settingsPane
                         }
@@ -209,98 +211,37 @@ struct MainWindowView: View {
         .frame(width: PanelSize.main.width, height: PanelSize.main.height, alignment: .topLeading)
     }
 
+    private var title: String {
+        switch store.mainTab {
+        case .agents, .family, .nursery, .laws: return "\(store.colony?.name ?? "Colony"): \(store.mainTab.rawValue)"
+        default: return store.mainTab.rawValue
+        }
+    }
+
     private func icon(_ tab: AgentStore.MainTab) -> String {
         switch tab {
         case .agents: return "person.2.fill"
-        case .market: return "bag.fill"
+        case .family: return "point.3.connected.trianglepath.dotted"
+        case .nursery: return "chart.line.uptrend.xyaxis"
+        case .laws: return "building.columns.fill"
         case .activity: return "list.bullet.rectangle.fill"
         case .settings: return "gearshape.fill"
         }
     }
 
-    // Agents: a list on the left, the chosen agent on the right
-    private var agentsPane: some View {
-        HStack(alignment: .top, spacing: 18) {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(store.rows.prefix(4)) { r in
-                    GazeButton("row-\(r.id)", radius: t.radius, action: { store.listID = r.id }) {
-                        AgentRow(row: r, selected: store.listID == r.id)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .frame(width: 222)
-
-            if let r = store.rows.first(where: { $0.id == store.listID }) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        Avatar(code: r.code, c1: r.color, size: 50)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(r.name).font(NB.font(22, .black)).foregroundStyle(t.ink)
-                            Text(r.ens).font(NB.font(14, .bold)).foregroundStyle(t.ink.opacity(0.6)).lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    VStack(spacing: 0) {
-                        Fact(key: "Task", value: r.task)
-                        Rectangle().fill(t.ink).frame(height: t.border)
-                        Fact(key: "Now", value: r.step)
-                        Rectangle().fill(t.ink).frame(height: t.border)
-                        Fact(key: "Progress", value: r.status == "Working" ? "\(r.pct)%, \(r.eta.lowercased())" : r.status)
-                    }
-                    .brutal(t.surface)
-                    Spacer(minLength: 0)
-                    HStack(spacing: 14) {
-                        PillButton(id: "main-pause-\(r.id)", title: r.paused ? "Resume" : "Pause", icon: r.paused ? "play.fill" : "pause.fill") { store.togglePause(r.id) }
-                        PillButton(id: "main-open-\(r.id)", title: "Open", icon: "arrow.up.right", prominent: true) { store.select(r.id) }
-                    }
-                    .roomForShadow(t)
-                }
-            }
-        }
-    }
-
-    // Market: agents other people publish, each an ENS name
-    private var marketPane: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(marketItems) { m in
-                HStack(spacing: 14) {
-                    Image(systemName: m.icon).font(.system(size: 18, weight: .black)).foregroundStyle(t.ink)
-                        .frame(width: 44, height: 44)
-                        .brutal(m.color, radius: t.radius, shadow: false)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(m.name).font(NB.font(17, .heavy)).foregroundStyle(t.ink)
-                        Text("\(m.blurb) \(m.fee).").font(NB.font(14, .bold)).foregroundStyle(t.ink.opacity(0.6)).lineLimit(1)
-                    }
-                    Spacer(minLength: 8)
-                    let have = store.installed.contains(m)
-                    NBButton(id: "get-\(m.id)", title: have ? "Installed" : "Get", kind: have ? .neutral : .main) {
-                        if !store.installed.contains(m) { store.get(m) }
-                    }
-                    .frame(width: 124)
-                }
-                .padding(.horizontal, 12)
-                .frame(height: 70)
-                .brutal(t.surface)
-            }
-            Spacer(minLength: 0)
-        }
-        .roomForShadow(t)
-    }
-
-    // Activity: payments and finished tasks, newest first
+    // Activity: the colony's trades, sales, births, deaths and lessons, newest first
     private var activityPane: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Segments(id: "filter", names: ["All", "Payments", "Tasks"], selected: store.activityFilter) { store.activityFilter = $0 }
+            Segments(id: "filter", names: ["All", "Money", "Life"], selected: store.activityFilter) { store.activityFilter = $0 }
             let events = store.activity.filter { e in
                 store.activityFilter == 0 || (store.activityFilter == 1 && e.kind == .payment) || (store.activityFilter == 2 && e.kind != .payment)
             }
             if events.isEmpty {
-                Text("Nothing yet. Payments and finished tasks show up here.")
+                Text("Nothing yet. Trades, sales, births and deaths show up here.")
                     .font(NB.font(17, .bold)).foregroundStyle(t.ink.opacity(0.6)).padding(.top, 8)
             } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(events.prefix(3).enumerated()), id: \.element.id) { i, e in
+                    ForEach(Array(events.prefix(4).enumerated()), id: \.element.id) { i, e in
                         if i > 0 { Rectangle().fill(t.ink).frame(height: t.border) }
                         HStack(spacing: 12) {
                             Image(systemName: e.kind == .payment ? "creditcard.fill" : e.kind == .install ? "arrow.down" : "checkmark")
@@ -318,7 +259,7 @@ struct MainWindowView: View {
                             }
                         }
                         .padding(.horizontal, 12)
-                        .frame(height: 58)
+                        .frame(height: 52)
                     }
                 }
                 .brutal(t.surface)
@@ -328,45 +269,74 @@ struct MainWindowView: View {
         }
     }
 
-    // Settings: how the room and the agents behave
+    // Settings: where the colony engine is, and how the room and the agents behave
     private var settingsPane: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        HStack(alignment: .top, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(spacing: 0) {
+                    editRow("Colony Engine", icon: "antenna.radiowaves.left.and.right", detail: engineDetail, id: "edit-url") { store.stage?.editColony(token: false) }
+                    Rectangle().fill(t.ink).frame(height: t.border)
+                    editRow("Owner Token", icon: "key.fill", detail: store.colonyTokenSet ? "Saved" : "Not set: needed to approve", id: "edit-token") { store.stage?.editColony(token: true) }
+                }
+                .brutal(t.surface)
+                NBButton(id: "place-again", title: "Move Agents", icon: "arrow.down.to.line", kind: .accent) { store.stage?.placeAgain() }
+                    .frame(width: 210)
+            }
+            .frame(width: 276)
             VStack(spacing: 0) {
-                toggleRow("Hide Behind Real Objects", icon: "eye.slash.fill", on: store.occlusion) { store.occlusion.toggle() }
+                toggleRow("Hide Behind Objects", icon: "eye.slash.fill", on: store.occlusion) { store.occlusion.toggle() }
                 Rectangle().fill(t.ink).frame(height: t.border)
-                toggleRow("Point With Your Hand", icon: "hand.point.up.left.fill", on: store.handTracking) { store.handTracking.toggle() }
+                toggleRow("Point With Hand", icon: "hand.point.up.left.fill", on: store.handTracking) { store.handTracking.toggle() }
                 Rectangle().fill(t.ink).frame(height: t.border)
-                HStack(spacing: 12) {
-                    Image(systemName: "ruler.fill").font(.system(size: 16, weight: .black)).frame(width: 26)
-                    Text("Agent Size").font(NB.font(17, .heavy))
+                HStack(spacing: 10) {
+                    Image(systemName: "ruler.fill").font(.system(size: 16, weight: .black)).frame(width: 24)
+                    Text("Agent Size").font(NB.font(15, .heavy))
                     Spacer()
-                    NBIconButton(id: "size-down", icon: "minus", size: 38) { store.setAgentHeight(max(6, store.agentHeightCM - 3)) }
-                    Text("\(Int(store.agentHeightCM)) cm").font(NB.font(17, .black)).monospacedDigit().frame(width: 64)
-                    NBIconButton(id: "size-up", icon: "plus", size: 38) { store.setAgentHeight(min(75, store.agentHeightCM + 3)) }
+                    NBIconButton(id: "size-down", icon: "minus", size: 36) { store.setAgentHeight(max(6, store.agentHeightCM - 3)) }
+                    Text("\(Int(store.agentHeightCM)) cm").font(NB.font(15, .black)).monospacedDigit().frame(width: 48)
+                    NBIconButton(id: "size-up", icon: "plus", size: 36) { store.setAgentHeight(min(75, store.agentHeightCM + 3)) }
                 }
                 .foregroundStyle(t.ink)
-                .padding(.horizontal, 14)
-                .frame(height: 60)
+                .padding(.horizontal, 12)
+                .frame(height: 56)
             }
             .brutal(t.surface)
-            NBButton(id: "place-again", title: "Move Agents", icon: "arrow.down.to.line", kind: .accent) { store.stage?.placeAgain() }
-                .frame(width: 230)
-            Spacer(minLength: 0)
+            .frame(width: 304)
         }
         .roomForShadow(t)
     }
 
+    private var engineDetail: String {
+        let state = store.colonyOnline ? "live" : (store.colonyProblem.isEmpty ? "connecting" : "offline")
+        return "\(store.colonyURL.replacingOccurrences(of: "http://", with: "")), \(state)"
+    }
+
+    private func editRow(_ title: String, icon: String, detail: String, id: String, action: @escaping () -> Void) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon).font(.system(size: 16, weight: .black)).frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(NB.font(15, .heavy))
+                Text(detail).font(NB.font(13, .bold)).opacity(0.6).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 4)
+            NBButton(id: id, title: "Edit", kind: .main, height: 36, action: action).frame(width: 78)
+        }
+        .foregroundStyle(t.ink)
+        .padding(.horizontal, 12)
+        .frame(height: 62)
+    }
+
     private func toggleRow(_ title: String, icon: String, on: Bool, action: @escaping () -> Void) -> some View {
         GazeButton("toggle-\(title)", radius: t.radius, action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: icon).font(.system(size: 16, weight: .black)).frame(width: 26)
-                Text(title).font(NB.font(17, .heavy))
+            HStack(spacing: 10) {
+                Image(systemName: icon).font(.system(size: 16, weight: .black)).frame(width: 24)
+                Text(title).font(NB.font(15, .heavy)).lineLimit(1)
                 Spacer()
                 NBSwitch(on: on)
             }
             .foregroundStyle(t.ink)
-            .padding(.horizontal, 14)
-            .frame(height: 60)
+            .padding(.horizontal, 12)
+            .frame(height: 56)
             .contentShape(Rectangle())
         }
     }
@@ -451,17 +421,20 @@ struct HomeWindowView: View {
     @ObservedObject var store: AgentStore
     @EnvironmentObject private var t: Theme
 
+    private func open(_ tab: AgentStore.MainTab) -> () -> Void {
+        { [store] in store.homeOpen = false; store.mainTab = tab; store.mainOpen = true }
+    }
+
     var body: some View {
-        let apps: [(id: String, name: String, icon: String?, code: String?, color: Color, action: () -> Void)] =
-            store.rows.map { r in (r.id, r.name, nil, r.code, r.color, { store.homeOpen = false; store.select(r.id) }) }
-            + [
-                ("market", "Market", "bag.fill", nil, Color(hex: "#FF9F43"), { store.homeOpen = false; store.mainTab = .market; store.mainOpen = true }),
-                ("activity", "Activity", "list.bullet.rectangle.fill", nil, Color(hex: "#2EC4B6"), { store.homeOpen = false; store.mainTab = .activity; store.mainOpen = true }),
-                ("agents", "Agents", "person.2.fill", nil, Color(hex: "#7A83FF"), { store.homeOpen = false; store.mainTab = .agents; store.mainOpen = true }),
-                ("settings", "Settings", "gearshape.fill", nil, Color(hex: "#C8D1DC"), { store.homeOpen = false; store.mainTab = .settings; store.mainOpen = true }),
-                ("youtube", "YouTube", "play.rectangle.fill", nil, Color(hex: "#FF4D50"), { store.homeOpen = false; store.youtubeOpen = true }),
-                ("record", store.recording ? "Stop" : "Record", store.recording ? "stop.fill" : "record.circle", nil, Color(hex: "#FACC00"), { store.homeOpen = false; store.stage?.toggleRecording() }),
-            ]
+        let apps: [(id: String, name: String, icon: String?, code: String?, color: Color, action: () -> Void)] = [
+            ("agents", "Agents", "person.2.fill", nil, Color(hex: "#7A83FF"), open(.agents)),
+            ("family", "Family", "point.3.connected.trianglepath.dotted", nil, Color(hex: "#2EC4B6"), open(.family)),
+            ("nursery", "Nursery", "chart.line.uptrend.xyaxis", nil, Color(hex: "#5CCF8D"), open(.nursery)),
+            ("laws", "Laws", "building.columns.fill", nil, Color(hex: "#FF9F43"), open(.laws)),
+            ("activity", "Activity", "list.bullet.rectangle.fill", nil, Color(hex: "#57A8F2"), open(.activity)),
+            ("settings", "Settings", "gearshape.fill", nil, Color(hex: "#C8D1DC"), open(.settings)),
+            ("record", store.recording ? "Stop" : "Record", store.recording ? "stop.fill" : "record.circle", nil, Color(hex: "#FACC00"), { store.homeOpen = false; store.stage?.toggleRecording() }),
+        ]
         let rows = stride(from: 0, to: apps.count, by: 4).map { Array(apps[$0..<min($0 + 4, apps.count)]) }
         NBWindow(title: "Apps", titleFill: t.accent) {
             VStack(alignment: .leading, spacing: 14) {
@@ -519,7 +492,7 @@ struct ControlCenterView: View {
             VStack(spacing: 10) {
                 HStack(spacing: 8) {
                     tile("Home", "circle.grid.2x2.fill", on: false) { store.controlOpen = false; store.homeOpen = true }
-                    tile("Agents", "macwindow", on: store.mainOpen) { store.mainOpen.toggle() }
+                    tile("Colony", "macwindow", on: store.mainOpen) { store.mainOpen.toggle() }
                     tile("Widgets", "square.grid.2x2.fill", on: store.widgetsOpen) { store.widgetsOpen.toggle() }
                     tile(store.recording ? "Stop" : "Record", store.recording ? "stop.fill" : "record.circle", on: store.recording, fill: t.bad) {
                         store.controlOpen = false
@@ -529,7 +502,7 @@ struct ControlCenterView: View {
                 HStack(spacing: 8) {
                     tile("Hands", "hand.point.up.left.fill", on: store.handTracking) { store.handTracking.toggle() }
                     tile("Hide", "eye.slash.fill", on: store.occlusion) { store.occlusion.toggle() }
-                    tile("YouTube", "play.rectangle.fill", on: store.youtubeOpen) { store.controlOpen = false; store.youtubeOpen.toggle() }
+                    tile(store.colonyOnline ? "Live" : "Offline", "antenna.radiowaves.left.and.right", on: store.colonyOnline, fill: t.good) { store.client?.restart() }
                     tile("Surfaces", "square.grid.3x3.fill", on: store.showSurfaces) { store.showSurfaces.toggle() }
                 }
             }
@@ -576,7 +549,9 @@ struct AlertWindowView: View {
 
     var body: some View {
         Group {
-            if let m = store.alertItem {
+            if let ap = store.approvalShown {
+                ApprovalView(store: store, ap: ap)
+            } else if let m = store.alertItem {
                 NBWindow(title: "Allow \(m.name)?", titleFill: t.accent) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 12) {
@@ -612,142 +587,6 @@ struct AlertWindowView: View {
                 .frame(width: PanelSize.alert.width, height: PanelSize.alert.height)
             }
         }
-    }
-}
-
-// MARK: - one agent's card, standing on the desk beside it
-
-struct AgentWindowView: View {
-    @ObservedObject var store: AgentStore
-    @EnvironmentObject private var t: Theme
-
-    var body: some View {
-        NBWindow(title: store.selectedName, titleFill: store.selectedColor,
-                 trailing: AnyView(NBIconButton(id: "agent-close", icon: "xmark", size: 36) { store.select(nil) })) {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(store.selectedENS).font(NB.font(14, .bold)).foregroundStyle(t.ink.opacity(0.6)).lineLimit(1)
-                Segments(id: "agent-tab", names: AgentStore.Tab.allCases.map(\.rawValue), selected: AgentStore.Tab.allCases.firstIndex(of: store.tab) ?? 0) {
-                    store.open(AgentStore.Tab.allCases[$0])
-                }
-                switch store.tab {
-                case .task: taskPane
-                case .talk: talkPane
-                case .moves: movesPane
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(16)
-        }
-        .roomForShadow(t)
-        .frame(width: PanelSize.card.width, height: PanelSize.card.height)
-    }
-
-    @ViewBuilder private var taskPane: some View {
-        if let task = store.task {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    StatusPill(status: task.status)
-                    Spacer(minLength: 4)
-                    Text(task.eta).font(NB.font(14, .bold)).foregroundStyle(t.ink.opacity(0.65)).monospacedDigit().lineLimit(1)
-                }
-                Text(task.title).font(NB.font(18, .heavy)).foregroundStyle(t.ink).lineLimit(2)
-                HStack(spacing: 10) {
-                    Bar(value: Double(task.pct) / 100, color: store.selectedColor)
-                    Text("\(task.pct)%").font(NB.font(17, .black)).foregroundStyle(t.ink).monospacedDigit()
-                }
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(Array(task.steps.prefix(4).enumerated()), id: \.offset) { _, step in
-                        HStack(spacing: 9) {
-                            Image(systemName: stepIcon(step.state)).font(.system(size: 15, weight: .black))
-                                .foregroundStyle(step.state == .todo ? t.ink.opacity(0.35) : t.ink).frame(width: 20)
-                            Text(step.text)
-                                .font(NB.font(15, step.state == .current ? .heavy : .bold))
-                                .foregroundStyle(step.state == .todo ? t.ink.opacity(0.5) : t.ink)
-                                .lineLimit(1)
-                        }
-                    }
-                }
-                Spacer(minLength: 0)
-                HStack(spacing: 14) {
-                    PillButton(id: "agent-pause", title: task.paused ? "Resume" : "Pause", icon: task.paused ? "play.fill" : "pause.fill") { store.togglePause() }
-                    PillButton(id: "agent-come", title: "Come", icon: "figure.walk", prominent: true) { store.comeHere() }
-                }
-                .roomForShadow(t)
-            }
-        }
-    }
-
-    private func stepIcon(_ s: AgentStore.StepState) -> String {
-        switch s {
-        case .done: return "checkmark.square.fill"
-        case .current: return "arrow.right.square.fill"
-        case .paused: return "pause.rectangle.fill"
-        case .todo: return "square"
-        }
-    }
-
-    private var talkPane: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(spacing: 8) {
-                Spacer(minLength: 0)
-                ForEach(store.chat.suffix(3)) { line in
-                    HStack {
-                        if line.fromYou { Spacer(minLength: 30) }
-                        Text(line.text)
-                            .font(NB.font(15, .bold))
-                            .foregroundStyle(t.ink)
-                            .lineLimit(2)
-                            .padding(.horizontal, 11)
-                            .padding(.vertical, 7)
-                            .brutal(line.fromYou ? t.main : t.surface, radius: t.radius, shadow: false)
-                        if !line.fromYou { Spacer(minLength: 30) }
-                    }
-                }
-                if store.thinking {
-                    HStack { Text("...").font(NB.font(17, .black)).padding(.horizontal, 12).padding(.vertical, 3).brutal(t.surface, shadow: false); Spacer() }
-                }
-            }
-            .frame(height: 112)
-            .clipped()
-            // short labels; each sends a full question the agent understands
-            let prompts = [("What's Up", "What are you doing?"), ("Progress", "How far along?"), ("Time Left", "How long left?"), ("Dance", "Dance!")]
-            VStack(spacing: 12) {
-                ForEach(0..<2, id: \.self) { row in
-                    HStack(spacing: 12) {
-                        ForEach(prompts[(row * 2)..<(row * 2 + 2)], id: \.0) { p in
-                            NBButton(id: "say-\(p.0)", title: p.0, kind: .neutral, height: 42) { store.send(p.1) }
-                        }
-                    }
-                }
-            }
-            .roomForShadow(t)
-            HStack(spacing: 10) {
-                Text(store.listening ? (store.draft.isEmpty ? "Listening..." : store.draft) : "Talk to \(store.selectedName)")
-                    .font(NB.font(15, .bold))
-                    .foregroundStyle(t.ink.opacity(store.listening ? 1 : 0.6))
-                    .lineLimit(1)
-                    .padding(.horizontal, 12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: 44)
-                    .brutal(t.surface, shadow: false)
-                NBIconButton(id: "agent-mic", icon: store.listening ? "waveform" : "mic.fill", kind: store.listening ? .danger : .main) { store.mic() }
-            }
-            .roomForShadow(t)
-        }
-    }
-
-    private var movesPane: some View {
-        let moves = Array(moveButtons.prefix(6))
-        return VStack(spacing: 12) {
-            ForEach([0, 3], id: \.self) { i in
-                HStack(spacing: 12) {
-                    ForEach(moves[i..<min(i + 3, moves.count)], id: \.0) { move in
-                        NBButton(id: "move-\(move.0)", title: move.1, kind: .accent, height: 44) { store.playMove(move.0) }
-                    }
-                }
-            }
-        }
-        .roomForShadow(t)
     }
 }
 

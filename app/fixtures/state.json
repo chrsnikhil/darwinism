@@ -1,0 +1,450 @@
+{
+  "colony": {
+    "name": "agent-os",
+    "network": "testnet",
+    "treasury": {
+      "id": "0.0.11729816",
+      "evm": "0x5c65c43b3e5d59fc381496b709ef20ee2c41392c"
+    },
+    "topics": {
+      "colony": "0.0.11729817",
+      "immune": "0.0.11729818"
+    },
+    "tick": 23,
+    "startEnergy": 20,
+    "createdAt": "2026-12-04T14:34:56.757Z",
+    "laws": {
+      "rent": 0.03,
+      "thinkFee": 0.01,
+      "birthAt": 1.15,
+      "dieAt": 0.35,
+      "bigMove": 3,
+      "maxPop": 8,
+      "minPop": 3,
+      "mutation": 0.15,
+      "scar": 3,
+      "mandate": 5,
+      "grace": 5
+    }
+  },
+  "price": 0.06769,
+  "venue": 2.075235,
+  "news": {
+    "score": 0,
+    "why": "no brain to read the news",
+    "headlines": [
+      "Cointelegraph: Hyperliquid\u00e2\u20ac\u2122s post-quantum technical proposal expected in Q1 2027",
+      "CoinDesk: U.S. unexpectedly lost 6,000 jobs in November even as unemployment rate dropped to 4%",
+      "Cointelegraph: Here\u00e2\u20ac\u2122s what happened in crypto today",
+      "Decrypt: Morning Minute: Bitcoin Core Developers Promise Quantum Proposals by End of January",
+      "Cointelegraph: BlackRock says L2 fee sharing may improve Ether value accrual",
+      "Cointelegraph: Gemini eyes switch to Amazon after Cloudflare CEO\u00e2\u20ac\u2122s crypto warning",
+      "Decrypt: Metaplanet Could Sell 15% of Its Bitcoin, Ditches 100,000 BTC Target",
+      "CoinDesk: Quantum security scare aside, don\u00e2\u20ac\u2122t forget the dollar and U.S. payrolls data"
+    ],
+    "at": "2026-12-04T14:59:34.168Z",
+    "by": "reader-da98"
+  },
+  "brain": "genes",
+  "agents": [
+    {
+      "name": "watcher-74a7",
+      "species": "watcher",
+      "genes": {
+        "size": 0.11935142380689343,
+        "trend": -0.40840580272521815,
+        "lookback": 4.785181933307111,
+        "trigger": 2.202172199916095,
+        "newsTrust": 0.5558133206042123,
+        "hold": 30.038388620943536,
+        "stop": 7.527400336926803,
+        "take": 6.247554356531969,
+        "thinkRate": 6.796589870005846,
+        "caution": 0
+      },
+      "dna": "74a74af7",
+      "gen": 0,
+      "parents": [],
+      "id": "0.0.11729820",
+      "evm": "0x171b2f07d4a1a49f9b2aa30ae2ce9f597d0aa42d",
+      "born": "2026-12-04T14:35:08.725Z",
+      "bornTick": 0,
+      "books": {
+        "born": 17.533759774351505,
+        "rentPaid": 0.7700000000000002,
+        "thoughts": 8,
+        "thinkPaid": 0.09999999999999999,
+        "trades": 0,
+        "tradeFees": 0,
+        "sales": 0,
+        "salesFromOutsiders": 0,
+        "dataPaid": 0.35
+      },
+      "mandateLeft": 4.129999999999999,
+      "last": {
+        "action": "hold",
+        "reason": "5h move 1.48%, news 0.00, signal -0.60 vs trigger 2.20",
+        "by": "genes",
+        "at": "2026-12-04T14:58:52.583Z"
+      },
+      "energy": 16.593598,
+      "fitness": -0.05362,
+      "alive": true
+    },
+    {
+      "name": "reader-da98",
+      "species": "reader",
+      "genes": {
+        "size": 0.11935142380689343,
+        "trend": -0.40840580272521815,
+        "lookback": 7.486965077184172,
+        "trigger": 2.202172199916095,
+        "newsTrust": 0.5558133206042123,
+        "hold": 31.217910151438627,
+        "stop": 7.527400336926803,
+        "take": 6.247554356531969,
+        "thinkRate": 6.796589870005846,
+        "caution": 0
+      },
+      "dna": "da98723a",
+      "gen": 0,
+      "parents": [],
+      "id": "0.0.11729824",
+      "evm": "0xc5006728620dd87daa8a25e316086648bb55d8c8",
+      "born": "2026-12-04T14:35:18.509Z",
+      "bornTick": 0,
+      "books": {
+        "born": 17.621158815773345,
+        "rentPaid": 0.7400000000000002,
+        "thoughts": 6,
+        "thinkPaid": 0.09,
+        "trades": 0,
+        "tradeFees": 0,
+        "sales": 0.65,
+        "salesFromOutsiders": 0,
+        "dataPaid": 0
+      },
+      "mandateLeft": 4.169999999999999,
+      "energy": 17.59073,
+      "fitness": -0.001727,
+      "last": {
+        "action": "hold",
+        "reason": "7h move -1.13%, news 0.00, signal 0.46 vs trigger 2.20",
+        "by": "genes",
+        "at": "2026-12-04T14:54:02.453Z"
+      },
+      "alive": true
+    },
+    {
+      "name": "swapper-6765",
+      "species": "swapper",
+      "genes": {
+        "size": 0.11935142380689343,
+        "trend": -0.7351292276370065,
+        "lookback": 7.486965077184172,
+        "trigger": 2.202172199916095,
+        "newsTrust": 0.5558133206042123,
+        "hold": 30.038388620943536,
+        "stop": 7.527400336926803,
+        "take": 6.247554356531969,
+        "thinkRate": 6.796589870005846,
+        "caution": 0
+      },
+      "dna": "676551c2",
+      "gen": 0,
+      "parents": [],
+      "id": "0.0.11729826",
+      "evm": "0x32f4cf4efa7baf58c3dba19276737a1d55ef89f9",
+      "born": "2026-12-04T14:35:26.818Z",
+      "bornTick": 0,
+      "books": {
+        "born": 17.50863875765981,
+        "rentPaid": 0.7400000000000002,
+        "thoughts": 6,
+        "thinkPaid": 0.09,
+        "trades": 0,
+        "tradeFees": 0,
+        "sales": 0,
+        "salesFromOutsiders": 0,
+        "dataPaid": 0.3
+      },
+      "mandateLeft": 4.17,
+      "last": {
+        "action": "hold",
+        "reason": "7h move -1.22%, news 0.00, signal 0.90 vs trigger 2.20",
+        "by": "genes",
+        "at": "2026-12-04T14:56:17.311Z"
+      },
+      "energy": 16.587947,
+      "fitness": -0.052585,
+      "alive": true
+    }
+  ],
+  "approvals": [],
+  "antibodies": [],
+  "nursery": {
+    "ranAt": "2026-12-04T14:34:59.573Z",
+    "dna": "b1b74551",
+    "unseenFitness": 0.050959572865742465,
+    "curve": [
+      {
+        "gen": 0,
+        "best": -0.02060465748322549,
+        "mean": -0.08337332752231197,
+        "valBest": 0.03788935309292056
+      },
+      {
+        "gen": 1,
+        "best": -0.02060465748322549,
+        "mean": -0.06143799892486424,
+        "valBest": 0.03788935309292056
+      },
+      {
+        "gen": 2,
+        "best": -0.02060465748322549,
+        "mean": -0.049657121863547614,
+        "valBest": 0.03788935309292056
+      },
+      {
+        "gen": 3,
+        "best": -0.02060465748322549,
+        "mean": -0.046409042375555064,
+        "valBest": 0.03788935309292056
+      },
+      {
+        "gen": 4,
+        "best": -0.016225472990414117,
+        "mean": -0.04045806723768415,
+        "valBest": -0.024365395560077968
+      },
+      {
+        "gen": 5,
+        "best": -0.016225472990414117,
+        "mean": -0.03788513551218685,
+        "valBest": -0.024365395560077968
+      },
+      {
+        "gen": 6,
+        "best": -0.01576632341808207,
+        "mean": -0.03720967788480635,
+        "valBest": 0.050959572865742465
+      },
+      {
+        "gen": 7,
+        "best": -0.012264402096087607,
+        "mean": -0.034558325343841095,
+        "valBest": 0.031391731590717425
+      },
+      {
+        "gen": 8,
+        "best": -0.011838961500260686,
+        "mean": -0.03264048727446831,
+        "valBest": 0.018632429555695683
+      },
+      {
+        "gen": 9,
+        "best": -0.009686578443499475,
+        "mean": -0.02823174326240326,
+        "valBest": -0.049178466152405634
+      },
+      {
+        "gen": 10,
+        "best": -0.008452829098788583,
+        "mean": -0.03234226261497411,
+        "valBest": 0.01828527141733624
+      },
+      {
+        "gen": 11,
+        "best": -0.008452829098788583,
+        "mean": -0.027384153782143397,
+        "valBest": 0.01828527141733624
+      },
+      {
+        "gen": 12,
+        "best": -0.008452829098788583,
+        "mean": -0.024564096805026595,
+        "valBest": 0.01828527141733624
+      },
+      {
+        "gen": 13,
+        "best": -0.008452829098788583,
+        "mean": -0.025751660569917578,
+        "valBest": 0.01828527141733624
+      },
+      {
+        "gen": 14,
+        "best": -0.007889978602172566,
+        "mean": -0.023701843298850278,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 15,
+        "best": -0.007889978602172566,
+        "mean": -0.022784307232384438,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 16,
+        "best": -0.007889978602172566,
+        "mean": -0.02136920826506732,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 17,
+        "best": -0.007889978602172566,
+        "mean": -0.0255141787221735,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 18,
+        "best": -0.007889978602172566,
+        "mean": -0.025094983159942966,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 19,
+        "best": -0.007889978602172566,
+        "mean": -0.025123801330198182,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 20,
+        "best": -0.007889978602172566,
+        "mean": -0.023753011086309513,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 21,
+        "best": -0.007889978602172566,
+        "mean": -0.027948077500226327,
+        "valBest": 0.012487619445846806
+      },
+      {
+        "gen": 22,
+        "best": -0.006193658822441774,
+        "mean": -0.028044557503197343,
+        "valBest": 0.01603157884906546
+      },
+      {
+        "gen": 23,
+        "best": -0.006193658822441774,
+        "mean": -0.028997364222735095,
+        "valBest": 0.01603157884906546
+      },
+      {
+        "gen": 24,
+        "best": -0.006193658822441774,
+        "mean": -0.029087869112138325,
+        "valBest": 0.01603157884906546
+      },
+      {
+        "gen": 25,
+        "best": -0.006193658822441774,
+        "mean": -0.026870856550620964,
+        "valBest": 0.01603157884906546
+      },
+      {
+        "gen": 26,
+        "best": -0.006193658822441774,
+        "mean": -0.022054447726358548,
+        "valBest": 0.01603157884906546
+      },
+      {
+        "gen": 27,
+        "best": -0.004598046845192515,
+        "mean": -0.02571700472518246,
+        "valBest": -0.043828248045479606
+      },
+      {
+        "gen": 28,
+        "best": -0.004598046845192515,
+        "mean": -0.02520244355987292,
+        "valBest": -0.043828248045479606
+      },
+      {
+        "gen": 29,
+        "best": -0.004598046845192515,
+        "mean": -0.028388803012724007,
+        "valBest": -0.043828248045479606
+      },
+      {
+        "gen": 30,
+        "best": -0.004598046845192515,
+        "mean": -0.02137912561036306,
+        "valBest": -0.043828248045479606
+      },
+      {
+        "gen": 31,
+        "best": -0.004566269388036087,
+        "mean": -0.02196934554052086,
+        "valBest": -0.043828248045479606
+      },
+      {
+        "gen": 32,
+        "best": -0.004566269388036087,
+        "mean": -0.028932922510783388,
+        "valBest": -0.043828248045479606
+      },
+      {
+        "gen": 33,
+        "best": -0.004240084602372619,
+        "mean": -0.026219283421048328,
+        "valBest": -0.02258733542210073
+      },
+      {
+        "gen": 34,
+        "best": -0.0017199496960979346,
+        "mean": -0.02412845980402327,
+        "valBest": -0.04498863307004436
+      },
+      {
+        "gen": 35,
+        "best": -0.0017199496960979346,
+        "mean": -0.02433538286956976,
+        "valBest": -0.04498863307004436
+      },
+      {
+        "gen": 36,
+        "best": -0.0017199496960979346,
+        "mean": -0.020279834961181128,
+        "valBest": -0.04498863307004436
+      },
+      {
+        "gen": 37,
+        "best": -0.0017199496960979346,
+        "mean": -0.018591263590355005,
+        "valBest": -0.04498863307004436
+      },
+      {
+        "gen": 38,
+        "best": -0.0015938038944384066,
+        "mean": -0.01740352417518,
+        "valBest": -0.04498863307004436
+      },
+      {
+        "gen": 39,
+        "best": -0.0015938038944384066,
+        "mean": -0.017794937082536464,
+        "valBest": -0.04498863307004436
+      }
+    ]
+  },
+  "lastTick": {
+    "tick": 22,
+    "thought": [],
+    "traded": [],
+    "asked": [],
+    "born": [],
+    "died": []
+  },
+  "replay": {
+    "cursor": 69,
+    "at": 1794045600,
+    "from": 1793804400,
+    "to": 1796392800
+  },
+  "links": {
+    "hashscan": "https://hashscan.io/testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com"
+  }
+}

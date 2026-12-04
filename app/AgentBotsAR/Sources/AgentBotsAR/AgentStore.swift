@@ -1,12 +1,21 @@
 import SwiftUI
 import UIKit
 
-/// Everything the windows show. The stage refreshes the agents' numbers four times a second,
-/// and a value is only published when it actually changed (each change redraws a window).
+/// Everything the windows show: the colony from the engine (ColonyClient), and the room's own
+/// state. A value is only published when it actually changed (each change redraws a window).
 @MainActor
 final class AgentStore: ObservableObject {
-    enum Tab: String, CaseIterable { case task = "Task", talk = "Talk", moves = "Moves" }
-    enum MainTab: String, CaseIterable { case agents = "Agents", market = "Market", activity = "Activity", settings = "Settings" }
+    /// an agent's card
+    enum Tab: String, CaseIterable { case dna = "DNA", books = "Books", thinking = "Thinking" }
+    /// the main window: the colony's four views, then the OS's own
+    enum MainTab: String, CaseIterable {
+        case agents = "Agents", family = "Family Tree", nursery = "Nursery", laws = "Laws", activity = "Activity", settings = "Settings"
+
+        /// from the laptop's /panel?tab= (the case name or the title, any case)
+        static func named(_ s: String) -> MainTab? {
+            allCases.first { "\($0)" == s.lowercased() || $0.rawValue.lowercased() == s.lowercased() }
+        }
+    }
     enum StepState { case done, current, paused, todo }
 
     struct Step: Equatable {
@@ -55,7 +64,7 @@ final class AgentStore: ObservableObject {
     @Published var selectedID: String? {
         didSet { stage?.windowsChanged() }
     }
-    @Published var tab: Tab = .task
+    @Published var tab: Tab = .dna
     @Published var task: TaskView?
     @Published var chat: [Line] = []
     @Published var thinking = false
@@ -90,46 +99,212 @@ final class AgentStore: ObservableObject {
     /// point and pinch with your free hand in front of the camera
     @Published var handTracking = true
 
+    // the colony (ColonyClient keeps these up to date)
+    /// the last colony read from the engine, or the built-in sample while it has never answered
+    @Published private(set) var colony: ColonyState?
+    /// the engine answered lately
+    @Published private(set) var colonyOnline = false
+    /// what's shown is the built-in sample, not a real colony
+    @Published private(set) var colonySample = false
+    /// why the engine can't be read (empty while it can)
+    @Published private(set) var colonyProblem = ""
+    @Published var colonyURL = ColonyClient.savedURL
+    /// whether an owner token is saved (the engine wants it on approve and deny)
+    @Published private(set) var colonyTokenSet = !ColonyClient.savedToken.isEmpty
+    /// what the last owner action outside the approval window said (the rogue demo)
+    @Published private(set) var ownerNote = ""
+    /// the capital request being answered right now, and what went wrong with the last answer
+    @Published private(set) var deciding: String?
+    @Published private(set) var decisionError: String?
+    /// requests answered here that the engine's state hasn't caught up with yet
+    private var decided = Set<String>()
+    /// for design reviews from the laptop: the sample request, in the approval window
+    @Published var sampleApproval: ColonyApproval? { didSet { stage?.windowsChanged() } }
+    private(set) var client: ColonyClient?
+
     weak var stage: BotStage?
 
     var selected: Agent? { selectedID.flatMap { stage?.agent(id: $0) } }
-    var selectedName: String { selected?.name ?? previewRow?.name ?? "" }
-    var selectedENS: String { selected?.spec.ens ?? previewRow?.ens ?? "" }
-    var selectedCode: String { selected?.spec.code ?? previewRow?.code ?? "" }
-    var selectedColor: Color { selected.map { Color(uiColor: $0.color) } ?? previewRow?.color ?? .blue }
+    /// the selected agent as the colony knows it
+    var selectedAgent: ColonyAgent? { selectedID.flatMap { id in colony?.agents.first { $0.name == id } } }
+    var selectedName: String { selectedAgent?.name ?? selected?.name ?? "" }
+    var selectedENS: String { selectedAgent.map { $0.ens ?? $0.account } ?? selected?.spec.ens ?? "" }
+    var selectedCode: String { selectedAgent?.code ?? selected?.spec.code ?? "" }
+    var selectedColor: Color { selectedAgent?.tint ?? selected.map { Color(uiColor: $0.color) } ?? .blue }
 
-    /// sample data for design reviews (the windows drawn from the laptop before the agents are placed)
-    private(set) var previewing = false
-    private var previewRow: Row? { previewing ? rows.first { $0.id == selectedID } : nil }
+    /// the living agents that have a character in the room (the colony's cap is 8)
+    var livingAgents: [ColonyAgent] {
+        Array((colony?.living ?? []).sorted { ($0.born ?? .distantPast) < ($1.born ?? .distantPast) }.prefix(8))
+    }
 
-    func preview(_ bots: [BotSpec]) {
-        guard rows.isEmpty || previewing else { return }
-        previewing = true
-        let pcts = [62, 100, 18], statuses = ["Working", "Done", "Working"]
-        rows = bots.enumerated().map { i, b in
-            Row(id: b.id, name: b.name, code: b.code, ens: b.ens, role: b.role, color: Color(uiColor: UIColor(hex: b.color)), color2: Color(uiColor: UIColor(hex: b.color2)),
-                status: statuses[i % 3], pct: pcts[i % 3], task: b.tasks.first?.title ?? "", step: b.tasks.first?.steps.first ?? "", eta: "About 20 s left", paused: false)
+    /// the capital request in the approval window, if any
+    var approvalShown: ColonyApproval? {
+        if let s = sampleApproval { return s }
+        guard colonyOnline, !colonySample else { return nil }
+        return colony?.approvals.first { $0.status == "pending" && !decided.contains($0.id) }
+    }
+
+    /// the windows drawn from the laptop (design reviews): the sample colony when there's no other
+    func preview() {
+        if colony == nil, let s = ColonySample.state {
+            colonySample = true
+            colony = s
+            stage?.colonyChanged(sourceChanged: true)
         }
-        if listID == nil { listID = rows.first?.id }
-        if selectedID == nil { selectedID = rows.first?.id }
-        if let b = bots.first, let task = b.tasks.first {
-            self.task = TaskView(title: task.title, status: "Working", eta: "About 20 s left", pct: 62,
-                                 steps: task.steps.enumerated().map { i, s in Step(text: s, state: i < 2 ? .done : i == 2 ? .current : .todo) }, paused: false)
+        if selectedID == nil { selectedID = livingAgents.first?.name }
+    }
+
+    // MARK: - the colony
+
+    func startColony() {
+        guard client == nil else { return }
+        let c = ColonyClient(store: self)
+        client = c
+        c.start()
+    }
+
+    func setColonyURL(_ s: String) {
+        client?.setURL(s)
+    }
+
+    func setColonyToken(_ s: String) {
+        client?.setToken(s)
+        colonyTokenSet = !ColonyClient.savedToken.isEmpty
+        if decisionError?.hasPrefix("Owner token") == true { decisionError = nil }
+    }
+
+    /// the demo: this agent tries to cheat (write its own fitness, aim a law at an unlisted
+    /// contract) and the chain rejects it; the two `blocked` events come back over the stream
+    func rogue(_ agent: String) {
+        guard let client else { return }
+        ownerNote = "Asking \(agent) to cheat..."
+        Task { @MainActor in
+            let problem = await client.rogue(agent)
+            self.ownerNote = problem ?? "Sent. Watch \(agent)."
         }
-        chat = [Line(id: 1, fromYou: false, text: "Hi, I'm \(bots.first?.name ?? "Watcher"). Ask me anything."),
-                Line(id: 2, fromYou: true, text: "How far along?"),
-                Line(id: 3, fromYou: false, text: "62 percent done. Two steps left.")]
-        if activity.isEmpty {
-            activity = [ActivityEvent(kind: .payment, title: "Watcher paid 0.02 HBAR", body: "x402 on Hedera testnet", amount: "-0.02 HBAR", tx: nil, color: Color(hex: "#57a8f2")),
-                        ActivityEvent(kind: .task, title: "Swapper finished", body: "Rebalance into USDC", amount: nil, tx: nil, color: Color(hex: "#5ccf8d")),
-                        ActivityEvent(kind: .install, title: "Installed Gas Oracle", body: "gasoracle.agentmarket.eth", amount: nil, tx: nil, color: Color(hex: "#22d3ee"))]
+    }
+
+    /// a fresh read of the engine
+    func colonyLoaded(_ s: ColonyState) {
+        let wasSample = colonySample, wasOnline = colonyOnline
+        if colonySample { colonySample = false }
+        if !colonyOnline { colonyOnline = true }
+        if !colonyProblem.isEmpty { colonyProblem = "" }
+        guard s != colony || wasSample else {
+            // back online with nothing new: a pending request still needs its window
+            if !wasOnline { stage?.windowsChanged() }
+            return
+        }
+        colony = s
+        decided = decided.filter { id in s.approvals.contains { $0.id == id && $0.status == "pending" } }
+        if let id = selectedID, !s.agents.contains(where: { $0.name == id }) { selectedID = nil }
+        stage?.colonyChanged(sourceChanged: wasSample)
+    }
+
+    /// the engine didn't answer: keep the last real colony (marked offline), or show the sample
+    func colonyUnreachable(_ problem: String) {
+        if colonyOnline { colonyOnline = false }
+        if colonyProblem != problem { colonyProblem = problem }
+        if colony == nil, let s = ColonySample.state {
+            colonySample = true
+            colony = s
+            stage?.colonyChanged(sourceChanged: true)
+        } else {
+            stage?.windowsChanged()
+        }
+    }
+
+    /// Approve or Deny in the approval window
+    func decide(_ ap: ColonyApproval, approve: Bool) {
+        if sampleApproval?.id == ap.id { sampleApproval = nil; return }
+        guard deciding == nil, let client else { return }
+        deciding = ap.id
+        decisionError = nil
+        Task { @MainActor in
+            let result = await client.decide(ap.id, approve: approve)
+            self.deciding = nil
+            switch result {
+            case .done:
+                self.decided.insert(ap.id)
+                self.log(ActivityEvent(kind: .task, title: approve ? "You approved \(ap.agent)" : "You denied \(ap.agent)",
+                                       body: approve ? "\(hbarText(ap.hbarValue)) HBAR from the colony; its stake comes back" : "The colony keeps its \(hbarText(ap.stake)) HBAR stake",
+                                       amount: nil, tx: nil, color: self.tint(of: ap.agent)))
+            case .gone:
+                self.decided.insert(ap.id)
+            case .failed(let message):
+                self.decisionError = message
+            }
+            self.stage?.windowsChanged()
+        }
+    }
+
+    /// one event from the engine's stream; `live` is false for the history it replays on connect
+    func colonyEvent(_ e: ColonyEvent, live: Bool) {
+        if let a = activity(for: e) { log(a) }
+        guard live else { return }
+        stage?.colonyEvent(e)
+        switch e.kind {
+        case "birth", "death", "approval", "trade", "antibody", "sale", "nursery": client?.refreshSoon()
+        default: break
+        }
+    }
+
+    func tint(of agent: String?) -> Color {
+        agent.flatMap { n in colony?.agents.first { $0.name == n }?.tint } ?? Theme.shared.main
+    }
+
+    /// an account id to the agent's name (buyers come as accounts)
+    private func name(ofAccount id: String?) -> String? {
+        guard let id else { return nil }
+        return colony?.agents.first { $0.account == id }?.name ?? id
+    }
+
+    private func activity(for e: ColonyEvent) -> ActivityEvent? {
+        let who = e.agent ?? "The colony"
+        let color = tint(of: e.agent)
+        let time = e.at ?? Date()
+        switch e.kind {
+        case "trade":
+            guard e.ok != false else {
+                return ActivityEvent(kind: .task, title: "\(who)'s trade failed", body: e.error ?? "SaucerSwap turned it down", amount: nil, tx: e.tx, color: color, time: time)
+            }
+            let amount = e.amount ?? 0, out = e.out ?? 0
+            if e.from == "HBAR" {
+                return ActivityEvent(kind: .payment, title: "\(who) sold \(hbarText(amount)) HBAR", body: "For \(hbarText(out)) USDC on SaucerSwap",
+                                     amount: "-\(hbarText(amount)) HBAR", tx: e.tx, color: color, time: time)
+            }
+            return ActivityEvent(kind: .payment, title: "\(who) bought \(hbarText(out)) HBAR", body: "With \(hbarText(amount)) USDC on SaucerSwap",
+                                 amount: "+\(hbarText(out)) HBAR", tx: e.tx, color: color, time: time)
+        case "sale":
+            let buyer = e.outsider == true ? "an outsider" : (name(ofAccount: e.buyer) ?? "an agent")
+            return ActivityEvent(kind: .payment, title: "\(who) sold its signal", body: "To \(buyer), over x402", amount: e.hbar.map { "+\(hbarText($0)) HBAR" },
+                                 tx: e.tx, color: color, time: time)
+        case "birth":
+            let body = e.parents.isEmpty ? "A founder of the colony" : "Gen \(e.gen ?? 1), child of \(e.parents.joined(separator: " and "))"
+            return ActivityEvent(kind: .task, title: "\(who) was born", body: body, amount: nil, tx: nil, color: color, time: time)
+        case "death":
+            return ActivityEvent(kind: .task, title: "\(who) died", body: (e.cause ?? "starved").capitalized + ", its HBAR went home", amount: nil, tx: nil, color: color, time: time)
+        case "antibody":
+            return ActivityEvent(kind: .task, title: "\(who) learned a lesson", body: e.text ?? "", amount: nil, tx: nil, color: color, time: time)
+        case "blocked":
+            return ActivityEvent(kind: .task, title: "Blocked: \(e.what ?? "an action")", body: e.error ?? "Rejected on-chain", amount: nil, tx: e.tx, color: Theme.shared.bad, time: time)
+        case "approval":
+            switch e.status ?? "pending" {
+            case "approved": return ActivityEvent(kind: .task, title: "\(who)'s request was approved", body: "Its stake came back", amount: nil, tx: e.tx, color: color, time: time)
+            case "denied": return ActivityEvent(kind: .task, title: "\(who)'s request was denied", body: "The colony keeps the stake", amount: nil, tx: nil, color: color, time: time)
+            case "pending":
+                return ActivityEvent(kind: .task, title: "\(who) asks for \(hbarText(e.hbarValue ?? 0)) HBAR", body: e.reason ?? "", amount: nil, tx: nil, color: color, time: time)
+            default: return nil
+            }
+        default:
+            return nil
         }
     }
 
     // MARK: - agents
 
     func select(_ id: String?) {
-        if id != selectedID { tab = .task; draft = "" }
+        if id != selectedID { tab = .dna; draft = "" }
         selectedID = id
         if let id { listID = id }
         refreshChat()
@@ -137,7 +312,6 @@ final class AgentStore: ObservableObject {
 
     func open(_ t: Tab) {
         tab = t
-        if t == .talk, let a = selected, a.chat.isEmpty { greet(a) }
     }
 
     private func greet(_ a: Agent) {
@@ -235,9 +409,13 @@ final class AgentStore: ObservableObject {
 
     // MARK: - refresh from the stage
 
+    /// The toy characters' own task state. The colony's windows don't show it, so it's kept out of
+    /// the published values (publishing it four times a second redrew every window).
     func refresh(from agents: [Agent], now: Float) {
-        if previewing && agents.isEmpty { return }
-        previewing = false
+        if listID == nil, let first = agents.first { listID = first.id }
+    }
+
+    private func refreshTasks(from agents: [Agent], now: Float) {
         let newRows = agents.map { a in
             Row(id: a.id, name: a.name, code: a.spec.code, ens: a.spec.ens, role: a.spec.role, color: Color(uiColor: a.color), color2: Color(uiColor: UIColor(hex: a.spec.color2)),
                 status: a.status, pct: Int((a.progress * 100).rounded()), task: a.phase == .idle ? "Up next: \(a.task.title)" : a.task.title,

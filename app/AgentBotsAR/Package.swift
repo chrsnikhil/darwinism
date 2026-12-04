@@ -19,7 +19,7 @@ let package = Package(
     targets: [
         .target(
             name: "AgentBotsAR",
-            resources: [.copy("Bots"), .copy("Media"), .copy("Fonts")]
+            resources: [.copy("Bots"), .copy("Fonts")]
         ),
     ],
     swiftLanguageModes: [.v5]

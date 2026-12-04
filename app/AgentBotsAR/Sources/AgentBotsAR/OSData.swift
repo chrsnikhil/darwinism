@@ -1,8 +1,7 @@
 import SwiftUI
 
-// The OS's own data, from agent-os-mockup/app.js: what each agent may do, the market
-// catalogue, the activity log and notifications. All amounts and IDs are fake for now;
-// the real runs, payments and ENS records come in during the event.
+// The OS's own data: the activity log (filled from the colony's events, see AgentStore) and,
+// from agent-os-mockup/app.js, the old market catalogue and notifications (fake, unused now).
 
 let agentPerms: [String: [String]] = [
     "watcher": ["Read your ETH balance on Optimism", "Hire market agents, up to 0.1 HBAR a day"],
@@ -50,7 +49,8 @@ struct ActivityEvent: Identifiable {
     let amount: String?
     let tx: String?
     let color: Color
-    let time = Date()
+    /// when it happened (the engine's time for the colony's events)
+    var time = Date()
 }
 
 struct Note: Identifiable {
