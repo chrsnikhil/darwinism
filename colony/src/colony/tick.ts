@@ -36,6 +36,7 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
   const starving = new Set<string>();
 
   for (const a of alive(c)) {
+    await forage(c, d, a);
     const thinks = d.rng() < Math.min(1, a.genes.thinkRate / (d.dayTicks ?? 30));
     if (!(await metabolize(c, d, a, thinks ? 1 : 0))) {
       starving.add(a.id);
@@ -97,6 +98,20 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
 
   await referee(c, d, starving, r);
   return r;
+}
+
+/**
+ * Rent is paid in HBAR. An agent that has moved into USDC and is running low on HBAR converts a
+ * little back first, like an animal eating from its fat reserves.
+ */
+async function forage(c: Colony, d: TickDeps, a: Agent) {
+  const b = await d.chain.balances(a.id).catch(() => null);
+  if (!b || b.hbar >= 1 || b.usdc <= 0) return;
+  const venue = d.venue ?? d.price;
+  const usdc = Math.min(b.usdc, (RESERVE * 2) * venue);
+  if (usdc * (1 / venue) < 0.2) return;
+  const res = await d.chain.swap(a.id, "USDC", usdc);
+  await recordTrade(c, d, a, "USDC", usdc, res);
 }
 
 async function recordTrade(c: Colony, d: TickDeps, a: Agent, from: "HBAR" | "USDC", amount: number, res: { ok: boolean; out: number; tx?: string; fee?: number; error?: string }) {

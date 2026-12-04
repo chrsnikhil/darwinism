@@ -27,7 +27,7 @@ if (!engine.c) {
 
 // demo pace: faster laws of nature, so births, deaths and approvals happen within minutes
 if (process.env.DEMO_LAWS === "1") {
-  const demo = { rent: 0.05, thinkFee: 0.02, birthAt: 1.25, dieAt: 0.6, bigMove: 3, grace: 5 } as const;
+  const demo = { rent: 0.03, thinkFee: 0.01, birthAt: 1.15, dieAt: 0.35, bigMove: 3, grace: 5 } as const;
   for (const [k, v] of Object.entries(demo)) if ((engine.c!.laws as any)[k] !== v) await engine.setLaw(k, v, "owner (demo pace)");
 }
 
