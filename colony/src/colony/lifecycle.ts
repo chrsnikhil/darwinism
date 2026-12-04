@@ -1,0 +1,97 @@
+import { crossover, dnaHash, dnaString, mutate, type Genes, type Species } from "../genome.ts";
+import type { Rng } from "../rng.ts";
+import type { Chain } from "../chain.ts";
+import type { Events } from "../events.ts";
+import { alive, emptyBooks, type Agent, type Colony } from "./state.ts";
+
+export type LifeDeps = { chain: Chain; events: Events; rng: Rng };
+
+/** what an agent is worth, in HBAR, at the live price */
+export async function energyOf(chain: Chain, a: Agent, hbarUsd: number): Promise<{ hbar: number; usdc: number; energy: number }> {
+  const b = await chain.balances(a.id);
+  return { ...b, energy: b.hbar + b.usdc / hbarUsd };
+}
+
+/**
+ * A birth. Founders and immigrants are funded by the treasury with the starting energy; a child
+ * takes half of its parent's HBAR and USDC. Genes come from the parent (or a crossover with a
+ * mate) with mutations. Every newborn signs the colony a capped rent mandate.
+ */
+export async function birth(c: Colony, d: LifeDeps, o: { parent?: Agent; mate?: Agent; genes?: Genes; species?: Species; reason?: string }): Promise<Agent | null> {
+  if (alive(c).length >= c.laws.maxPop) return null;
+  const p = o.parent;
+  if (p && (p as any).lastBirthTick === c.tick) return null; // one child per parent per tick
+
+  const base = p ? (o.mate ? crossover(p.genes, o.mate.genes, d.rng) : p.genes) : o.genes;
+  if (!base) throw new Error("a founder needs genes");
+  const genes = mutate(base, c.laws.mutation, d.rng);
+  const species: Species = p?.species ?? o.species ?? "watcher";
+  const dna = dnaHash(genes);
+  let name = `${species}-${dna.slice(0, 4)}`;
+  while (c.agents.some((a) => a.name === name)) name = `${species}-${dna.slice(0, 4)}${Math.floor(d.rng() * 10)}`;
+
+  let hbar = c.startEnergy, usdc = 0;
+  if (p) {
+    const b = await d.chain.balances(p.id);
+    hbar = Math.floor((b.hbar / 2) * 1e6) / 1e6;
+    usdc = Math.floor((b.usdc / 2) * 1e6) / 1e6;
+  }
+  const acct = await d.chain.createAgent(p?.id ?? c.treasury.id, hbar, `agent-os ${name}`);
+  if (usdc > 0 && p) await d.chain.sendUsdc(p.id, acct.id, usdc);
+  await d.chain.signMandate(acct.id, c.laws.mandate);
+  if (p) (p as any).lastBirthTick = c.tick;
+
+  const agent: Agent = {
+    name, species, genes, dna,
+    gen: p ? p.gen + 1 : 0,
+    parents: [p?.name, o.mate?.name].filter(Boolean) as string[],
+    id: acct.id, evm: acct.evm,
+    born: new Date().toISOString(), bornTick: c.tick,
+    books: emptyBooks(hbar + usdc * 20), // re-valued at the first tick
+    mandateLeft: c.laws.mandate,
+  };
+  c.agents.push(agent);
+  await d.events.record("birth", {
+    agent: name, account: acct.id, evm: acct.evm, species, gen: agent.gen, parents: agent.parents,
+    dna, genes: dnaString(genes), endowment: { hbar, usdc }, reason: o.reason ?? (p ? "surplus energy" : "founder"),
+  });
+  return agent;
+}
+
+/** Apoptosis: the account is deleted and everything it holds goes home to the treasury. */
+export async function death(c: Colony, d: LifeDeps, a: Agent, cause: string): Promise<void> {
+  if (a.died) return;
+  let steps: string[] = [];
+  try {
+    steps = await d.chain.kill(a.id);
+  } catch (e) {
+    steps = [`kill failed: ${(e as Error).message}`];
+  }
+  a.died = new Date().toISOString();
+  a.cause = cause;
+  await d.events.record("death", { agent: a.name, account: a.id, cause, steps, energy: a.energy, fitness: a.fitness, gen: a.gen });
+}
+
+/**
+ * Metabolism: the colony collects rent plus the price of this tick's thoughts under the agent's
+ * mandate. Returns false when the agent cannot pay (it starves).
+ */
+export async function metabolize(c: Colony, d: LifeDeps, a: Agent, thoughts: number): Promise<boolean> {
+  const due = +(c.laws.rent + thoughts * c.laws.thinkFee).toFixed(8);
+  if (due <= 0) return true;
+  try {
+    if (a.mandateLeft < due) {
+      // the agent signs a fresh mandate; it is still capped
+      await d.chain.signMandate(a.id, c.laws.mandate);
+      a.mandateLeft = c.laws.mandate;
+    }
+    await d.chain.collect(a.id, due, `rent ${a.name}`);
+    a.mandateLeft -= due;
+    a.books.rentPaid += c.laws.rent;
+    a.books.thinkPaid += thoughts * c.laws.thinkFee;
+    a.books.thoughts += thoughts;
+    return true;
+  } catch {
+    return false;
+  }
+}
