@@ -1,0 +1,199 @@
+import fs from "node:fs";
+import path from "node:path";
+import { cfg, HASHSCAN } from "./config.ts";
+import { liveChain, type Chain } from "./chain.ts";
+import { Events } from "./events.ts";
+import { makeLLM } from "./llm.ts";
+import type { LLM } from "./llm.ts";
+import { rng, type Rng } from "./rng.ts";
+import { createAccount } from "./hedera/accounts.ts";
+import { createTopic } from "./hedera/hcs.ts";
+import { operator, parseKey, type Signer } from "./hedera/net.ts";
+import { fetchHistory, livePrice, type Candle } from "./market/prices.ts";
+import { fetchHeadlines } from "./market/news.ts";
+import { scoreNews } from "./brain.ts";
+import { evolve } from "./nursery.ts";
+import { dnaHash, dnaString, type Species } from "./genome.ts";
+import { Keystore, Store, alive, newColony, type Agent, type Colony } from "./colony/state.ts";
+import { birth } from "./colony/lifecycle.ts";
+import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
+import type { Laws } from "./colony/laws.ts";
+import { buy } from "./x402.ts";
+
+export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
+
+/** The running colony: state, chain, brain, market data and the tick loop. */
+export class Engine {
+  c: Colony | null;
+  chain!: Chain;
+  events!: Events;
+  llm: LLM | null = null;
+  r: Rng = rng(Date.now() & 0xffff);
+  candles: Candle[] = [];
+  price = 0;
+  news: News & { headlines: string[]; at?: string; by?: string } = { score: 0, why: "not read yet", headlines: [] };
+  lastTick?: TickReport;
+  busy = false;
+  timer?: NodeJS.Timeout;
+  readonly store: Store;
+  readonly keys: Keystore;
+
+  constructor(readonly dataDir = cfg.DATA_DIR) {
+    this.store = new Store(dataDir);
+    this.keys = new Keystore(path.join(dataDir, "keys.json"));
+    this.c = this.store.load();
+  }
+
+  async init() {
+    this.llm = await makeLLM();
+    const treasury = this.c ? this.treasury() : operator();
+    this.chain = liveChain({ network: cfg.NETWORK, treasury, keys: this.keys });
+    this.events = new Events(this.chain, this.c?.topics.colony ?? null);
+    await this.refreshMarket(true);
+  }
+
+  treasury(): Signer {
+    return { id: this.c!.treasury.id, key: parseKey(this.keys.get(this.c!.treasury.id).split("|")[0]) };
+  }
+
+  /**
+   * The colony's first day: a treasury funded by the operator, the colony and immune topics, a
+   * nursery run on real history, and three founders (one per species) from its champion.
+   */
+  async genesis(o: { name?: string; treasuryHbar?: number; startEnergy?: number; laws?: Partial<Laws> } = {}) {
+    if (this.c) throw new Error("the colony already exists");
+    const op = operator();
+    const t = await createAccount(op, o.treasuryHbar ?? 300, "agent-os treasury");
+    this.keys.put(t.id, `${t.key}|${t.evm}`);
+    const tSigner: Signer = { id: t.id, key: parseKey(t.key) };
+    const colonyTopic = await createTopic(tSigner, `Agent OS colony log (${o.name ?? "colony"})`, tSigner.key);
+    const immuneTopic = await createTopic(tSigner, `Agent OS immune memory (${o.name ?? "colony"})`, tSigner.key);
+    this.c = newColony({
+      name: o.name ?? "agent-os", network: cfg.NETWORK, treasury: { id: t.id, evm: t.evm },
+      topics: { colony: colonyTopic, immune: immuneTopic }, startEnergy: o.startEnergy ?? 20, laws: o.laws,
+    });
+    this.chain = liveChain({ network: cfg.NETWORK, treasury: tSigner, keys: this.keys });
+    this.events = new Events(this.chain, colonyTopic);
+    this.save();
+    await this.events.record("genesis", { colony: this.c.name, network: cfg.NETWORK, treasury: t.id, topics: this.c.topics, laws: this.c.laws, startEnergy: this.c.startEnergy });
+    await this.runNursery(40);
+    const species: Species[] = ["watcher", "reader", "swapper"];
+    for (const s of species) await birth(this.c, this.deps(), { genes: this.c.nursery!.champion, species: s, reason: "founder" });
+    this.save();
+    return this.c;
+  }
+
+  /** breed on the last 90 days and publish the curve; the champion becomes the immigrant */
+  async runNursery(gens = 40) {
+    const history = await fetchHistory(90);
+    const seeds = this.c ? alive(this.c).map((a) => a.genes) : [];
+    const out = evolve({ candles: history, gens, pop: 64, seed: Date.now() & 0xffff, seeds });
+    const nursery = { ranAt: new Date().toISOString(), champion: out.best, dna: dnaHash(out.best), unseenFitness: out.bestVal, curve: out.curve };
+    if (this.c) {
+      this.c.nursery = nursery;
+      await this.events.record("nursery", { dna: nursery.dna, genes: dnaString(out.best), unseenFitness: +out.bestVal.toFixed(4), gens, from: history[0]?.t, to: history.at(-1)?.t, curve: out.curve.map((g) => [g.gen, +g.best.toFixed(4), +g.mean.toFixed(4), +g.valBest.toFixed(4)]) });
+      this.save();
+    }
+    fs.writeFileSync(path.join(this.dataDir, "nursery.json"), JSON.stringify(nursery, null, 2));
+    return nursery;
+  }
+
+  deps() {
+    return {
+      chain: this.chain, events: this.events, rng: this.r, llm: this.llm,
+      candles: this.candles, price: this.price, news: this.news, dayTicks: 30,
+      buySignal: (a: Agent) => this.buySignal(a),
+    };
+  }
+
+  async refreshMarket(full = false) {
+    try { this.price = (await livePrice()).usd; } catch { /* keep the last price */ }
+    if (full || !this.candles.length || (this.c && this.c.tick % 30 === 0)) {
+      try { this.candles = (await fetchHistory(3)).slice(-48); } catch { /* keep */ }
+    }
+    if (full || (this.c && this.c.tick % 10 === 0)) {
+      const reader = this.c ? alive(this.c).find((a) => a.species === "reader") : undefined;
+      try {
+        const heads = await fetchHeadlines();
+        const s = await scoreNews(this.llm, heads.map((h) => h.title));
+        this.news = { score: s.score, why: s.why, headlines: heads.slice(0, 8).map((h) => `${h.source}: ${h.title}`), at: new Date().toISOString(), by: reader?.name };
+      } catch { /* keep */ }
+    }
+  }
+
+  async runTick(): Promise<TickReport | null> {
+    if (!this.c || this.busy) return null;
+    this.busy = true;
+    try {
+      await this.refreshMarket();
+      this.lastTick = await tick(this.c, this.deps());
+      if (this.c.tick % 360 === 0) await this.runNursery(30);
+      return this.lastTick;
+    } finally {
+      this.save();
+      this.busy = false;
+    }
+  }
+
+  start(seconds = cfg.TICK_SECONDS) {
+    this.timer = setInterval(() => { this.runTick().catch((e) => console.error("tick failed:", e)); }, seconds * 1000);
+  }
+  stop() {
+    clearInterval(this.timer);
+  }
+
+  /** an agent pays News Reader for the latest signal, through the public x402 endpoint */
+  async buySignal(a: Agent) {
+    if (!cfg.PUBLIC_URL && !process.env.SIGNAL_URL) return { paid: false };
+    const url = process.env.SIGNAL_URL ?? `${cfg.PUBLIC_URL}/signal`;
+    const r = await buy({ network: cfg.NETWORK, accountId: a.id, keyHex: this.keys.get(a.id).split("|")[0], url, maxTinybar: SIGNAL_PRICE_TINYBAR * 2 });
+    if (r.ok) a.books.dataPaid += SIGNAL_PRICE_TINYBAR / 1e8;
+    return { paid: r.ok, tx: r.tx, price: SIGNAL_PRICE_TINYBAR / 1e8 };
+  }
+
+  /** a settled x402 sale: credit the reader, and say whether the buyer was an outsider */
+  onSale(s: { payer?: string; tx?: string; amount: string }) {
+    if (!this.c) return;
+    const reader = alive(this.c).find((a) => a.species === "reader");
+    const hbar = Number(s.amount) / 1e8;
+    const insider = !!s.payer && this.c.agents.some((a) => a.id === s.payer);
+    if (reader) {
+      reader.books.sales += hbar;
+      if (!insider) reader.books.salesFromOutsiders += hbar;
+    }
+    void this.events.record("sale", { agent: reader?.name, buyer: s.payer, outsider: !insider, hbar, tx: s.tx });
+  }
+
+  readerAccount(): string | null {
+    return this.c ? alive(this.c).find((a) => a.species === "reader")?.id ?? null : null;
+  }
+
+  approve(id: string) {
+    return approve(this.c!, this.deps(), id).finally(() => this.save());
+  }
+  deny(id: string) {
+    return deny(this.c!, this.deps(), id).finally(() => this.save());
+  }
+
+  save() {
+    if (this.c) this.store.save(this.c);
+  }
+
+  /** what the app and the web page see: no keys */
+  view() {
+    const c = this.c;
+    if (!c) return { colony: null };
+    return {
+      colony: { name: c.name, network: c.network, treasury: c.treasury, topics: c.topics, tick: c.tick, startEnergy: c.startEnergy, createdAt: c.createdAt, laws: c.laws, sepolia: c.sepolia },
+      price: this.price,
+      news: this.news,
+      brain: this.llm?.name ?? "genes",
+      agents: c.agents.map((a) => ({ ...a, alive: !a.died })),
+      approvals: c.approvals.slice(-30),
+      antibodies: c.antibodies.slice(-20),
+      nursery: c.nursery ? { ranAt: c.nursery.ranAt, dna: c.nursery.dna, unseenFitness: c.nursery.unseenFitness, curve: c.nursery.curve } : null,
+      lastTick: this.lastTick ?? null,
+      links: { hashscan: HASHSCAN, mirror: cfg.NETWORK === "mainnet" ? "https://mainnet.mirrornode.hedera.com" : "https://testnet.mirrornode.hedera.com" },
+    };
+  }
+}

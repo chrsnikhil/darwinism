@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import type { AddressInfo } from "node:net";
+import { createServer, type EngineLike } from "../src/server.ts";
+import type { ColonyEvent } from "../src/events.ts";
+
+function fakeEngine() {
+  const events = Object.assign(new EventEmitter(), { recent: [{ v: 1, kind: "birth", at: "t0", agent: "watcher-1" } as ColonyEvent] });
+  const e: EngineLike & { events: typeof events } = {
+    events,
+    view: () => ({ agents: [{ name: "watcher-1" }], laws: { rent: 0.02 }, nursery: { curve: [] }, approvals: [{ id: "0.0.5", status: "pending" }] }),
+    approve: async (id) => { if (id !== "0.0.5") throw new Error("no such pending approval"); return { id, status: "approved" }; },
+    deny: async (id) => ({ id, status: "denied" }),
+    signalPreview: () => ({ age: 3 }),
+    signal: async () => ({ score: 0.2 }),
+  };
+  return e;
+}
+
+async function listen(engine: EngineLike, o = {}) {
+  const s = createServer(engine, o).listen(0);
+  await new Promise((r) => s.once("listening", r));
+  return { s, base: `http://127.0.0.1:${(s.address() as AddressInfo).port}` };
+}
+
+test("/state has the colony", async () => {
+  const { s, base } = await listen(fakeEngine());
+  const j: any = await (await fetch(`${base}/state`)).json();
+  assert.ok(j.agents && j.laws && j.nursery && j.approvals);
+  s.close();
+});
+
+test("an SSE client gets past events and live ones", async () => {
+  const eng = fakeEngine();
+  const { s, base } = await listen(eng);
+  const ac = new AbortController();
+  const res = await fetch(`${base}/events`, { signal: ac.signal });
+  const reader = res.body!.getReader();
+  let text = "";
+  setTimeout(() => eng.events.emit("event", { v: 1, kind: "approval", at: "t1", agent: "swapper-2" }), 50);
+  while (!text.includes("event: approval")) text += new TextDecoder().decode((await reader.read()).value);
+  assert.match(text, /event: birth/);
+  assert.match(text, /swapper-2/);
+  ac.abort();
+  s.close();
+});
+
+test("approving an unknown id is a 404", async () => {
+  const { s, base } = await listen(fakeEngine());
+  assert.equal((await fetch(`${base}/approve/0.0.999`, { method: "POST" })).status, 404);
+  assert.equal((await fetch(`${base}/approve/0.0.5`, { method: "POST" })).status, 200);
+  s.close();
+});
+
+test("/signal goes through the paywall when there is one", async () => {
+  let hit = false;
+  const paywall = async (_q: any, res: any) => { hit = true; res.writeHead(402, { "content-type": "application/json" }).end("{}"); };
+  const { s, base } = await listen(fakeEngine(), { paywall });
+  assert.equal((await fetch(`${base}/signal`)).status, 402);
+  assert.ok(hit);
+  assert.equal((await fetch(`${base}/signal/preview`)).status, 200);
+  s.close();
+});

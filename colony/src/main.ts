@@ -1,0 +1,47 @@
+/**
+ * Run the colony: engine + API (+ x402 paywall on /signal) + the tick loop.
+ *   npx tsx src/main.ts            run (genesis first if there is no colony yet: --genesis)
+ *   npx tsx src/main.ts --genesis  create the colony, then run
+ *   npx tsx src/main.ts --once     one tick, then exit
+ */
+import { cfg } from "./config.ts";
+import { Engine, SIGNAL_PRICE_TINYBAR } from "./engine.ts";
+import { createServer } from "./server.ts";
+import { makePaywall } from "./x402.ts";
+import { closeClients } from "./hedera/net.ts";
+
+const flag = (f: string) => process.argv.includes(f);
+
+const engine = new Engine();
+await engine.init();
+if (!engine.c) {
+  if (!flag("--genesis")) {
+    console.log("No colony yet. Run with --genesis to create one.");
+    process.exit(1);
+  }
+  console.log("genesis on", cfg.NETWORK, "...");
+  const c = await engine.genesis({ name: process.env.COLONY_NAME ?? "agent-os" });
+  console.log(`colony ${c.name}: treasury ${c.treasury.id}, topics ${c.topics.colony} / ${c.topics.immune}, founders ${c.agents.map((a) => `${a.name} ${a.id}`).join(", ")}`);
+}
+
+engine.events.on("event", (e) => console.log(`[${e.kind}]`, e.agent ?? "", typeof e.reason === "string" ? e.reason.slice(0, 90) : ""));
+
+if (flag("--once")) {
+  const r = await engine.runTick();
+  console.log("tick", r);
+  closeClients();
+  process.exit(0);
+}
+
+const paywall = await makePaywall({
+  network: cfg.NETWORK, path: "/signal", priceTinybar: SIGNAL_PRICE_TINYBAR,
+  payTo: () => engine.readerAccount(), description: "News Reader's latest read of the crypto news for HBAR",
+}).catch((e) => { console.warn("x402 paywall unavailable:", (e as Error).message); return undefined; });
+
+const api = Object.assign(engine, {
+  signalPreview: () => ({ reader: engine.readerAccount(), at: engine.news.at, priceHbar: SIGNAL_PRICE_TINYBAR / 1e8 }),
+  signal: async () => ({ score: engine.news.score, why: engine.news.why, headlines: engine.news.headlines, at: engine.news.at, reader: engine.news.by, hbarUsd: engine.price }),
+});
+createServer(api as any, { paywall, onSale: (s) => engine.onSale(s) }).listen(cfg.PORT, () => console.log(`colony API on http://0.0.0.0:${cfg.PORT} (brain: ${engine.llm?.name ?? "genes"})`));
+engine.start();
+await engine.runTick();

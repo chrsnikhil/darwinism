@@ -38,6 +38,11 @@ export async function birth(c: Colony, d: LifeDeps, o: { parent?: Agent; mate?: 
   }
   const acct = await d.chain.createAgent(p?.id ?? c.treasury.id, hbar, `agent-os ${name}`);
   if (usdc > 0 && p) await d.chain.sendUsdc(p.id, acct.id, usdc);
+  // founders and immigrants start with both assets, like the nursery's starting mix
+  if (!p) {
+    const r = await d.chain.swap(acct.id, "HBAR", +(hbar * 0.4).toFixed(4)).catch(() => null);
+    if (r?.ok) usdc = r.out;
+  }
   await d.chain.signMandate(acct.id, c.laws.mandate);
   if (p) (p as any).lastBirthTick = c.tick;
 
