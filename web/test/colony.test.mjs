@@ -217,7 +217,7 @@ test("parseDna and explorer links", () => {
   assert.throws(() => parseDna("size=0.1"));
   const x = explorer("testnet");
   assert.equal(x.account("0.0.5"), "https://hashscan.io/testnet/account/0.0.5");
-  assert.equal(x.tx("0.0.5@1.2"), "https://hashscan.io/testnet/transaction/0.0.5@1.2");
+  assert.equal(x.tx("0.0.5@1.2"), "https://hashscan.io/testnet/transaction/0.0.5-1-2");
   assert.equal(x.topic("0.0.9"), "https://hashscan.io/testnet/topic/0.0.9");
   assert.match(x.tx("0x" + "ab".repeat(32)), /^https:\/\/sepolia\.etherscan\.io\/tx\/0x/);
   assert.equal(explorer("mainnet").account("0.0.5"), "https://hashscan.io/mainnet/account/0.0.5");
