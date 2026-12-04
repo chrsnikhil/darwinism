@@ -99,6 +99,7 @@ test("a starving agent dies in the same tick and its money goes home", async () 
   const { chain, c, d } = await setup();
   const a = alive(c)[0];
   chain.hbar.set(a.id, 3); // far below dieAt * startEnergy
+  chain.usdc.set(a.id, 0);
   const t0 = chain.hbar.get("0.0.1")!;
   const r = await tick(c, d);
   assert.deepEqual(r.died, [a.name]);

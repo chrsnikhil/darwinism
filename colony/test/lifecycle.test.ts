@@ -21,9 +21,11 @@ test("a child takes half its parent's energy and differs in at least one gene", 
   const { chain, c, d } = setup();
   const parent = (await birth(c, d, { genes: randomGenes(rng(2)), species: "watcher" }))!;
   c.tick = 5;
+  const before = { hbar: chain.hbar.get(parent.id)!, usdc: chain.usdc.get(parent.id)! };
   const child = (await birth(c, d, { parent }))!;
-  assert.equal(chain.hbar.get(parent.id), 10);
-  assert.equal(chain.hbar.get(child.id), 10);
+  assert.ok(Math.abs(chain.hbar.get(parent.id)! - before.hbar / 2) < 1e-5);
+  assert.ok(Math.abs(chain.hbar.get(child.id)! - before.hbar / 2) < 1e-5);
+  assert.ok(Math.abs(chain.usdc.get(child.id)! - before.usdc / 2) < 1e-5);
   assert.ok(GENE_KEYS.some((k) => child.genes[k] !== parent.genes[k]));
   assert.equal(child.gen, 1);
   assert.deepEqual(child.parents, [parent.name]);
@@ -62,8 +64,9 @@ test("death sends tokens home before deleting, and the treasury gets the rest", 
 test("rent is collected under the mandate, which is re-signed when it runs out", async () => {
   const { chain, c, d } = setup({ mandate: 0.05, rent: 0.02, thinkFee: 0.01 });
   const a = (await birth(c, d, { genes: randomGenes(rng(5)), species: "watcher" }))!;
+  const h0 = chain.hbar.get(a.id)!;
   for (let i = 0; i < 5; i++) assert.equal(await metabolize(c, d, a, 1), true);
-  assert.ok(Math.abs(chain.hbar.get(a.id)! - (20 - 5 * 0.03)) < 1e-9);
+  assert.ok(Math.abs(chain.hbar.get(a.id)! - (h0 - 5 * 0.03)) < 1e-9);
   assert.equal(a.books.thoughts, 5);
 });
 
