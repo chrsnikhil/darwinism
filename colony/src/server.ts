@@ -11,6 +11,7 @@ export type EngineLike = {
   proposeLaw?(key: string, value: number): Promise<unknown>;
   signalPreview(): object;
   signal(): Promise<object>;
+  rogue?(agent: string): Promise<unknown>;
 };
 
 export type Paywall = (req: http.IncomingMessage, res: http.ServerResponse, produce: () => Promise<object>, onSale: (s: any) => void) => Promise<void>;
@@ -69,6 +70,8 @@ export function createServer(engine: EngineLike, o: { paywall?: Paywall; onSale?
         const b = await readBody(req);
         return json(res, 200, await engine.proposeLaw(String(b.key), Number(b.value)));
       }
+      const rogue = p.match(/^\/demo\/rogue\/([\w-]+)$/);
+      if (req.method === "POST" && rogue && engine.rogue) return json(res, 200, await engine.rogue(rogue[1]));
       if (req.method === "GET" && p === "/signal/preview") return json(res, 200, engine.signalPreview());
       if (req.method === "GET" && p === "/signal") {
         if (!o.paywall) return json(res, 200, await engine.signal());

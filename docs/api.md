@@ -14,6 +14,7 @@ Base URL: the engine (`colony/src/main.ts`), default `http://<host>:8790`. CORS 
 | POST | `/laws` | `{ key, value }` propose a law change (held for the owner) |
 | GET | `/signal` | News Reader's signal, paid with x402 (`exact` on `hedera:testnet`, 0.05 HBAR, asset `0.0.0`). Unpaid requests get 402 with the requirements |
 | GET | `/signal/preview` | free: `{ reader, at, priceHbar }` |
+| POST | `/demo/rogue/:agent` | demo: that agent tries to write its own fitness and to aim a law change at an unlisted contract; both are rejected on-chain by the Bloxchain account (two `blocked` events with Etherscan links). Needs the Sepolia side set up |
 
 ## `GET /state`
 
@@ -48,6 +49,8 @@ Base URL: the engine (`colony/src/main.ts`), default `http://<host>:8790`. CORS 
   "antibodies": [{ "text": "...", "from": "watcher-6b75", "at": "ISO" }],
   "nursery": { "ranAt": "ISO", "dna": "0ffab232", "unseenFitness": 0.08, "curve": [{ "gen": 0, "best": 0.01, "mean": -0.02, "valBest": 0.03 }] },
   "lastTick": { "tick": 12, "thought": [], "traded": [], "asked": [], "born": [], "died": [] },
+  "replay": { "cursor": 120, "at": 1796000000, "from": 1793000000, "to": 1796400000 },   // time-lapse mode only: the market hour being replayed (unix s)
+  "venue": 2.12,                           // USDC per HBAR at the trading venue (testnet pool)
   "links": { "hashscan": "https://hashscan.io/testnet", "mirror": "https://testnet.mirrornode.hedera.com" }
 }
 ```

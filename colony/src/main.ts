@@ -9,6 +9,7 @@ import { Engine, SIGNAL_PRICE_TINYBAR } from "./engine.ts";
 import { createServer } from "./server.ts";
 import { makePaywall } from "./x402.ts";
 import { closeClients } from "./hedera/net.ts";
+import { SepoliaSide } from "./sepolia/bridge.ts";
 
 const flag = (f: string) => process.argv.includes(f);
 
@@ -30,6 +31,10 @@ if (process.env.DEMO_LAWS === "1") {
   for (const [k, v] of Object.entries(demo)) if ((engine.c!.laws as any)[k] !== v) await engine.setLaw(k, v, "owner (demo pace)");
 }
 
+// the Sepolia side (Bloxchain-governed ColonyLaws), once scripts/sepolia-setup.ts has run
+const sepoliaSide = SepoliaSide.load(engine.events, engine.keys, () => engine.c);
+console.log(sepoliaSide ? `sepolia governance: account ${sepoliaSide.gov.account}, laws ${sepoliaSide.gov.laws}` : "sepolia governance: not set up yet (scripts/sepolia-setup.ts)");
+
 engine.events.on("event", (e) => console.log(`[${e.kind}]`, e.agent ?? "", typeof e.reason === "string" ? e.reason.slice(0, 90) : ""));
 
 if (flag("--once")) {
@@ -45,6 +50,10 @@ const paywall = await makePaywall({
 }).catch((e) => { console.warn("x402 paywall unavailable:", (e as Error).message); return undefined; });
 
 const api = Object.assign(engine, {
+  rogue: async (agent: string) => {
+    if (!sepoliaSide) throw new Error("sepolia governance is not set up yet");
+    return sepoliaSide.rogue(agent);
+  },
   signalPreview: () => ({ reader: engine.readerAccount(), at: engine.news.at, priceHbar: SIGNAL_PRICE_TINYBAR / 1e8 }),
   signal: async () => ({ score: engine.news.score, why: engine.news.why, headlines: engine.news.headlines, at: engine.news.at, reader: engine.news.by, hbarUsd: engine.price }),
 });
