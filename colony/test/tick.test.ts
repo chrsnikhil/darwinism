@@ -1,0 +1,118 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fakeChain } from "./fake-chain.ts";
+import { Events } from "../src/events.ts";
+import { birth } from "../src/colony/lifecycle.ts";
+import { newColony, alive } from "../src/colony/state.ts";
+import { tick, approve, deny, type TickDeps } from "../src/colony/tick.ts";
+import { randomGenes, type Genes } from "../src/genome.ts";
+import { rng } from "../src/rng.ts";
+import type { LLM } from "../src/llm.ts";
+import type { Candle } from "../src/market/prices.ts";
+
+const rising: Candle[] = Array.from({ length: 30 }, (_, i) => {
+  const p = 0.04 * (1 + 0.004 * i);
+  return { t: 1_700_000_000 + i * 3600, o: p, h: p, l: p, c: p };
+});
+const eager = (over: Partial<Genes> = {}): Genes => ({ ...randomGenes(rng(1)), thinkRate: 96, trend: 1, trigger: 0.2, newsTrust: 0, size: 0.3, caution: 0, ...over });
+const llm = (out: object): LLM => ({ name: "fake", json: async () => out as any });
+
+async function setup(o: { laws?: object; genes?: Genes[]; usdc?: number } = {}) {
+  const chain = fakeChain({ usdcPerHbar: 0.05 });
+  const events = new Events(chain, "0.0.900");
+  const c = newColony({ name: "t", network: "fake", treasury: { id: "0.0.1", evm: "0x1" }, topics: { colony: "0.0.900", immune: "0.0.901" }, startEnergy: 20, laws: { grace: 0, ...o.laws } });
+  const d: TickDeps = { chain, events, rng: rng(2), llm: null, candles: rising, price: 0.05, news: { score: 0, why: "quiet" }, dayTicks: 30 };
+  for (const g of o.genes ?? [eager()]) {
+    const a = (await birth(c, d, { genes: g, species: "watcher" }))!;
+    a.genes = g; // pin the genes (birth mutates)
+    if (o.usdc) chain.usdc.set(a.id, o.usdc);
+  }
+  chain.messages.length = 0;
+  return { chain, events, c, d };
+}
+
+test("a small buy executes a swap and is logged as a decision then a trade", async () => {
+  const { chain, c, d } = await setup({ usdc: 0.2 });
+  await tick(c, d);
+  const kinds = chain.messages.map((m) => m.msg.kind);
+  assert.ok(kinds.indexOf("decision") >= 0 && kinds.indexOf("decision") < kinds.indexOf("trade"), kinds.join(","));
+  const t = chain.messages.find((m) => m.msg.kind === "trade")!.msg;
+  assert.equal(t.from, "USDC");
+  assert.equal(t.ok, true);
+  assert.ok(alive(c)[0].entryPrice);
+});
+
+test("a big buy with a quorum stakes a deposit and waits for the owner", async () => {
+  const g = eager();
+  const { chain, c, d } = await setup({ genes: [g, g, g], usdc: 2, laws: { bigMove: 5 } });
+  d.llm = llm({ action: "buy", size: 0.3, confidence: 0.9, reason: "strong trend", escalate: true });
+  await tick(c, d);
+  const ap = c.approvals.find((x) => x.status === "pending");
+  assert.ok(ap, "an approval is pending");
+  assert.ok(chain.messages.some((m) => m.msg.kind === "stake"));
+  assert.ok(chain.messages.some((m) => m.msg.kind === "vote" && m.msg.passed));
+  const agent = c.agents.find((x) => x.name === ap!.agent)!;
+  const before = chain.hbar.get(agent.id)!;
+  await approve(c, d, ap!.id);
+  assert.equal(ap!.status, "approved");
+  assert.ok(chain.hbar.get(agent.id)! > before + ap!.hbarValue - 1e-6, "capital and stake arrived");
+});
+
+test("denying keeps the stake in the treasury", async () => {
+  const g = eager();
+  const { chain, c, d } = await setup({ genes: [g, g], usdc: 2, laws: { bigMove: 5 } });
+  d.llm = llm({ action: "buy", size: 0.3, confidence: 0.9, reason: "x", escalate: true });
+  await tick(c, d);
+  const ap = c.approvals.find((x) => x.status === "pending")!;
+  const t0 = chain.hbar.get("0.0.1")!;
+  await deny(c, d, ap.id);
+  assert.equal(ap.status, "denied");
+  assert.equal(chain.hbar.get("0.0.1"), t0);
+  await assert.rejects(approve(c, d, ap.id), /no such pending approval/);
+});
+
+test("a failed swap is recorded and the books do not drift", async () => {
+  const { chain, c, d } = await setup({ usdc: 0.2 });
+  chain.setFailSwaps(true);
+  await tick(c, d);
+  const t = chain.messages.find((m) => m.msg.kind === "trade")!.msg;
+  assert.equal(t.ok, false);
+  assert.equal(alive(c)[0].books.trades, 0);
+  assert.equal(alive(c)[0].entryPrice, undefined);
+});
+
+test("a painful loss writes one antibody that the next decision reads", async () => {
+  const { chain, c, d } = await setup({ genes: [eager({ trend: -1 })] });
+  const a = alive(c)[0];
+  a.entryPrice = 0.06; // bought at 0.06, price is now 0.05: a 16% loss
+  const seen: string[] = [];
+  d.llm = { name: "spy", json: async (o: any) => { seen.push(o.user); return { action: "sell", size: 0.3, confidence: 0.8, reason: "cut the loss", escalate: false, lesson: "do not chase pumps" } as any; } };
+  await tick(c, d);
+  assert.equal(c.antibodies.length, 1);
+  assert.ok(chain.messages.some((m) => m.topic === "0.0.901"));
+  const n1 = seen.length;
+  await tick(c, d);
+  assert.ok(seen.slice(n1).some((u) => u.includes(c.antibodies[0].text)), "the next decision is told the lesson");
+});
+
+test("a starving agent dies in the same tick and its money goes home", async () => {
+  const { chain, c, d } = await setup();
+  const a = alive(c)[0];
+  chain.hbar.set(a.id, 3); // far below dieAt * startEnergy
+  const t0 = chain.hbar.get("0.0.1")!;
+  const r = await tick(c, d);
+  assert.deepEqual(r.died, [a.name]);
+  assert.ok(chain.isDeleted(a.id));
+  assert.ok(chain.hbar.get("0.0.1")! > t0);
+});
+
+test("a rich agent has a child and the colony refills from the nursery", async () => {
+  const { chain, c, d } = await setup({ laws: { minPop: 2, maxPop: 4 } });
+  c.nursery = { ranAt: "", champion: eager(), dna: "abcd1234", unseenFitness: 0.05, curve: [] };
+  const a = alive(c)[0];
+  chain.hbar.set(a.id, 40); // 2x the start energy
+  a.energy = undefined;
+  const r = await tick(c, d);
+  assert.ok(r.born.length >= 1, JSON.stringify(r));
+  assert.ok(alive(c).length >= 2);
+});
