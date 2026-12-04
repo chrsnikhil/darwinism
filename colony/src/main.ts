@@ -9,7 +9,8 @@ import { Engine, SIGNAL_PRICE_TINYBAR } from "./engine.ts";
 import { createServer } from "./server.ts";
 import { makePaywall } from "./x402.ts";
 import { closeClients } from "./hedera/net.ts";
-import { SepoliaSide } from "./sepolia/bridge.ts";
+import { SepoliaSide, wireFamily } from "./sepolia/bridge.ts";
+import { FamilyTree } from "./sepolia/family.ts";
 
 const flag = (f: string) => process.argv.includes(f);
 
@@ -34,6 +35,14 @@ if (process.env.DEMO_LAWS === "1") {
 // the Sepolia side (Bloxchain-governed ColonyLaws), once scripts/sepolia-setup.ts has run
 const sepoliaSide = SepoliaSide.load(engine.events, engine.keys, () => engine.c);
 console.log(sepoliaSide ? `sepolia governance: account ${sepoliaSide.gov.account}, laws ${sepoliaSide.gov.laws}` : "sepolia governance: not set up yet (scripts/sepolia-setup.ts)");
+
+// the ENS family tree, once scripts/ens-setup.ts has run
+const family = cfg.SEPOLIA_KEY ? new FamilyTree() : null;
+if (family) {
+  wireFamily(engine.events, engine.keys, () => engine.c, family, cfg.PUBLIC_URL);
+  engine.ensSummary = () => family.summary();
+}
+console.log(family?.ready ? `ens: ${family.s.colony!.name}` : "ens: not set up yet (scripts/ens-setup.ts)");
 
 engine.events.on("event", (e) => console.log(`[${e.kind}]`, e.agent ?? "", typeof e.reason === "string" ? e.reason.slice(0, 90) : ""));
 

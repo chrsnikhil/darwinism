@@ -96,3 +96,34 @@ function readEnv(k: string): string | undefined {
   if (!fs.existsSync(f)) return undefined;
   return fs.readFileSync(f, "utf8").match(new RegExp(`^${k}=(.*)$`, "m"))?.[1]?.trim();
 }
+
+/**
+ * The ENS side follows the same events: every birth gets its name and identity, every death is
+ * retired, and on each `books` event the agents write their own fitness. One call at a time, in
+ * the background. Active once scripts/ens-setup.ts has given the colony its name.
+ */
+export function wireFamily(events: Events, keys: Keystore, getColony: () => Colony | null, family: import("./family.ts").FamilyTree, base?: string) {
+  let queue: Promise<unknown> = Promise.resolve();
+  const run = (label: string, f: () => Promise<unknown>) => {
+    queue = queue.then(f).catch((e) => console.warn(`ens ${label} failed:`, (e as Error).message.slice(0, 160)));
+  };
+  const keyOf = (name: string) => {
+    const a = getColony()?.agents.find((x) => x.name === name);
+    return a ? { a, key: keys.get(a.id).split("|")[0] } : null;
+  };
+  let books = 0;
+  events.on("event", (e: ColonyEvent) => {
+    if (!family.ready) return;
+    if (e.kind === "birth") {
+      const k = keyOf(String(e.agent));
+      if (k) run(`birth ${e.agent}`, () => family.onBirth(k.a, k.key, base));
+    } else if (e.kind === "death") {
+      run(`death ${e.agent}`, () => family.onDeath(String(e.agent), String(e.cause ?? "")));
+    } else if (e.kind === "books" && ++books % 2 === 0) {
+      for (const row of (e.agents as { agent: string; fitness?: number; energy?: number; trades?: number; sales?: number }[]) ?? []) {
+        const k = keyOf(row.agent);
+        if (k) run(`books ${row.agent}`, () => family.onBooks(row.agent, k.key, row));
+      }
+    }
+  });
+}

@@ -36,6 +36,8 @@ export class Engine {
   venue = 0;
   news: News & { headlines: string[]; at?: string; by?: string } = { score: 0, why: "not read yet", headlines: [] };
   lastTick?: TickReport;
+  /** agent name -> its ENS name and ERC-8004 id, from the Sepolia side when set up */
+  ensSummary: () => Record<string, { ens: string; erc8004?: string }> = () => ({});
   busy = false;
   timer?: NodeJS.Timeout;
   readonly store: Store;
@@ -232,7 +234,7 @@ export class Engine {
       venue: this.venue,
       news: this.news,
       brain: this.llm?.name ?? "genes",
-      agents: c.agents.map((a) => ({ ...a, alive: !a.died })),
+      agents: c.agents.map((a) => ({ ...a, ...this.ensSummary()[a.name], alive: !a.died })),
       approvals: c.approvals.slice(-30),
       antibodies: c.antibodies.slice(-20),
       nursery: c.nursery ? { ranAt: c.nursery.ranAt, dna: c.nursery.dna, unseenFitness: c.nursery.unseenFitness, curve: c.nursery.curve } : null,
