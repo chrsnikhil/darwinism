@@ -66,8 +66,10 @@ export class Governance {
     const f = new BasicFactory(this.pc as any, this.owner.wallet as any, factory, this.chain, gasLimit);
     const res = await f.cloneBlox({ initialOwner: this.owner.address, broadcaster: this.relayer.address, recovery, timeLockPeriodSec: 86_400n }, { from: this.owner.address });
     const r = await res.wait();
-    this.account = f.cloneAddressFromReceipt(r);
-    return this.account;
+    const acct = f.cloneAddressFromReceipt(r);
+    if (!acct) throw new Error("the factory did not report the new account");
+    this.account = acct;
+    return acct;
   }
 
   /** deploy ColonyLaws, owned by the colony account */
@@ -90,7 +92,7 @@ export class Governance {
   private async signExisting(signer: Actor, txId: bigint, handler: Hex, action: number) {
     const gc = this.gc();
     const deadline = await metaTxDeadlineFor(this.pc as any, 3600);
-    const mp = await gc.createMetaTxParams(this.account!, handler, action, deadline, 0n, signer.address);
+    const mp = await gc.createMetaTxParams(this.account!, handler, action as TxAction, deadline, 0n, signer.address);
     const unsigned = await gc.generateUnsignedMetaTransactionForExisting(txId, mp);
     return new MetaTransactionSigner(this.pc as any, signer.wallet as any, this.account!, this.chain).signMetaTransactionWithWallet(unsigned);
   }
