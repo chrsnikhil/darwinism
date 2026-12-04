@@ -57,6 +57,6 @@ const api = Object.assign(engine, {
   signalPreview: () => ({ reader: engine.readerAccount(), at: engine.news.at, priceHbar: SIGNAL_PRICE_TINYBAR / 1e8 }),
   signal: async () => ({ score: engine.news.score, why: engine.news.why, headlines: engine.news.headlines, at: engine.news.at, reader: engine.news.by, hbarUsd: engine.price }),
 });
-createServer(api as any, { paywall, onSale: (s) => engine.onSale(s) }).listen(cfg.PORT, () => console.log(`colony API on http://0.0.0.0:${cfg.PORT} (brain: ${engine.llm?.name ?? "genes"})`));
+createServer(api as any, { paywall, onSale: (s) => engine.onSale(s), ownerToken: process.env.OWNER_TOKEN }).listen(cfg.PORT, () => console.log(`colony API on http://0.0.0.0:${cfg.PORT} (brain: ${engine.llm?.name ?? "genes"})`));
 engine.start();
 await engine.runTick();

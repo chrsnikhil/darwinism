@@ -62,3 +62,11 @@ test("/signal goes through the paywall when there is one", async () => {
   assert.equal((await fetch(`${base}/signal/preview`)).status, 200);
   s.close();
 });
+
+test("owner actions need the owner's token when one is set", async () => {
+  const { s, base } = await listen(fakeEngine(), { ownerToken: "secret" });
+  assert.equal((await fetch(`${base}/approve/0.0.5`, { method: "POST" })).status, 401);
+  assert.equal((await fetch(`${base}/approve/0.0.5`, { method: "POST", headers: { authorization: "Bearer secret" } })).status, 200);
+  assert.equal((await fetch(`${base}/state`)).status, 200);
+  s.close();
+});

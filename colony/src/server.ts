@@ -19,7 +19,7 @@ export type Paywall = (req: http.IncomingMessage, res: http.ServerResponse, prod
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, OPTIONS",
-  "access-control-allow-headers": "content-type, payment-signature, x-payment",
+  "access-control-allow-headers": "content-type, authorization, payment-signature, x-payment",
   "access-control-expose-headers": "payment-required, payment-response, x-payment-response",
 };
 
@@ -38,11 +38,14 @@ async function readBody(req: http.IncomingMessage): Promise<any> {
  * The engine's API: state, a live event stream (SSE), the owner's approve / deny, genesis, law
  * proposals, and News Reader's signal (paid over x402 when a paywall is given).
  */
-export function createServer(engine: EngineLike, o: { paywall?: Paywall; onSale?: (s: any) => void } = {}) {
+export function createServer(engine: EngineLike, o: { paywall?: Paywall; onSale?: (s: any) => void; ownerToken?: string } = {}) {
+  /** owner actions need the owner's token (Authorization: Bearer <OWNER_TOKEN>); reads stay public */
+  const isOwner = (req: http.IncomingMessage) => !o.ownerToken || req.headers.authorization === `Bearer ${o.ownerToken}`;
   return http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://local");
     const p = url.pathname;
     try {
+      if (req.method === "POST" && !isOwner(req)) return json(res, 401, { error: "owner token required" });
       if (req.method === "OPTIONS") return void res.writeHead(204, CORS).end();
       if (req.method === "GET" && p === "/health") return json(res, 200, { ok: true });
       if (req.method === "GET" && p === "/state") return json(res, 200, engine.view());
