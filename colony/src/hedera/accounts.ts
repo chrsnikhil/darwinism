@@ -1,9 +1,8 @@
 import {
-  AccountCreateTransaction, AccountDeleteTransaction, AccountId, Hbar, HbarUnit,
+  AccountCreateTransaction, AccountDeleteTransaction, AccountId, Hbar,
   PrivateKey, TokenDissociateTransaction, TokenId, TransferTransaction,
 } from "@hiero-ledger/sdk";
-import { clientFor, mirror, type Signer } from "./net.ts";
-import { retry } from "../retry.ts";
+import { clientFor, mirror, submit, type Signer } from "./net.ts";
 
 export type NewAccount = { id: string; evm: string; key: string };
 
@@ -14,13 +13,14 @@ export type NewAccount = { id: string; evm: string; key: string };
 export async function createAccount(payer: Signer, hbar: number, memo = ""): Promise<NewAccount> {
   const key = PrivateKey.generateECDSA();
   const c = clientFor(payer);
-  const r = await retry(async () => (await new AccountCreateTransaction()
+  const tx = await new AccountCreateTransaction()
     .setECDSAKeyWithAlias(key)
     .setInitialBalance(new Hbar(hbar))
     .setMaxAutomaticTokenAssociations(-1)
     .setAccountMemo(memo.slice(0, 100))
-    .execute(c)).getReceipt(c));
-  const id = r.accountId!.toString();
+    .freezeWith(c);
+  const { receipt } = await submit(tx, c);
+  const id = receipt.accountId!.toString();
   return { id, evm: "0x" + key.publicKey.toEvmAddress(), key: key.toStringRaw() };
 }
 
@@ -39,17 +39,15 @@ export async function balances(_payer: Signer | null, id: string): Promise<{ hba
 export async function sendHbar(from: Signer, to: string, hbar: number, memo = ""): Promise<string> {
   const c = clientFor(from);
   const tiny = Math.round(hbar * 1e8);
-  const tx = await retry(() => new TransferTransaction().addHbarTransfer(from.id, Hbar.fromTinybars(-tiny)).addHbarTransfer(to, Hbar.fromTinybars(tiny)).setTransactionMemo(memo.slice(0, 100)).execute(c));
-  await tx.getReceipt(c);
-  return tx.transactionId.toString();
+  const tx = new TransferTransaction().addHbarTransfer(from.id, Hbar.fromTinybars(-tiny)).addHbarTransfer(to, Hbar.fromTinybars(tiny)).setTransactionMemo(memo.slice(0, 100)).freezeWith(c);
+  return (await submit(tx, c)).id;
 }
 
 /** token transfer in the token's smallest unit, `from` signs */
 export async function sendToken(from: Signer, token: string, to: string, amount: number): Promise<string> {
   const c = clientFor(from);
-  const tx = await retry(() => new TransferTransaction().addTokenTransfer(TokenId.fromString(token), from.id, -amount).addTokenTransfer(TokenId.fromString(token), to, amount).execute(c));
-  await tx.getReceipt(c);
-  return tx.transactionId.toString();
+  const tx = new TransferTransaction().addTokenTransfer(TokenId.fromString(token), from.id, -amount).addTokenTransfer(TokenId.fromString(token), to, amount).freezeWith(c);
+  return (await submit(tx, c)).id;
 }
 
 /**

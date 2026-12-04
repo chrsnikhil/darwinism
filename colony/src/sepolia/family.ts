@@ -55,7 +55,7 @@ export class FamilyTree {
   /** a newborn's name, identity, consent and records; `keyHex` is the agent's own secp256k1 key */
   async onBirth(a: Agent, keyHex: string, base?: string): Promise<NameInfo & { agentId?: string }> {
     if (!this.s.colony) throw new Error("the colony has no ENS name yet (scripts/ens-setup.ts)");
-    if (this.s.names[a.name]) return this.s.names[a.name];
+    if (this.s.names[a.name]?.agentId) return this.s.names[a.name];
     const parent = a.parents[0] ? this.s.names[a.parents[0]] : undefined;
     const evm = a.evm as Address;
     const endpoints = base ? { web: `${base}/agents/${a.name}/card.json`, a2a: `${base}/agents/${a.name}/card.json` } : undefined;

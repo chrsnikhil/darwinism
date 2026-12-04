@@ -75,7 +75,12 @@ if (!gov.laws) {
 }
 fs.writeFileSync(OUT, JSON.stringify({ ...saved, colonyAccount: gov.account, laws: gov.laws, owner: owner.address, relayer: relayer.address, referee: referee.address, recovery: LEDGER_RECOVERY, factory }, null, 2));
 if (!saved.setupDone) {
-  for (const o of await gov.setup()) console.log("setup batch:", o.ok ? "ok" : "FAILED", o.inner, `${ETHERSCAN}/tx/${o.hash}`);
+  const outcomes = await gov.setup();
+  for (const o of outcomes) console.log("setup batch:", o.ok ? "ok" : "FAILED", o.inner, `${ETHERSCAN}/tx/${o.hash}`);
+  if (outcomes.some((o) => !o.ok)) {
+    console.error("setup is not complete; fix the failed batch and run again");
+    process.exit(3);
+  }
   fs.writeFileSync(OUT, JSON.stringify({ ...JSON.parse(fs.readFileSync(OUT, "utf8")), setupDone: true }, null, 2));
 }
 

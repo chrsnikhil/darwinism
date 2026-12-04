@@ -117,3 +117,27 @@ test("a rich agent has a child and the colony refills from the nursery", async (
   assert.ok(r.born.length >= 1, JSON.stringify(r));
   assert.ok(alive(c).length >= 2);
 });
+
+test("an approval whose transfer fails books no loan and returns the stake", async () => {
+  const g = eager();
+  const { chain, c, d } = await setup({ genes: [g, g], usdc: 2, laws: { bigMove: 5 } });
+  d.llm = llm({ action: "buy", size: 0.3, confidence: 0.9, reason: "x", escalate: true });
+  await tick(c, d);
+  const ap = c.approvals.find((x) => x.status === "pending")!;
+  const agent = c.agents.find((x) => x.name === ap.agent)!;
+  chain.hbar.set("0.0.1", ap.stake + 0.01); // the treasury can return the stake but not lend the capital
+  await approve(c, d, ap.id);
+  assert.equal(ap.status, "failed");
+  assert.equal((agent as any).borrowed ?? 0, 0);
+});
+
+test("one agent failing does not stop the others or the referee", async () => {
+  const g = eager();
+  const { chain, c, d } = await setup({ genes: [g, g], usdc: 0.2 });
+  const [a, b] = alive(c);
+  const real = chain.balances.bind(chain);
+  chain.balances = async (id: string) => { if (id === a.id) throw new Error("mirror lag"); return real(id); };
+  const r = await tick(c, d);
+  assert.ok(r.thought.includes(b.name));
+  assert.ok(b.energy !== undefined, "the referee still valued the others");
+});

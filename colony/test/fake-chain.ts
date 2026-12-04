@@ -92,9 +92,13 @@ export function fakeChain(o: { treasuryHbar?: number; usdcPerHbar?: number } = {
     },
     async approveSchedule(id) {
       const s = schedules.get(id)!;
-      move("0.0.1", s.agent, s.hbar);
       s.status = "executed";
-      return "tx-sign";
+      try {
+        move("0.0.1", s.agent, s.hbar);
+        return { tx: "tx-sign", ok: true, status: "SUCCESS" };
+      } catch {
+        return { tx: "tx-sign", ok: false, status: "INSUFFICIENT_PAYER_BALANCE" };
+      }
     },
     async scheduleStatus(id) {
       return schedules.get(id)?.status ?? "deleted";

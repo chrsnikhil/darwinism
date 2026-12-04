@@ -58,7 +58,7 @@ export type Approval = {
   no: string[];
   stake: number;
   scheduleId?: string;
-  status: "pending" | "approved" | "denied" | "expired";
+  status: "pending" | "approved" | "denied" | "expired" | "failed";
   createdAt: string;
   decidedAt?: string;
 };

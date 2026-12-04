@@ -1,5 +1,5 @@
 import { PrivateKey, TopicCreateTransaction, TopicId, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
-import { clientFor, mirror, type Signer } from "./net.ts";
+import { clientFor, mirror, submit, type Signer } from "./net.ts";
 import { retry } from "../retry.ts";
 
 export async function createTopic(payer: Signer, memo: string, submitKey?: PrivateKey): Promise<string> {
@@ -14,11 +14,17 @@ export async function createTopic(payer: Signer, memo: string, submitKey?: Priva
 export async function publish(payer: Signer, topicId: string, msg: object, submitKey?: PrivateKey): Promise<number> {
   const c = clientFor(payer);
   const body = JSON.stringify(msg);
-  let tx = new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(body).setMaxChunks(20);
-  if (submitKey) tx = await tx.freezeWith(c).sign(submitKey);
-  const resp = await retry(() => tx.execute(c));
-  const r = await resp.getReceipt(c);
-  return Number(r.topicSequenceNumber);
+  const tx = new TopicMessageSubmitTransaction().setTopicId(TopicId.fromString(topicId)).setMessage(body).setMaxChunks(20);
+  if (body.length > 1000) {
+    // chunked: the SDK sends one transaction per chunk itself
+    if (submitKey) await tx.freezeWith(c).sign(submitKey);
+    const resp = await tx.execute(c);
+    return Number((await resp.getReceipt(c)).topicSequenceNumber);
+  }
+  tx.freezeWith(c);
+  if (submitKey) await tx.sign(submitKey);
+  const { receipt } = await submit(tx, c);
+  return Number(receipt.topicSequenceNumber);
 }
 
 export type TopicMessage = { seq: number; at: string; body: any };

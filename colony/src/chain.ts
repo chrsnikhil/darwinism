@@ -23,7 +23,8 @@ export interface Chain {
   swap(agentId: string, from: "HBAR" | "USDC", amount: number): Promise<SwapResult>;
   /** schedule a transfer of extra capital treasury -> agent; runs only when the owner signs */
   proposeCapital(agentId: string, hbar: number, memo: string): Promise<string>;
-  approveSchedule(scheduleId: string): Promise<string>;
+  /** the owner signs; `ok` is the scheduled transfer's own result */
+  approveSchedule(scheduleId: string): Promise<{ tx: string; ok: boolean; status: string }>;
   scheduleStatus(scheduleId: string): Promise<"pending" | "executed" | "deleted" | "expired">;
   /** apoptosis: tokens home, dissociate, delete into the treasury */
   kill(agentId: string): Promise<string[]>;

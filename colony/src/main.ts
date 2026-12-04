@@ -14,6 +14,11 @@ import { FamilyTree } from "./sepolia/family.ts";
 
 const flag = (f: string) => process.argv.includes(f);
 
+if (!process.env.OWNER_TOKEN && process.env.ALLOW_OPEN !== "1") {
+  console.error("OWNER_TOKEN is not set: owner actions (approve, deny, laws) would be open to anyone. Set it in colony/.env.");
+  process.exit(1);
+}
+
 const engine = new Engine();
 await engine.init();
 if (!engine.c) {
@@ -68,4 +73,15 @@ const api = Object.assign(engine, {
 });
 createServer(api as any, { paywall, onSale: (s) => engine.onSale(s), ownerToken: process.env.OWNER_TOKEN }).listen(cfg.PORT, () => console.log(`colony API on http://0.0.0.0:${cfg.PORT} (brain: ${engine.llm?.name ?? "genes"})`));
 engine.start();
-await engine.runTick();
+engine.runTick().catch((e) => console.error("first tick failed:", e));
+
+// Ctrl+C: let a running tick finish (up to 30 s) and save, so the books match the chain
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  process.once(sig, async () => {
+    engine.stop();
+    for (let i = 0; i < 60 && engine.busy; i++) await new Promise((r) => setTimeout(r, 500));
+    engine.save();
+    closeClients();
+    process.exit(0);
+  });
+}

@@ -82,16 +82,18 @@ export async function makePaywall(o: { network: "testnet" | "mainnet"; path: str
 }
 
 /** An agent buys a paid resource with its own account: request, 402, sign, pay, read. */
-export async function buy(o: { network: "testnet" | "mainnet"; accountId: string; keyHex: string; url: string; maxTinybar: number }): Promise<{ ok: boolean; body?: any; tx?: string; error?: string }> {
+export async function buy(o: { network: "testnet" | "mainnet"; accountId: string; keyHex: string; url: string; maxTinybar: number; payTo: string }): Promise<{ ok: boolean; body?: any; tx?: string; error?: string }> {
   const signer = createClientHederaSigner(o.accountId, PrivateKey.fromStringECDSA(o.keyHex), { network: `hedera:${o.network}` } as any);
   const core = x402Client.fromConfig({
     schemes: [{ network: `hedera:${o.network}` as any, client: new ClientScheme(signer) }],
     spendControls: { allowedAssets: [{ network: `hedera:${o.network}` as any, asset: "0.0.0", maxAmountPerPayment: String(o.maxTinybar) }] },
+    // pay only HBAR, only to the reader we expect: never a token, never a stranger
+    policies: [(_v: unknown, reqs: any[]) => reqs.filter((r) => r.asset === "0.0.0" && r.payTo === o.payTo && BigInt(r.amount ?? r.maxAmountRequired ?? 0) <= BigInt(o.maxTinybar))],
   } as any);
   const client = new x402HTTPClient(core);
   try {
     const first = await fetch(o.url, { signal: AbortSignal.timeout(20_000) });
-    if (first.status !== 402) return { ok: first.ok, body: first.ok ? await first.json() : undefined, error: first.ok ? undefined : `${first.status}` };
+    if (first.status !== 402) return { ok: false, error: first.ok ? "nothing to pay (the endpoint is free)" : `${first.status}` };
     const required = client.getPaymentRequiredResponse((n) => first.headers.get(n), await first.json().catch(() => undefined));
     const payload = await client.createPaymentPayload(required);
     const paid = await fetch(o.url, { headers: client.encodePaymentSignatureHeader(payload), signal: AbortSignal.timeout(45_000) });

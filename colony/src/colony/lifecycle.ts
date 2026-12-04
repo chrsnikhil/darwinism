@@ -37,25 +37,28 @@ export async function birth(c: Colony, d: LifeDeps, o: { parent?: Agent; mate?: 
     usdc = Math.floor((b.usdc / 2) * 1e6) / 1e6;
   }
   const acct = await d.chain.createAgent(p?.id ?? c.treasury.id, hbar, `agent-os ${name}`);
-  if (usdc > 0 && p) await d.chain.sendUsdc(p.id, acct.id, usdc);
-  // founders and immigrants start with both assets, like the nursery's starting mix
-  if (!p) {
-    const r = await d.chain.swap(acct.id, "HBAR", +(hbar * 0.4).toFixed(4)).catch(() => null);
-    if (r?.ok) usdc = r.out;
-  }
-  await d.chain.signMandate(acct.id, c.laws.mandate);
   if (p) (p as any).lastBirthTick = c.tick;
-
+  // the colony tracks the child from the moment its account exists, so nothing funded is ever lost
   const agent: Agent = {
     name, species, genes, dna,
     gen: p ? p.gen + 1 : 0,
     parents: [p?.name, o.mate?.name].filter(Boolean) as string[],
     id: acct.id, evm: acct.evm,
     born: new Date().toISOString(), bornTick: c.tick,
-    books: emptyBooks(hbar + usdc * 20), // re-valued at the first tick
-    mandateLeft: c.laws.mandate,
+    books: emptyBooks(hbar), // re-valued at the first tick
+    mandateLeft: 0,
   };
   c.agents.push(agent);
+  if (usdc > 0 && p) await d.chain.sendUsdc(p.id, acct.id, usdc).catch(() => { usdc = 0; });
+  // founders and immigrants start with both assets, like the nursery's starting mix
+  if (!p) {
+    const r = await d.chain.swap(acct.id, "HBAR", +(hbar * 0.4).toFixed(4)).catch(() => null);
+    if (r?.ok) usdc = r.out;
+  }
+  try {
+    await d.chain.signMandate(acct.id, c.laws.mandate);
+    agent.mandateLeft = c.laws.mandate;
+  } catch { /* signed at its first rent */ }
   await d.events.record("birth", {
     agent: name, account: acct.id, evm: acct.evm, species, gen: agent.gen, parents: agent.parents,
     dna, genes: dnaString(genes), endowment: { hbar, usdc }, reason: o.reason ?? (p ? "surplus energy" : "founder"),
@@ -64,17 +67,20 @@ export async function birth(c: Colony, d: LifeDeps, o: { parent?: Agent; mate?: 
 }
 
 /** Apoptosis: the account is deleted and everything it holds goes home to the treasury. */
-export async function death(c: Colony, d: LifeDeps, a: Agent, cause: string): Promise<void> {
-  if (a.died) return;
+export async function death(c: Colony, d: LifeDeps, a: Agent, cause: string): Promise<boolean> {
+  if (a.died) return true;
   let steps: string[] = [];
   try {
     steps = await d.chain.kill(a.id);
   } catch (e) {
-    steps = [`kill failed: ${(e as Error).message}`];
+    // not dead until its account is gone and its money is home; the referee tries again next tick
+    console.warn(`${a.name}: could not be retired yet:`, (e as Error).message.slice(0, 120));
+    return false;
   }
   a.died = new Date().toISOString();
   a.cause = cause;
   await d.events.record("death", { agent: a.name, account: a.id, cause, steps, energy: a.energy, fitness: a.fitness, gen: a.gen });
+  return true;
 }
 
 /**
@@ -90,13 +96,22 @@ export async function metabolize(c: Colony, d: LifeDeps, a: Agent, thoughts: num
       await d.chain.signMandate(a.id, c.laws.mandate);
       a.mandateLeft = c.laws.mandate;
     }
-    await d.chain.collect(a.id, due, `rent ${a.name}`);
+    try {
+      await d.chain.collect(a.id, due, `rent ${a.name}`);
+    } catch {
+      // the bookkeeping can drift from the allowance on-chain (a restart mid-tick): re-sign, try once more
+      await d.chain.signMandate(a.id, c.laws.mandate);
+      a.mandateLeft = c.laws.mandate;
+      await d.chain.collect(a.id, due, `rent ${a.name}`);
+    }
     a.mandateLeft -= due;
     a.books.rentPaid += c.laws.rent;
     a.books.thinkPaid += thoughts * c.laws.thinkFee;
     a.books.thoughts += thoughts;
     return true;
   } catch {
-    return false;
+    // starving means it really cannot pay; any other failure skips this rent
+    const b = await d.chain.balances(a.id).catch(() => null);
+    return !b || b.hbar >= due;
   }
 }

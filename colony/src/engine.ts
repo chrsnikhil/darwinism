@@ -50,6 +50,9 @@ export class Engine {
   }
 
   async init() {
+    if (this.c && this.c.network !== cfg.NETWORK) {
+      throw new Error(`${this.dataDir} holds a ${this.c.network} colony but NETWORK=${cfg.NETWORK}; use the matching NETWORK or another DATA_DIR`);
+    }
     this.llm = await makeLLM();
     const treasury = this.c ? this.treasury() : operator();
     this.chain = liveChain({ network: cfg.NETWORK, treasury, keys: this.keys });
@@ -191,7 +194,9 @@ export class Engine {
   async buySignal(a: Agent) {
     if (!cfg.PUBLIC_URL && !process.env.SIGNAL_URL) return { paid: false };
     const url = process.env.SIGNAL_URL ?? `${cfg.PUBLIC_URL}/signal`;
-    const r = await buy({ network: cfg.NETWORK, accountId: a.id, keyHex: this.keys.get(a.id).split("|")[0], url, maxTinybar: SIGNAL_PRICE_TINYBAR * 2 });
+    const payTo = this.readerAccount();
+    if (!payTo) return { paid: false };
+    const r = await buy({ network: cfg.NETWORK, accountId: a.id, keyHex: this.keys.get(a.id).split("|")[0], url, maxTinybar: SIGNAL_PRICE_TINYBAR * 2, payTo });
     if (r.ok) a.books.dataPaid += SIGNAL_PRICE_TINYBAR / 1e8;
     return { paid: r.ok, tx: r.tx, price: SIGNAL_PRICE_TINYBAR / 1e8 };
   }

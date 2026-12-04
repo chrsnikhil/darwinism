@@ -15,13 +15,15 @@ const Env = z.object({
   BRAIN: z.string().default("genes"),
   SEPOLIA_RPC: z.string().default("https://ethereum-sepolia-rpc.publicnode.com"),
   SEPOLIA_KEY: z.string().optional(),
-  DATA_DIR: z.string().default(path.join(ROOT, "data")),
+  DATA_DIR: z.string().optional(),
   /** a public URL for this engine (for the x402 resource and ENS endpoint records) */
   PUBLIC_URL: z.string().optional(),
 });
 
-export type Config = z.infer<typeof Env>;
-export const cfg: Config = Env.parse(process.env);
+const parsed = Env.parse(process.env);
+/** testnet keeps data/ (where the first colony lives); mainnet gets data/mainnet */
+export const cfg = { ...parsed, DATA_DIR: parsed.DATA_DIR ?? path.join(ROOT, parsed.NETWORK === "mainnet" ? "data/mainnet" : "data") };
+export type Config = typeof cfg;
 
 export const MIRROR = { testnet: "https://testnet.mirrornode.hedera.com", mainnet: "https://mainnet.mirrornode.hedera.com" }[cfg.NETWORK];
 export const RELAY = { testnet: "https://testnet.hashio.io/api", mainnet: "https://mainnet.hashio.io/api" }[cfg.NETWORK];

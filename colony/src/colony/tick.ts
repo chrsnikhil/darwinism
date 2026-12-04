@@ -35,14 +35,30 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
   const candles = [...d.candles, { t: Math.floor(Date.now() / 1000), o: d.price, h: d.price, l: d.price, c: d.price }];
   const starving = new Set<string>();
 
+  await expireApprovals(c, d);
   for (const a of alive(c)) {
+    try {
+      await live(c, d, a, candles, starving, r);
+    } catch (e) {
+      // one agent's failure (a lagging mirror, a busy node) never stops the colony's tick
+      console.warn(`tick ${c.tick}: ${a.name} skipped:`, (e as Error).message.slice(0, 160));
+    }
+  }
+
+  await referee(c, d, starving, r);
+  return r;
+}
+
+/** one agent's turn: forage, pay rent, maybe think, maybe trade */
+async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starving: Set<string>, r: TickReport) {
+  {
     await forage(c, d, a);
     const thinks = d.rng() < Math.min(1, a.genes.thinkRate / (d.dayTicks ?? 30));
     if (!(await metabolize(c, d, a, thinks ? 1 : 0))) {
       starving.add(a.id);
-      continue;
+      return;
     }
-    if (!thinks) continue;
+    if (!thinks) return;
     r.thought.push(a.name);
 
     let news = d.news;
@@ -61,7 +77,7 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
     });
     a.last = { action: dec.action, reason: dec.reason, by: dec.by, at: new Date().toISOString() };
     await d.events.record("decision", { agent: a.name, action: dec.action, size: +dec.size.toFixed(3), confidence: +dec.confidence.toFixed(2), reason: dec.reason, by: dec.by, genes: proposal.action, news: news.score });
-    if (dec.action === "hold") continue;
+    if (dec.action === "hold") return;
 
     if (dec.action === "buy") {
       const usdc = b.usdc * dec.size;
@@ -69,7 +85,7 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
       const big = dec.escalate || hbarValue > c.laws.bigMove * (1 - 0.5 * a.genes.caution);
       if (big) {
         if (await askForCapital(c, d, a, dec.reason, hbarValue, candles, news)) r.asked.push(a.name);
-        continue;
+        return;
       }
       const res = await d.chain.swap(a.id, "USDC", usdc);
       await recordTrade(c, d, a, "USDC", usdc, res);
@@ -82,7 +98,7 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
     } else {
       // selling (de-risking) is never blocked; it keeps a reserve for rent
       const hbar = Math.min(b.hbar - RESERVE, b.hbar * dec.size);
-      if (hbar <= 0.1) continue;
+      if (hbar <= 0.1) return;
       const res = await d.chain.swap(a.id, "HBAR", hbar);
       await recordTrade(c, d, a, "HBAR", hbar, res);
       if (res.ok) {
@@ -95,9 +111,22 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
       }
     }
   }
+}
 
-  await referee(c, d, starving, r);
-  return r;
+/** requests the owner never answered run out with their schedule (24 h); the stake goes back */
+async function expireApprovals(c: Colony, d: TickDeps) {
+  for (const ap of c.approvals.filter((x) => x.status === "pending")) {
+    if (Date.now() - Date.parse(ap.createdAt) < 24 * 3600_000) continue;
+    ap.status = "expired";
+    ap.decidedAt = new Date().toISOString();
+    await refundStake(c, d, ap);
+    await d.events.record("approval", { id: ap.id, agent: ap.agent, status: "expired", stakeReturned: ap.stake });
+  }
+}
+
+async function refundStake(c: Colony, d: LifeDeps, ap: Approval) {
+  const a = c.agents.find((x) => x.name === ap.agent);
+  if (a && !a.died && ap.stake > 0) await d.chain.send(c.treasury.id, a.id, ap.stake, `stake back ${a.name}`).catch(() => {});
 }
 
 /**
@@ -145,10 +174,21 @@ async function askForCapital(c: Colony, d: TickDeps, a: Agent, reason: string, h
   if (!quorum) return false;
 
   const capital = +Math.min(hbarValue, c.laws.bigMove * 2).toFixed(4);
-  const stake = +Math.max(0.1, capital * 0.02).toFixed(4);
-  await d.chain.send(a.id, c.treasury.id, stake, `stake ${a.name}`);
-  await d.events.record("stake", { agent: a.name, stake });
-  const scheduleId = await d.chain.proposeCapital(a.id, capital, `agent-os ${a.name}: ${reason}`.slice(0, 90));
+  let stake = +Math.max(0.1, capital * 0.02).toFixed(4);
+  // the schedule first: if it cannot be created, no stake is taken
+  let scheduleId: string;
+  try {
+    scheduleId = await d.chain.proposeCapital(a.id, capital, `agent-os ${a.name}: ${reason}`.slice(0, 90));
+  } catch (e) {
+    console.warn(`${a.name}: could not schedule the capital request:`, (e as Error).message.slice(0, 120));
+    return false;
+  }
+  try {
+    await d.chain.send(a.id, c.treasury.id, stake, `stake ${a.name}`);
+    await d.events.record("stake", { agent: a.name, stake });
+  } catch {
+    stake = 0;
+  }
   const ap: Approval = {
     id: scheduleId, agent: a.name, action: "buy", hbarValue: capital, size: capital, reason,
     yes, no, stake, scheduleId, status: "pending", createdAt: new Date().toISOString(),
@@ -158,17 +198,33 @@ async function askForCapital(c: Colony, d: TickDeps, a: Agent, reason: string, h
   return true;
 }
 
-/** the owner says yes: the scheduled transfer runs, the stake comes back */
+/**
+ * The owner says yes: the scheduled transfer runs, the stake comes back. The loan is booked only
+ * if the transfer itself succeeded; an expired schedule is marked expired.
+ */
 export async function approve(c: Colony, d: LifeDeps, id: string): Promise<Approval> {
   const ap = c.approvals.find((x) => x.id === id && x.status === "pending");
   if (!ap) throw new Error("no such pending approval");
   const a = c.agents.find((x) => x.name === ap.agent)!;
-  const tx = await d.chain.approveSchedule(ap.scheduleId!);
-  ap.status = "approved";
+  const st = await d.chain.scheduleStatus(ap.scheduleId!).catch(() => "pending" as const);
+  if (st === "expired" || st === "deleted") {
+    ap.status = "expired";
+    ap.decidedAt = new Date().toISOString();
+    await refundStake(c, d, ap);
+    await d.events.record("approval", { id, agent: ap.agent, status: "expired", stakeReturned: ap.stake });
+    throw new Error("no such pending approval (it expired)");
+  }
+  const res = await d.chain.approveSchedule(ap.scheduleId!);
   ap.decidedAt = new Date().toISOString();
+  await refundStake(c, d, ap);
+  if (!res.ok) {
+    ap.status = "failed";
+    await d.events.record("approval", { id, agent: ap.agent, status: "failed", tx: res.tx, error: res.status, stakeReturned: ap.stake });
+    return ap;
+  }
+  ap.status = "approved";
   (a as any).borrowed = ((a as any).borrowed ?? 0) + ap.hbarValue;
-  if (!a.died) await d.chain.send(c.treasury.id, a.id, ap.stake, `stake back ${a.name}`);
-  await d.events.record("approval", { id, agent: ap.agent, status: "approved", tx, stakeReturned: ap.stake });
+  await d.events.record("approval", { id, agent: ap.agent, status: "approved", tx: res.tx, stakeReturned: ap.stake });
   return ap;
 }
 
@@ -199,8 +255,7 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
   for (const a of alive(c)) {
     const young = c.tick - a.bornTick < c.laws.grace;
     if (!young && (starving.has(a.id) || (a.energy ?? Infinity) < c.laws.dieAt * c.startEnergy)) {
-      await death(c, d, a, starving.has(a.id) ? "could not pay rent" : "starved");
-      r.died.push(a.name);
+      if (await death(c, d, a, starving.has(a.id) ? "could not pay rent" : "starved")) r.died.push(a.name);
     }
   }
   const living = alive(c).sort((x, y) => (y.fitness ?? 0) - (x.fitness ?? 0));

@@ -93,3 +93,19 @@ test("births and deaths are published to the colony topic", async () => {
   assert.deepEqual(chain.messages.map((m) => m.msg.kind), ["birth", "death"]);
   assert.equal(chain.messages[0].topic, "0.0.900");
 });
+
+test("rent survives a mandate that drifted from the books", async () => {
+  const { chain, c, d } = setup({ mandate: 5 });
+  const a = (await birth(c, d, { genes: randomGenes(rng(12)), species: "watcher" }))!;
+  await chain.signMandate(a.id, 0); // on-chain allowance gone, books still say 5
+  assert.equal(await metabolize(c, d, a, 1), true);
+});
+
+test("an agent whose account cannot be deleted yet is not marked dead", async () => {
+  const { chain, c, d } = setup();
+  const a = (await birth(c, d, { genes: randomGenes(rng(13)), species: "watcher" }))!;
+  chain.kill = async () => { throw new Error("BUSY"); };
+  assert.equal(await death(c, d, a, "starved"), false);
+  assert.equal(a.died, undefined);
+  assert.equal(alive(c).length, 1);
+});
