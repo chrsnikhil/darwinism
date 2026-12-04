@@ -90,7 +90,7 @@ export function steadyFitness(g: Genes, candles: Candle[], costs: Costs, parts =
  * history (scored for consistency across four stretches of it), and the champion is the
  * generation-best that scores highest on the newest 25%, which it never trained on.
  */
-export function evolve(o: EvolveOpts): { best: Genes; bestVal: number; curve: GenStat[] } {
+export function evolve(o: EvolveOpts): { best: Genes; bestVal: number; curve: GenStat[]; top: Genes[] } {
   const pop = o.pop ?? 64, gens = o.gens ?? 40, costs = o.costs ?? DEFAULT_COSTS, rate = o.mutation ?? 0.15;
   const r = rng(o.seed ?? 1);
   const split = Math.floor(o.candles.length * 0.75);
@@ -103,8 +103,10 @@ export function evolve(o: EvolveOpts): { best: Genes; bestVal: number; curve: Ge
 
   const curve: GenStat[] = [];
   let champion = { g: population[0], val: -Infinity };
+  let lastScored: { g: Genes; f: number }[] = [];
   for (let gen = 0; gen < gens; gen++) {
     const scored = population.map((g) => ({ g, f: score(g) })).sort((a, b) => b.f - a.f);
+    lastScored = scored;
     const valBest = evaluate(scored[0].g, val, costs).fitness;
     const stat = { gen, best: scored[0].f, mean: scored.reduce((s, x) => s + x.f, 0) / scored.length, valBest };
     curve.push(stat);
@@ -115,7 +117,18 @@ export function evolve(o: EvolveOpts): { best: Genes; bestVal: number; curve: Ge
     while (next.length < pop) next.push(mutate(crossover(pick(scored, r), pick(scored, r), r), rate, r));
     population = next;
   }
-  return { best: champion.g, bestVal: champion.val, curve };
+  return { best: champion.g, bestVal: champion.val, curve, top: lastScored.slice(0, Math.max(3, Math.floor(pop / 4))).map((x) => x.g) };
+}
+
+/**
+ * Three founders who do not think alike: the champion, the best genome that leans the other way on
+ * momentum, and the boldest trader (lowest trigger) among the top quarter. Diversity is what
+ * selection works on.
+ */
+export function diverseFounders(best: Genes, top: Genes[]): Genes[] {
+  const contrarian = top.find((g) => Math.sign(g.trend) !== Math.sign(best.trend)) ?? { ...best, trend: -best.trend };
+  const bold = [...top].sort((a, b) => a.trigger - b.trigger)[0] ?? { ...best, trigger: Math.max(0.2, best.trigger / 2) };
+  return [best, contrarian, bold];
 }
 
 /** tournament of three */

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { evaluate, evolve, DEFAULT_COSTS } from "../src/nursery.ts";
+import { evaluate, evolve, diverseFounders, DEFAULT_COSTS } from "../src/nursery.ts";
 import { propose } from "../src/policy.ts";
 import { randomGenes } from "../src/genome.ts";
 import { rng } from "../src/rng.ts";
@@ -39,4 +39,11 @@ test("the gene policy only proposes trades it can pay for", () => {
   const withUsd = propose(g, up, { hbar: 0, usd: 10 }, 0);
   assert.equal(withUsd.action, "buy");
   assert.ok(withUsd.size > 0 && withUsd.size <= g.size + 1e-9);
+});
+
+test("founders do not all think alike", () => {
+  const { best, top } = evolve({ candles: wave, pop: 32, gens: 8, seed: 3, costs: DEFAULT_COSTS });
+  const [a, b, c] = diverseFounders(best, top);
+  assert.notEqual(Math.sign(a.trend), Math.sign(b.trend));
+  assert.ok(c.trigger <= a.trigger);
 });

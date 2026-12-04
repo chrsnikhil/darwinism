@@ -12,8 +12,8 @@ import { operator, parseKey, type Signer } from "./hedera/net.ts";
 import { fetchHistory, livePrice, type Candle } from "./market/prices.ts";
 import { fetchHeadlines } from "./market/news.ts";
 import { scoreNews } from "./brain.ts";
-import { evolve } from "./nursery.ts";
-import { dnaHash, dnaString, type Species } from "./genome.ts";
+import { evolve, diverseFounders } from "./nursery.ts";
+import { dnaHash, dnaString, type Genes, type Species } from "./genome.ts";
 import { Keystore, Store, alive, newColony, type Agent, type Colony } from "./colony/state.ts";
 import { birth } from "./colony/lifecycle.ts";
 import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
@@ -87,7 +87,8 @@ export class Engine {
     await this.events.record("genesis", { colony: this.c.name, network: cfg.NETWORK, treasury: t.id, topics: this.c.topics, laws: this.c.laws, startEnergy: this.c.startEnergy });
     await this.runNursery(40);
     const species: Species[] = ["watcher", "reader", "swapper"];
-    for (const s of species) await birth(this.c, this.deps(), { genes: this.c.nursery!.champion, species: s, reason: "founder" });
+    const founders = (this.c.nursery as any).founders as Genes[];
+    for (const [i, s] of species.entries()) await birth(this.c, this.deps(), { genes: founders[i] ?? this.c.nursery!.champion, species: s, reason: ["founder: the nursery's champion", "founder: the best contrarian", "founder: the boldest trader"][i] });
     this.save();
     return this.c;
   }
@@ -97,7 +98,7 @@ export class Engine {
     const history = await fetchHistory(90);
     const seeds = this.c ? alive(this.c).map((a) => a.genes) : [];
     const out = evolve({ candles: history, gens, pop: 64, seed: Date.now() & 0xffff, seeds });
-    const nursery = { ranAt: new Date().toISOString(), champion: out.best, dna: dnaHash(out.best), unseenFitness: out.bestVal, curve: out.curve };
+    const nursery = { ranAt: new Date().toISOString(), champion: out.best, dna: dnaHash(out.best), unseenFitness: out.bestVal, curve: out.curve, founders: diverseFounders(out.best, out.top) };
     if (this.c) {
       this.c.nursery = nursery;
       await this.events.record("nursery", { dna: nursery.dna, genes: dnaString(out.best), unseenFitness: +out.bestVal.toFixed(4), gens, from: history[0]?.t, to: history.at(-1)?.t, curve: out.curve.map((g) => [g.gen, +g.best.toFixed(4), +g.mean.toFixed(4), +g.valBest.toFixed(4)]) });
