@@ -858,5 +858,1101 @@
     }
    ]
   }
+ },
+ {
+  "seq": 36,
+  "at": "1796395988.276608104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T14:53:06.548Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729820",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796395977.778756102"
+  }
+ },
+ {
+  "seq": 37,
+  "at": "1796395988.758492104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:53:06.980Z",
+   "agent": "watcher-74a7",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "5h move -1.37%, news 0.00, signal 0.56 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 38,
+  "at": "1796396027.707894946",
+  "body": {
+   "v": 1,
+   "kind": "law",
+   "at": "2026-12-04T14:53:45.936Z",
+   "key": "rent",
+   "from": 0.05,
+   "to": 0.03,
+   "by": "owner (demo pace)",
+   "status": "set"
+  }
+ },
+ {
+  "seq": 39,
+  "at": "1796396029.288826777",
+  "body": {
+   "v": 1,
+   "kind": "law",
+   "at": "2026-12-04T14:53:47.560Z",
+   "key": "thinkFee",
+   "from": 0.02,
+   "to": 0.01,
+   "by": "owner (demo pace)",
+   "status": "set"
+  }
+ },
+ {
+  "seq": 40,
+  "at": "1796396030.533138164",
+  "body": {
+   "v": 1,
+   "kind": "law",
+   "at": "2026-12-04T14:53:49.287Z",
+   "key": "birthAt",
+   "from": 1.25,
+   "to": 1.15,
+   "by": "owner (demo pace)",
+   "status": "set"
+  }
+ },
+ {
+  "seq": 41,
+  "at": "1796396031.853235017",
+  "body": {
+   "v": 1,
+   "kind": "law",
+   "at": "2026-12-04T14:53:50.581Z",
+   "key": "dieAt",
+   "from": 0.6,
+   "to": 0.35,
+   "by": "owner (demo pace)",
+   "status": "set"
+  }
+ },
+ {
+  "seq": 42,
+  "at": "1796396039.653338104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T14:53:57.981Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729820",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396028.557380061"
+  }
+ },
+ {
+  "seq": 43,
+  "at": "1796396039.767457023",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:53:58.542Z",
+   "agent": "watcher-74a7",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "5h move -0.49%, news 0.00, signal 0.20 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 44,
+  "at": "1796396043.667911104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:54:02.453Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -1.13%, news 0.00, signal 0.46 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 45,
+  "at": "1796396088.793316104",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T14:54:47.007Z",
+   "price": 0.06771,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 16.879459,
+     "fitness": -0.037317,
+     "rent": 0.53,
+     "thoughts": 6,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.596612,
+     "fitness": -0.001393,
+     "rent": 0.53,
+     "thoughts": 6,
+     "trades": 0,
+     "sales": 0.49999999999999994,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 16.993852,
+     "fitness": -0.029402,
+     "rent": 0.53,
+     "thoughts": 4,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
+ },
+ {
+  "seq": 46,
+  "at": "1796396135.968988433",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T14:55:34.328Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396124.983297590"
+  }
+ },
+ {
+  "seq": 47,
+  "at": "1796396136.487337689",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:55:34.776Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -1.19%, news 0.00, signal 0.88 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 48,
+  "at": "1796396178.672976104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T14:56:16.969Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396167.858310752"
+  }
+ },
+ {
+  "seq": 49,
+  "at": "1796396179.086894923",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:56:17.311Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -1.22%, news 0.00, signal 0.90 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 50,
+  "at": "1796396266.225657104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:57:44.404Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move 0.00%, news 0.00, signal 0.00 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 51,
+  "at": "1796396272.405798104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T14:57:51.114Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396264.036917430"
+  }
+ },
+ {
+  "seq": 52,
+  "at": "1796396273.365925590",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:57:51.745Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move 0.00%, news 0.00, signal 0.00 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 53,
+  "at": "1796396334.026183132",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T14:58:52.186Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729820",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396323.323527547"
+  }
+ },
+ {
+  "seq": 54,
+  "at": "1796396334.385771697",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T14:58:52.583Z",
+   "agent": "watcher-74a7",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "5h move 1.48%, news 0.00, signal -0.60 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 55,
+  "at": "1796396341.874820207",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T14:59:00.044Z",
+   "price": 0.06804,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 16.641022,
+     "fitness": -0.050915,
+     "rent": 0.68,
+     "thoughts": 7,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.608173,
+     "fitness": -0.000737,
+     "rent": 0.68,
+     "thoughts": 6,
+     "trades": 0,
+     "sales": 0.65,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 16.60541,
+     "fitness": -0.051588,
+     "rent": 0.68,
+     "thoughts": 6,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
+ },
+ {
+  "seq": 56,
+  "at": "1796396469.169115540",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:01:07.925Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729820",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396462.050384596"
+  }
+ },
+ {
+  "seq": 57,
+  "at": "1796396470.009162104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:01:08.257Z",
+   "agent": "watcher-74a7",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "5h move -0.34%, news 0.00, signal 0.14 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 58,
+  "at": "1796396477.870215104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:01:16.633Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move 0.85%, news 0.00, signal -0.62 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 59,
+  "at": "1796396477.984031104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:01:16.297Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396468.594381336"
+  }
+ },
+ {
+  "seq": 60,
+  "at": "1796396563.964140104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:02:42.722Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396553.961771212"
+  }
+ },
+ {
+  "seq": 61,
+  "at": "1796396564.329088541",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:02:43.073Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.60%, news 0.00, signal 0.44 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 62,
+  "at": "1796396567.253614104",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T15:02:45.562Z",
+   "price": 0.06751,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 16.624139,
+     "fitness": -0.051878,
+     "rent": 0.83,
+     "thoughts": 8,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.800986,
+     "fitness": 0.010205,
+     "rent": 0.83,
+     "thoughts": 6,
+     "trades": 0,
+     "sales": 0.8000000000000002,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 16.527924,
+     "fitness": -0.056013,
+     "rent": 0.83,
+     "thoughts": 8,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
+ },
+ {
+  "seq": 63,
+  "at": "1796396606.684084104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:03:25.000Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.71%, news 0.00, signal 0.29 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 64,
+  "at": "1796396740.549300605",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:05:38.744Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -1.00%, news 0.00, signal 0.41 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 65,
+  "at": "1796396787.091354823",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T15:06:25.305Z",
+   "price": 0.06716,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 16.474139,
+     "fitness": -0.060433,
+     "rent": 0.98,
+     "thoughts": 8,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.630986,
+     "fitness": 0.000558,
+     "rent": 0.98,
+     "thoughts": 8,
+     "trades": 0,
+     "sales": 0.8000000000000002,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 16.407924,
+     "fitness": -0.062867,
+     "rent": 0.98,
+     "thoughts": 8,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
+ },
+ {
+  "seq": 66,
+  "at": "1796396835.359240104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:07:13.655Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396824.583199474"
+  }
+ },
+ {
+  "seq": 67,
+  "at": "1796396835.359241104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:07:13.966Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.33%, news 0.00, signal 0.24 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 68,
+  "at": "1796396919.539250104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:08:37.754Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729820",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796396912.164133595"
+  }
+ },
+ {
+  "seq": 69,
+  "at": "1796396919.846649728",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:08:38.099Z",
+   "agent": "watcher-74a7",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "5h move -0.21%, news 0.00, signal 0.09 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 70,
+  "at": "1796396924.013151161",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:08:42.365Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -1.44%, news 0.00, signal 0.59 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 71,
+  "at": "1796397012.299245104",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T15:10:11.075Z",
+   "price": 0.06683,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 16.437131,
+     "fitness": -0.062544,
+     "rent": 1.13,
+     "thoughts": 9,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.743705,
+     "fitness": 0.006954,
+     "rent": 1.13,
+     "thoughts": 9,
+     "trades": 0,
+     "sales": 0.9000000000000002,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 16.370375,
+     "fitness": -0.065012,
+     "rent": 1.13,
+     "thoughts": 9,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
+ },
+ {
+  "seq": 72,
+  "at": "1796397099.839201104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:11:38.073Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729820",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796397089.991613153"
+  }
+ },
+ {
+  "seq": 73,
+  "at": "1796397100.079127104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:11:38.413Z",
+   "agent": "watcher-74a7",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "5h move -0.09%, news 0.00, signal 0.04 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 74,
+  "at": "1796397103.086551825",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:11:41.807Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.71%, news 0.00, signal 0.29 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 75,
+  "at": "1796397191.372978104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:13:09.614Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.45%, news 0.00, signal 0.18 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 76,
+  "at": "1796397237.119302104",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T15:13:55.390Z",
+   "price": 0.06663,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 16.227131,
+     "fitness": -0.074521,
+     "rent": 1.28,
+     "thoughts": 10,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.623705,
+     "fitness": 0.000144,
+     "rent": 1.28,
+     "thoughts": 11,
+     "trades": 0,
+     "sales": 0.9500000000000003,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 16.220375,
+     "fitness": -0.073579,
+     "rent": 1.28,
+     "thoughts": 9,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
+ },
+ {
+  "seq": 77,
+  "at": "1796397376.053790319",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:16:14.317Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796397368.303072138"
+  }
+ },
+ {
+  "seq": 78,
+  "at": "1796397376.559110104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:16:14.876Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.42%, news 0.00, signal 0.31 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 79,
+  "at": "1796397463.266637646",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:17:42.039Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796397453.636186815"
+  }
+ },
+ {
+  "seq": 80,
+  "at": "1796397463.679236353",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:17:42.409Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.02%, news 0.00, signal 0.01 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 81,
+  "at": "1796397465.906907874",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T15:17:44.667Z",
+   "price": 0.06656,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 16.077131,
+     "fitness": -0.083076,
+     "rent": 1.43,
+     "thoughts": 10,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.573705,
+     "fitness": -0.002693,
+     "rent": 1.43,
+     "thoughts": 11,
+     "trades": 0,
+     "sales": 1.0500000000000003,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 15.920375,
+     "fitness": -0.090713,
+     "rent": 1.43,
+     "thoughts": 11,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
+ },
+ {
+  "seq": 82,
+  "at": "1796397504.419127104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:18:22.670Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729820",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796397493.604154449"
+  }
+ },
+ {
+  "seq": 83,
+  "at": "1796397504.933046977",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:18:23.090Z",
+   "agent": "watcher-74a7",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "5h move 0.21%, news 0.00, signal -0.09 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 84,
+  "at": "1796397512.760782046",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:18:31.071Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796397504.103741107"
+  }
+ },
+ {
+  "seq": 85,
+  "at": "1796397512.819224104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:18:31.574Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move -0.20%, news 0.00, signal 0.14 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 86,
+  "at": "1796397551.706613910",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:19:09.948Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move 0.02%, news 0.00, signal -0.01 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 87,
+  "at": "1796397599.313170104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:19:58.036Z",
+   "agent": "swapper-6765",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move 0.75%, news 0.00, signal -0.55 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 88,
+  "at": "1796397599.459138104",
+  "body": {
+   "v": 1,
+   "kind": "sale",
+   "at": "2026-12-04T15:19:57.680Z",
+   "agent": "reader-da98",
+   "buyer": "0.0.11729826",
+   "outsider": false,
+   "hbar": 0.05,
+   "tx": "0.0.9185802@1796397588.661999542"
+  }
+ },
+ {
+  "seq": 89,
+  "at": "1796397640.532955104",
+  "body": {
+   "v": 1,
+   "kind": "decision",
+   "at": "2026-12-04T15:20:38.759Z",
+   "agent": "reader-da98",
+   "action": "hold",
+   "size": 0,
+   "confidence": 0.5,
+   "reason": "7h move 0.45%, news 0.00, signal -0.18 vs trigger 2.20",
+   "by": "genes",
+   "genes": "hold",
+   "news": 0
+  }
+ },
+ {
+  "seq": 90,
+  "at": "1796397688.348858104",
+  "body": {
+   "v": 1,
+   "kind": "books",
+   "at": "2026-12-04T15:21:26.553Z",
+   "price": 0.06654,
+   "agents": [
+    {
+     "agent": "watcher-74a7",
+     "account": "0.0.11729820",
+     "energy": 15.882671,
+     "fitness": -0.094166,
+     "rent": 1.58,
+     "thoughts": 11,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.408;lookback=4.785;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "reader-da98",
+     "account": "0.0.11729824",
+     "energy": 17.569221,
+     "fitness": -0.002947,
+     "rent": 1.58,
+     "thoughts": 13,
+     "trades": 0,
+     "sales": 1.2000000000000004,
+     "dna": "size=0.119;trend=-0.408;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=31.218;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    },
+    {
+     "agent": "swapper-6765",
+     "account": "0.0.11729826",
+     "energy": 15.695867,
+     "fitness": -0.103536,
+     "rent": 1.58,
+     "thoughts": 13,
+     "trades": 0,
+     "sales": 0,
+     "dna": "size=0.119;trend=-0.735;lookback=7.487;trigger=2.202;newsTrust=0.556;hold=30.038;stop=7.527;take=6.248;thinkRate=6.797;caution=0"
+    }
+   ]
+  }
  }
 ]
