@@ -24,6 +24,12 @@ if (!engine.c) {
   console.log(`colony ${c.name}: treasury ${c.treasury.id}, topics ${c.topics.colony} / ${c.topics.immune}, founders ${c.agents.map((a) => `${a.name} ${a.id}`).join(", ")}`);
 }
 
+// demo pace: faster laws of nature, so births, deaths and approvals happen within minutes
+if (process.env.DEMO_LAWS === "1") {
+  const demo = { rent: 0.05, thinkFee: 0.02, birthAt: 1.25, dieAt: 0.6, bigMove: 3, grace: 5 } as const;
+  for (const [k, v] of Object.entries(demo)) if ((engine.c!.laws as any)[k] !== v) await engine.setLaw(k, v, "owner (demo pace)");
+}
+
 engine.events.on("event", (e) => console.log(`[${e.kind}]`, e.agent ?? "", typeof e.reason === "string" ? e.reason.slice(0, 90) : ""));
 
 if (flag("--once")) {

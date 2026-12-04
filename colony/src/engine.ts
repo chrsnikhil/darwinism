@@ -115,12 +115,27 @@ export class Engine {
     };
   }
 
+  /** time-lapse: replay real hourly HBAR history, one market hour per tick (REPLAY=1) */
+  private history: Candle[] = [];
+  async replayStep() {
+    if (!this.history.length) this.history = await fetchHistory(30);
+    const c = this.c!;
+    const cursor = Math.max(48, ((c as any).replay?.cursor ?? 48) % this.history.length || 48);
+    this.candles = this.history.slice(cursor - 48, cursor);
+    this.price = this.history[cursor - 1].c;
+    (c as any).replay = { cursor: cursor + 1, at: this.history[cursor - 1].t, from: this.history[0].t, to: this.history.at(-1)!.t };
+  }
+
   async refreshMarket(full = false) {
-    try { this.price = (await livePrice()).usd; } catch { /* keep the last price */ }
+    if (process.env.REPLAY === "1" && this.c) {
+      await this.replayStep();
+    } else {
+      try { this.price = (await livePrice()).usd; } catch { /* keep the last price */ }
+    }
     try {
       this.venue = cfg.NETWORK === "mainnet" ? this.price : Number(await quote("HBAR", 100_000_000n)) / 10 ** SAUCER.usdcDecimals;
     } catch { /* keep */ }
-    if (full || !this.candles.length || (this.c && this.c.tick % 30 === 0)) {
+    if (process.env.REPLAY !== "1" && (full || !this.candles.length || (this.c && this.c.tick % 30 === 0))) {
       try { this.candles = (await fetchHistory(3)).slice(-48); } catch { /* keep */ }
     }
     if (full || (this.c && this.c.tick % 10 === 0)) {
@@ -152,6 +167,21 @@ export class Engine {
   }
   stop() {
     clearInterval(this.timer);
+  }
+
+  /** the owner changes a law (recorded; mirrored to ColonyLaws on Sepolia when governance is set up) */
+  async setLaw(key: string, value: number, by = "owner") {
+    if (!this.c || !(key in this.c.laws)) throw new Error(`no law called ${key}`);
+    const before = (this.c.laws as any)[key];
+    (this.c.laws as any)[key] = value;
+    this.save();
+    await this.events.record("law", { key, from: before, to: value, by, status: "set" });
+  }
+
+  /** an agent or the app proposes a law change: it waits for the owner */
+  async proposeLaw(key: string, value: number, by = "app") {
+    if (!this.c || !(key in this.c.laws)) throw new Error(`no law called ${key}`);
+    return this.events.record("law", { key, from: (this.c.laws as any)[key], to: value, by, status: "proposed" });
   }
 
   /** an agent pays News Reader for the latest signal, through the public x402 endpoint */
@@ -206,6 +236,7 @@ export class Engine {
       antibodies: c.antibodies.slice(-20),
       nursery: c.nursery ? { ranAt: c.nursery.ranAt, dna: c.nursery.dna, unseenFitness: c.nursery.unseenFitness, curve: c.nursery.curve } : null,
       lastTick: this.lastTick ?? null,
+      replay: process.env.REPLAY === "1" ? (c as any).replay ?? null : null,
       links: { hashscan: HASHSCAN, mirror: cfg.NETWORK === "mainnet" ? "https://mainnet.mirrornode.hedera.com" : "https://testnet.mirrornode.hedera.com" },
     };
   }
