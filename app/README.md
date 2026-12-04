@@ -2,7 +2,21 @@
 
 Build the native AR app from this Windows laptop with [xtool](https://github.com/xtool-org/xtool) and install it on the iPhone. No Mac is needed.
 
-`AgentBotsAR/` is the iPhone app: the toy-character agents living in your room. It was written on 30 Nov 2026, before ETHGlobal Agentic Markets (3-10 Dec), so disclose it as prior work.
+`AgentBotsAR/` is the iPhone app: the toy-character agents living in your room. Its AR shell was written on 30 Nov 2026, before ETHGlobal Agentic Markets (3-10 Dec), and is disclosed as prior work (`../PRE-EVENT.md`). The colony parts were written during the event.
+
+## The colony in AR (written during the event)
+
+- `ColonyClient.swift` reads the colony engine (`colony/`): `GET /state` every 3 s and live events
+  over `GET /events` (SSE); approve and deny go out as `POST` with the owner token.
+- One 3D character per living agent (up to 8), painted by its genome (`Colony.swift` ports `tint()`
+  and the plain-words genes from `colony/src/genome.ts`). Births grow in with a bounce; deaths grey
+  out and sink. Trades, sales, lessons and on-chain rejections float over the agent as bubbles.
+- Windows (`ColonyViews.swift`): Colony (agents, family tree, nursery curve, laws), the agent card
+  (DNA, books, thinking, and a "make it cheat" demo button), the approval window, and the Vitals
+  and Fitness widgets on the wall.
+- Settings: the engine URL (`http://<laptop IP>:8790`) and the owner token (from `colony/.env`).
+  From the laptop you can also set them over USB: `/colony?url=...&token=...` on the debug port.
+- With no engine reachable yet, a built-in sample colony is shown (marked OFFLINE).
 
 ## What's set up
 
