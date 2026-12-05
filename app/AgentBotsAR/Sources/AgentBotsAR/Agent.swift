@@ -121,15 +121,24 @@ final class Agent {
     // a colony agent
     /// no "Done: ..." bubbles from its idle work (the colony's events speak instead)
     var quiet = false
-    /// what its chest badge shows instead of task progress: a ring (0...1) and a number
+    /// what its chest badge shows instead of task progress: its health (0 at the death line, 1
+    /// ready to have a child) and its energy in HBAR, which the badge counts toward like a meter
     var badgeRing: Float?
-    var badgeLabel: String?
-    /// born: it grows in with a bounce
+    var badgeEnergy: Float?
+    private var shownEnergy: Float?
+    private var shownHealth: Float?
+    private var badgeFlash: (up: Bool, until: Float)?
+    private var badgeKey = ""
+    /// born: it grows in with a bounce (after a delay, when it comes out of a gravestone)
     private var growSince: Float?
     private var growPending = false
-    /// died: it greys out and sinks into the desk
+    private var growDelay: Float = 0
+    /// died: it shivers, topples over, greys, then sinks into the desk
     private(set) var dyingSince: Float?
+    private var greyed = false
     var isDying: Bool { dyingSince != nil }
+    /// how long a death takes, from the first shiver until it's gone
+    static let deathLength: Float = 3.8
 
     // callbacks into the stage
     var spawn: ((ParticleKind, SIMD3<Float>, SIMD3<Float>) -> Void)?
@@ -316,13 +325,20 @@ final class Agent {
         }
     }
 
-    /// a newborn: it starts tiny and grows in with a bounce
-    func appear() {
+    /// a newcomer: it starts tiny and grows in with a bounce after `delay` seconds; a newborn's
+    /// badge counts up from nothing
+    func appear(delay: Float = 0, countUp: Bool = false) {
         growPending = true
+        growDelay = delay
         model.scale = SIMD3(repeating: size * 0.01)
+        if countUp {
+            shownEnergy = 0
+            shownHealth = 0
+        }
     }
 
-    /// apoptosis: grey, sad, and down into the desk (the stage removes it once it's gone)
+    /// apoptosis: it shivers as its counter runs out, topples over and greys, then sinks into the
+    /// desk (the stage removes it once it's gone, after `deathLength`)
     func die() {
         guard dyingSince == nil else { return }
         dyingSince = now
@@ -330,11 +346,6 @@ final class Agent {
         walkTarget = nil
         for p in playing { stop(p.name) }
         mood(.sad, for: 30)
-        Self.recolor(model) { c in
-            var w: CGFloat = 0, a: CGFloat = 0
-            _ = c.getWhite(&w, alpha: &a)
-            return UIColor(white: 0.25 + w * 0.5, alpha: a)
-        }
     }
 
     private func place() {
@@ -945,11 +956,13 @@ final class Agent {
         // ---- born: grow in with a bounce; died: sink and fade
         if growPending {
             growPending = false
-            growSince = now
+            growSince = now + growDelay
         }
         if let g = growSince {
             let u = (now - g) / 0.7
-            if u >= 1 {
+            if u < 0 {
+                model.scale = SIMD3(repeating: size * 0.01)
+            } else if u >= 1 {
                 growSince = nil
                 model.scale = SIMD3(repeating: size)
             } else {
@@ -959,26 +972,77 @@ final class Agent {
             }
         }
         if let d = dyingSince {
-            let u = clamp((now - d) / 2.2, 0, 1)
-            let e = u * u * (3 - 2 * u)
-            model.position -= SIMD3<Float>(0, e * topY * size * 1.05, 0)
-            model.components.set(OpacityComponent(opacity: 1 - 0.85 * e))
+            // (the pose was set afresh above this frame, so these turns don't build up)
+            let u = now - d
+            if u < 0.9 {
+                // it shivers, harder as the end comes
+                model.orientation = model.orientation * simd_quatf(angle: sin(u * 48) * (0.03 + 0.08 * u / 0.9), axis: [0, 0, 1])
+            } else {
+                // then topples onto its back, with a small bounce as it lands, and greys
+                let k = clamp((u - 0.9) / 0.5, 0, 1)
+                let bounce = u > 1.4 ? sin(clamp((u - 1.4) / 0.35, 0, 1) * .pi) * 0.14 : 0
+                model.orientation = model.orientation * simd_quatf(angle: -(k * k * 1.5 - bounce), axis: [1, 0, 0])
+                if !greyed {
+                    greyed = true
+                    Self.recolor(model) { c in
+                        var w: CGFloat = 0, a: CGFloat = 0
+                        _ = c.getWhite(&w, alpha: &a)
+                        return UIColor(white: 0.25 + w * 0.5, alpha: a)
+                    }
+                }
+            }
+            // last, it sinks into the desk and fades
+            let s = clamp((u - 2.7) / 1.0, 0, 1)
+            let e = s * s * (3 - 2 * s)
+            model.position -= SIMD3<Float>(0, e * topY * size * 0.5, 0)
+            model.components.set(OpacityComponent(opacity: 1 - e))
             shadow?.components.set(OpacityComponent(opacity: max(0, 1 - 1.5 * e)))
         }
 
         // ---- badge + phone screen, a few times a second
         screenT -= dt
         if screenT <= 0 {
-            screenT = 0.25
-            let st: FaceArt.BadgeState = badgeRing != nil ? .work : paused ? .paused : phase == .done ? .done : phase == .idle ? .idle : .work
-            if let tex = badgeTex, let img = FaceArt.badge(pct: badgeRing ?? progress, state: st, color: color, label: badgeLabel) {
-                try? tex.replace(withImage: img, options: .init(semantic: .color))
+            screenT = badgeRing != nil ? 0.1 : 0.25
+            if let health = badgeRing {
+                drawHealthBadge(health)
+            } else {
+                let st: FaceArt.BadgeState = paused ? .paused : phase == .done ? .done : phase == .idle ? .idle : .work
+                if let tex = badgeTex, let img = FaceArt.badge(pct: progress, state: st, color: color) {
+                    try? tex.replace(withImage: img, options: .init(semantic: .color))
+                }
             }
             if let phone = props[.phone], phone.w > 0.02, let tex = phoneTex,
                let img = FaceArt.phone(name: name, step: phase == .working ? task.steps[stepIndex] : status, pct: progress, color: color) {
                 try? tex.replace(withImage: img, options: .init(semantic: .color))
             }
         }
+    }
+
+    /// the health meter: the counter steps toward its HBAR like a meter (a fifth of the way, at
+    /// least a cent, each tenth of a second), the rim flashing red as it falls and green as it
+    /// rises; dying, it runs down to nothing. Redrawn only when what it shows changes.
+    private func drawHealthBadge(_ health: Float) {
+        guard let tex = badgeTex else { return }
+        let target = isDying ? 0 : (badgeEnergy ?? 0)
+        let from = shownEnergy ?? target
+        if abs(target - from) >= 0.005 {
+            let step = max(0.01, abs(target - from) * 0.2)
+            shownEnergy = target > from ? min(target, from + step) : max(target, from - step)
+            badgeFlash = (target > from, now + 0.45)
+        } else {
+            shownEnergy = target
+        }
+        let wantHealth = isDying ? 0 : health
+        let h = shownHealth ?? wantHealth
+        shownHealth = abs(wantHealth - h) < 0.01 ? wantHealth : h + (wantHealth - h) * 0.25
+        let v = shownEnergy ?? 0
+        let text = v >= 100 ? String(format: "%.0f", v) : v >= 10 ? String(format: "%.1f", v) : String(format: "%.2f", v)
+        let flash = badgeFlash.map { now < $0.until ? ($0.up ? 1 : -1) : 0 } ?? 0
+        let shown = shownHealth ?? 0
+        let key = "\(Int((shown * 40).rounded()))|\(text)|\(flash)|\(isDying)"
+        guard key != badgeKey, let img = FaceArt.healthBadge(health: shown, value: text, flash: flash, dead: isDying && v <= 0.005) else { return }
+        badgeKey = key
+        try? tex.replace(withImage: img, options: .init(semantic: .color))
     }
 
     private func fx(_ ev: ClipEvent) {

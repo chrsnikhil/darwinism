@@ -103,6 +103,13 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                                                 [0.55, 0, 0.75], [-1.6, 0, -0.75], [1.6, 0, -0.75], [0, 0, -1.25]]
     private var slotOf: [String: Int] = [:]
     private var dying: [(agent: Agent, until: Float)] = []
+    /// what deaths leave behind and births come out of (LifeFX)
+    private var graves: [Gravestone] = []
+    private var ghosts: [Ghost] = []
+    private var pulses: [RingPulse] = []
+    private var pulseMaterial: RealityKit.Material?
+    /// the steps of a death or a birth that come a moment later
+    private var timeline: [(at: Float, run: () -> Void)] = []
     /// the colony has been in the room since it was placed: anyone new from now on is a birth
     private var populated = false
 
@@ -516,6 +523,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         }
         for a in agents { removeAgent(a) }
         dying.removeAll()
+        clearLifeFX()
         store.select(nil)
 
         let size: Float = 0.16 // a 12 cm desk toy wherever you put them; pinch the screen to resize
@@ -565,15 +573,18 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         }
         let births = populated && !sourceChanged
         for c in want where agent(id: c.name) == nil {
+            // a newcomer waits for a death in progress to end, so it can be seen to come out of
+            // the gravestone (this runs again when the dead one is gone)
+            if births && !dying.isEmpty { continue }
             addColonyAgent(c, birth: births)
         }
         if !loading && !agents.isEmpty { populated = true }
-        // each one's chest badge: its energy, the ring from dying (empty) to a child (full)
+        // each one's chest badge: its health, from dying (empty) to a child (full), round its HBAR
         if let s = store.colony {
             for c in want {
                 guard let a = agent(id: c.name) else { continue }
                 a.badgeRing = Float(c.energyFraction(in: s))
-                a.badgeLabel = "\(Int(c.energy.rounded()))"
+                a.badgeEnergy = Float(c.energy)
             }
         }
     }
@@ -588,7 +599,12 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         guard let rig, let spot = groupSpot else { return }
         let tid = Species.template(c.species)
         guard let template = templates[tid], let ch = rig.characters.first(where: { $0.id == tid }),
-              let base = rig.bots.first(where: { $0.id == tid }), let slot = freeSlot() else { return }
+              let base = rig.bots.first(where: { $0.id == tid }) else { return }
+        // a birth comes out of a gravestone when there is one: its own kind's first, the oldest first
+        let grave = birth ? graves.filter { !$0.claimed && !$0.gone }
+            .min { ($0.shape == base.shape ? 0 : 1, $0.made) < ($1.shape == base.shape ? 0 : 1, $1.made) } : nil
+        let used = Set(slotOf.values)
+        guard let slot = grave?.slot.flatMap({ used.contains($0) ? nil : $0 }) ?? freeSlot() else { return }
         let size = agents.first { $0.spec.shape == base.shape && !$0.isDying }?.size ?? agents.first?.size ?? 0.16
         let body = UIColor(hex: c.tintHex)
         let station = Self.slots[slot]
@@ -597,9 +613,9 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                            role: Species.role(c.species), station: [station.x, station.y, station.z], tasks: Species.tasks(c.species))
         let turn = simd_quatf(angle: groupYaw, axis: [0, 1, 0])
         let model = template.clone(recursive: true)
-        var at = spot + turn.act(station * 0.65 * size)
+        var at = grave?.spot ?? spot + turn.act(station * 0.65 * size)
         // stand on what the LiDAR mesh measures there (the same surface that hides them), if it's close by
-        if let h = surfaceBelow(at + [0, 0.06, 0]), abs(h - at.y) < 0.04 { at.y = h }
+        if grave == nil, let h = surfaceBelow(at + [0, 0.06, 0]), abs(h - at.y) < 0.04 { at.y = h }
         world.addChild(model)
         let agent = Agent(spec: spec, params: ch.params, model: model, size: size, at: at, facing: groupYaw)
         let painted = agent.tint(body, from: UIColor(hex: base.color), second: UIColor(hex: base.color2))
@@ -621,31 +637,100 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         world.addChild(bubble.entity)
         nameTags[c.name] = tag
         bubbles[c.name] = bubble
-        agent.appear()
-        guard birth else { return }
-        // a real birth: confetti, a hop, and the parent cheers
-        agent.hop(1.5)
-        for _ in 0..<28 {
-            particles?.spawn(.confetti, at: at + [0, 0.1 * size, 0], vel: [Float.random(in: -1...1) * size, Float.random(in: 1.2...2.2) * sqrt(size), Float.random(in: -0.6...0.9) * size], size: size)
+        guard birth else {
+            agent.appear()
+            return
         }
-        agent.say("Hello! Gen \(c.gen)", speak: false)
-        if let parent = c.parents.first.flatMap({ self.agent(id: $0) }), !parent.isDying {
-            parent.play("celebrate")
-            parent.say("A child: \(c.name)", speak: false)
+        // a real birth: out of a gravestone if there is one (it shakes, bursts, and the newcomer
+        // pops up), a pulse on the floor, confetti, a hop, its badge counting up, and the parent cheers
+        let wait: Float = grave == nil ? 0 : Gravestone.burstAfter
+        agent.appear(delay: wait, countUp: true)
+        if let grave {
+            grave.claim(now: time)
+            diagf("AgentBots: %@ is reborn where %@ fell", c.name, grave.shape)
+        }
+        after(wait) { [weak self] in
+            guard let self else { return }
+            if grave != nil {
+                for i in 0..<14 {
+                    let k = Float(i) / 14 * 2 * .pi
+                    self.particles?.spawn(.puff, at: at + [cos(k) * 0.12 * size, 0.25 * size, sin(k) * 0.12 * size], vel: [cos(k) * 0.6 * size, Float.random(in: 0.3...0.9) * size, sin(k) * 0.6 * size], size: size * 1.6)
+                }
+            }
+            if let mat = self.pulseMaterial {
+                let p = RingPulse(material: mat, at: at, from: 0.3 * size, to: 2.6 * size)
+                self.world.addChild(p.entity)
+                self.pulses.append(p)
+            }
+            agent.hop(1.5)
+            for _ in 0..<28 {
+                self.particles?.spawn(.confetti, at: at + [0, 0.1 * size, 0], vel: [Float.random(in: -1...1) * size, Float.random(in: 1.2...2.2) * sqrt(size), Float.random(in: -0.6...0.9) * size], size: size)
+            }
+            agent.say(grave != nil ? "Reborn! Gen \(c.gen)" : "Hello! Gen \(c.gen)", speak: false)
+            if let parent = c.parents.first.flatMap({ self.agent(id: $0) }), !parent.isDying {
+                parent.play("celebrate")
+                parent.say("A child: \(c.name)", speak: false)
+            }
         }
     }
 
-    /// apoptosis: it greys and sinks into the desk, its coins fly home, then it's gone
-    private func kill(_ a: Agent) {
-        let cause = store.colony?.agents.first { $0.name == a.id }?.cause ?? "starved"
+    /// Apoptosis, as a short scene: it shivers while its badge counts down to nothing, topples onto
+    /// its back and greys; its ghost floats up as its coins fly home; it sinks into the desk and a
+    /// gravestone with its name rises where it fell, for the next newcomer to come out of.
+    private func kill(_ a: Agent, cause given: String? = nil) {
+        let cause = given ?? store.colony?.agents.first { $0.name == a.id }?.cause ?? "starved"
+        let upright = a.model.transform
+        let feet = a.model.position(relativeTo: nil)
+        let height = a.topY * a.size
+        let slot = slotOf[a.id]
         a.die()
         a.say(cause.prefix(1).uppercased() + cause.dropFirst(), speak: false)
-        let top = a.topWorld()
-        for _ in 0..<8 {
-            particles?.spawn(.coin, at: top, vel: [Float.random(in: -0.4...0.4) * a.size, Float.random(in: 1.0...1.6) * sqrt(a.size), Float.random(in: -0.4...0.4) * a.size], size: a.size)
+        for other in agents where other !== a && !other.isDying { other.mood(.sad, for: 4) }
+        dying.append((a, time + Agent.deathLength))
+        diagf("AgentBots: %@ dies (%@)", a.id, cause)
+        after(1.45) { [weak self] in
+            guard let self else { return }
+            let ghost = Ghost(of: a.model, upright: upright, height: height)
+            self.world.addChild(ghost.entity)
+            self.ghosts.append(ghost)
+            let mid = feet + [0, height * 0.4, 0]
+            for _ in 0..<10 {
+                self.particles?.spawn(.coin, at: mid, vel: [Float.random(in: -0.5...0.5) * a.size, Float.random(in: 1.0...1.7) * sqrt(a.size), Float.random(in: -0.5...0.5) * a.size], size: a.size)
+            }
         }
-        for other in agents where other !== a && !other.isDying { other.mood(.sad, for: 2.5) }
-        dying.append((a, time + 2.6))
+        after(2.5) { [weak self] in
+            guard let self else { return }
+            let stone = Gravestone(name: a.id, cause: cause, shape: a.spec.shape, slot: slot, at: feet, yaw: self.groupYaw, height: height, now: self.time)
+            self.world.addChild(stone.entity)
+            self.graves.append(stone)
+        }
+    }
+
+    private func after(_ seconds: Float, _ run: @escaping () -> Void) {
+        if seconds <= 0 { run() } else { timeline.append((time + seconds, run)) }
+    }
+
+    /// the timed steps that are due, the ghosts, the gravestones and the floor pulses
+    private func updateLifeFX(_ dt: Float) {
+        if timeline.contains(where: { time >= $0.at }) {
+            let due = timeline.filter { time >= $0.at }.sorted { $0.at < $1.at }
+            timeline.removeAll { time >= $0.at }
+            for step in due { step.run() }
+        }
+        ghosts.removeAll { !$0.update(dt) }
+        for g in graves { g.update(dt, now: time) }
+        graves.removeAll { $0.gone }
+        pulses.removeAll { !$0.update(dt) }
+    }
+
+    private func clearLifeFX() {
+        timeline.removeAll()
+        for g in ghosts { g.entity.removeFromParent() }
+        for g in graves { g.finish() }
+        for p in pulses { p.entity.removeFromParent() }
+        ghosts.removeAll()
+        graves.removeAll()
+        pulses.removeAll()
     }
 
     /// gone without a death (the sample colony making way): a puff
@@ -1096,8 +1181,17 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                     reply("image/png", png)
                 }
             }
+        case "/fx":
+            // a test death, and the rebirth out of its gravestone that follows (the engine still has
+            // it alive, so it comes straight back): on the screen only, nothing on-chain
+            if let n = q["die"], let a = agents.first(where: { !$0.isDying && ($0.id == n || $0.id.hasPrefix(n)) }) {
+                kill(a, cause: "a test death")
+                reply("text/plain", Data("\(a.id) dies, then is reborn\n".utf8))
+            } else {
+                reply("text/plain", Data("/fx?die=<name>; alive: \(agents.filter { !$0.isDying }.map(\.id).joined(separator: ", "))\n".utf8))
+            }
         default:
-            reply("text/plain", Data("Agent Bots: /panel?name=, /panels, /theme?, /colony?url=, /stream\n".utf8))
+            reply("text/plain", Data("Agent Bots: /panel?name=, /panels, /theme?, /colony?url=, /fx?die=, /stream\n".utf8))
         }
     }
 
@@ -1162,6 +1256,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         chevron.set("off") { ChevronButton(hover: false) }
         if let mat = Self.sprite(PanelArt.ring()) {
             ring.model = ModelComponent(mesh: .generatePlane(width: 0.16, depth: 0.16), materials: [mat])
+            pulseMaterial = mat
         }
         ring.isEnabled = false
         world.addChild(ring)
@@ -1647,6 +1742,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         Perf.measure("agents") {
             for a in agents { a.update(frame, others: agents) }
             particles?.update(dt)
+            updateLifeFX(dt)
         }
         if dying.contains(where: { time >= $0.until }) {
             let gone = dying.filter { time >= $0.until }.map { $0.agent }

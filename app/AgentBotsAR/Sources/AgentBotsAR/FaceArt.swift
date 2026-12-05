@@ -179,6 +179,50 @@ enum FaceArt {
         }
     }
 
+    static let healthy = UIColor(red: 0.17, green: 0.71, blue: 0.45, alpha: 1)
+    static let weak = UIColor(red: 0.96, green: 0.65, blue: 0.14, alpha: 1)
+    static let critical = UIColor(red: 0.90, green: 0.28, blue: 0.30, alpha: 1)
+
+    /// A colony agent's chest badge as a health meter: ten segments round a counter of its HBAR.
+    /// Full is ready to have a child, empty is the death line; green, then amber, then red as it
+    /// weakens. `flash` rings the rim green (+1) or red (-1) while the counter moves.
+    static func healthBadge(health: Float, value: String, flash: Int, dead: Bool) -> CGImage? {
+        render(badgeSize) { g in
+            let c = CGPoint(x: 64, y: 64)
+            g.setFillColor(UIColor.white.cgColor)
+            g.fillEllipse(in: CGRect(x: 2, y: 2, width: 124, height: 124))
+            if flash != 0 {
+                g.setStrokeColor((flash > 0 ? healthy : critical).cgColor)
+                g.setLineWidth(7)
+                g.strokeEllipse(in: CGRect(x: 5.5, y: 5.5, width: 117, height: 117))
+            }
+            let tone = health > 0.55 ? healthy : health > 0.25 ? weak : critical
+            let n = 10
+            let lit = dead || health <= 0 ? 0 : max(1, Int((health * Float(n)).rounded(.up)))
+            let seg = 2 * CGFloat.pi / CGFloat(n), gap: CGFloat = 0.12
+            g.setLineWidth(14)
+            g.setLineCap(.butt)
+            for i in 0..<n {
+                let a0 = -CGFloat.pi / 2 + CGFloat(i) * seg + gap / 2
+                g.addArc(center: c, radius: 46, startAngle: a0, endAngle: a0 + seg - gap, clockwise: false)
+                g.setStrokeColor((i < lit ? tone : UIColor(white: 0, alpha: dead ? 0.25 : 0.1)).cgColor)
+                g.strokePath()
+            }
+            text(value, at: CGPoint(x: c.x, y: c.y - 4), size: value.count > 4 ? 23 : 27, color: dead ? critical : darkInk)
+            text("HBAR", at: CGPoint(x: c.x, y: c.y + 19), size: 11, color: UIColor(white: 0, alpha: 0.45))
+        }
+    }
+
+    /// the words on a gravestone
+    static func epitaph(name: String, cause: String) -> CGImage? {
+        render(CGSize(width: 256, height: 320)) { g in
+            let ink = UIColor(white: 0.16, alpha: 1)
+            text("R.I.P.", at: CGPoint(x: 128, y: 62), size: 54, color: ink)
+            text(name, in: CGRect(x: 8, y: 118, width: 240, height: 80), size: 31, color: ink)
+            text(cause, in: CGRect(x: 8, y: 206, width: 240, height: 70), size: 25, color: UIColor(white: 0.3, alpha: 1))
+        }
+    }
+
     // MARK: phone screen
 
     static func phone(name: String, step: String, pct: Float, color: UIColor) -> CGImage? {
