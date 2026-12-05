@@ -390,7 +390,8 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
     child.paper = splitPaper(a.paper, d.price);
     r.born.push(child.name);
   };
-  for (const a of alive(c).filter((x) => x.paper && vitality(x.paper, d.price, c.laws).growth >= c.laws.birthAt)) {
+  // growing is not enough (in a rally every book grows): a child needs a lead over holding too
+  for (const a of alive(c).filter((x) => x.paper && vitality(x.paper, d.price, c.laws).growth >= c.laws.birthAt && (x.edge ?? 0) >= SEASON_WIN)) {
     await breed(a, `${a.name} grew its book to $${a.wealth?.toFixed(0)}`);
   }
   // the season: the agent furthest ahead of holding has a child

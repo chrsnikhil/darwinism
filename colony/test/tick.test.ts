@@ -218,11 +218,19 @@ test("an agent far behind holding dies outcompeted; one that went broke dies bro
   assert.ok(deaths.some(([n, why]) => n === broke.name && /went broke/.test(why)), JSON.stringify(deaths));
 });
 
-test("a book grown past the birth line has a child that takes half of it", async () => {
+test("growing with the market alone is not enough for a child", async () => {
+  const { c, d } = await selecting(2);
+  await tick(c, d);
+  d.price = 0.07; // HBAR +40%: every book grows, nobody leads holding
+  await tick(c, d);
+  assert.equal(alive(c).length, 2, "no births from the market alone");
+});
+
+test("a book grown past the birth line, ahead of holding, has a child that takes half of it", async () => {
   const { c, d } = await selecting(2);
   await tick(c, d);
   const parent = alive(c)[0];
-  parent.paper!.usd += 100; // +10%
+  parent.paper!.usd += 100; // +10%, all of it a lead over holding
   const before = parent.paper!.hbar * 0.05 + parent.paper!.usd;
   await tick(c, d);
   const child = alive(c).find((a) => a.parents[0] === parent.name);
@@ -277,7 +285,7 @@ test("in a time-lapse nobody buys the news; live, only agents whose genes trust 
   s.d.buySignal = async (a) => { bought.push(a.name); return { paid: true, price: 0.05 }; };
   s.d.newsLive = false;
   await tick(s.c, s.d);
-  assert.deepEqual(bought, []);
+  assert.equal(bought.length, 0);
   s.d.newsLive = true;
   await tick(s.c, s.d);
   const [trusting, sceptic] = alive(s.c);
