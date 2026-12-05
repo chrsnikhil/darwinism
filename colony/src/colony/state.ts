@@ -38,6 +38,10 @@ export type Agent = {
   books: Books;
   /** its trading at real prices (colony/paper.ts) */
   paper?: import("./paper.ts").PaperBook;
+  /** under selection: its book's worth (USD), its lead over holding, and its health (0 death, 1 a child) */
+  wealth?: number;
+  edge?: number;
+  health?: number;
   energy?: number;
   fitness?: number;
   last?: { action: string; reason: string; by: string; at: string };
@@ -95,6 +99,8 @@ export type Colony = {
   agents: Agent[];
   approvals: Approval[];
   lawProposals?: LawProposal[];
+  /** the tick the selection rules switched on (every book reopened then) and the last season's end */
+  selection?: { since: number; seasonEnded?: number };
   antibodies: { text: string; from: string; at: string }[];
   tick: number;
   createdAt: string;

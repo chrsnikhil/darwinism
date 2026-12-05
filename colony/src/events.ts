@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import type { Chain } from "./chain.ts";
 
-export const KINDS = ["genesis", "birth", "death", "decision", "trade", "vote", "stake", "approval", "antibody", "fitness", "books", "blocked", "law", "sale", "nursery", "name", "fed"] as const;
+export const KINDS = ["genesis", "birth", "death", "decision", "trade", "vote", "stake", "approval", "antibody", "fitness", "books", "blocked", "law", "sale", "nursery", "name", "fed", "season"] as const;
 export type Kind = (typeof KINDS)[number];
 
 export type ColonyEvent = { v: 1; kind: Kind; at: string; agent?: string; seq?: number; [k: string]: unknown };

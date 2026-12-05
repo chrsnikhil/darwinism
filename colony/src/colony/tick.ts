@@ -5,7 +5,7 @@ import type { LLM } from "../llm.ts";
 import type { Candle } from "../market/prices.ts";
 import { alive, type Agent, type Approval, type Colony } from "./state.ts";
 import { birth, death, energyOf, metabolize, type LifeDeps } from "./lifecycle.ts";
-import { fillPaper, openPaper, paperScore } from "./paper.ts";
+import { chargePaper, fillPaper, openPaper, paperScore, PAPER_USD, splitPaper, vitality } from "./paper.ts";
 
 export type News = { score: number; why: string };
 
@@ -24,6 +24,8 @@ export type TickDeps = LifeDeps & {
   refundGas?: boolean;
   /** demo pace: the colony keeps one active trader (it acts on a 0.8% move) */
   activeTrader?: boolean;
+  /** selection on trading: wealth is the paper book at real prices (docs/superpowers/specs/2026-12-05-selection-loop-design.md) */
+  selection?: boolean;
   /** pay News Reader for its signal over x402; returns whether the payment settled */
   buySignal?: (buyer: Agent) => Promise<{ paid: boolean; from?: string; tx?: string; price?: number }>;
 };
@@ -64,13 +66,16 @@ async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starvin
       starving.add(a.id);
       return;
     }
+    // the same costs out of its book, at the same share of the endowment
+    if (d.selection && a.paper && d.price > 0) chargePaper(a.paper, toUsd(c, c.laws.rent + (thinks ? c.laws.thinkFee : 0)), d.price);
     if (!thinks) return;
     r.thought.push(a.name);
 
     let news = d.news;
     if (d.buySignal && a.species !== "reader") {
-      const s = await d.buySignal(a).catch(() => ({ paid: false }));
+      const s: { paid: boolean; price?: number } = await d.buySignal(a).catch(() => ({ paid: false }));
       if (!s.paid) news = { score: 0, why: "did not buy the news this time" };
+      else if (d.selection && a.paper && d.price > 0) chargePaper(a.paper, toUsd(c, s.price ?? 0.05), d.price);
     }
 
     const b = await d.chain.balances(a.id);
@@ -275,14 +280,19 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
       a.fitness = +(a.books.born > 0 ? net / a.books.born - 1 : 0).toFixed(6);
     } catch { /* the mirror can lag; value it next tick */ }
   }
-  for (const a of alive(c)) {
-    const young = c.tick - a.bornTick < c.laws.grace;
-    if (!young && (starving.has(a.id) || (a.energy ?? Infinity) < c.laws.dieAt * c.startEnergy)) {
-      if (await death(c, d, a, starving.has(a.id) ? "could not pay rent" : "starved")) r.died.push(a.name);
+  if (d.selection && d.price > 0) {
+    await select(c, d, starving, r);
+  } else {
+    for (const a of alive(c)) {
+      const young = c.tick - a.bornTick < c.laws.grace;
+      if (!young && (starving.has(a.id) || (a.energy ?? Infinity) < c.laws.dieAt * c.startEnergy)) {
+        if (await death(c, d, a, starving.has(a.id) ? "could not pay rent" : "starved")) r.died.push(a.name);
+      }
     }
   }
   const living = alive(c).sort((x, y) => (y.fitness ?? 0) - (x.fitness ?? 0));
   for (const a of living) {
+    if (d.selection) break; // under selection, births come from wealth and seasons (select)
     if (alive(c).length >= c.laws.maxPop) break;
     if ((a.energy ?? 0) >= c.laws.birthAt * c.startEnergy && c.tick - a.bornTick >= c.laws.grace) {
       const mate = d.rng() < 0.5 ? living.find((x) => x.id !== a.id) : undefined;
@@ -296,6 +306,7 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
     const species = (Object.keys(counts) as Species[]).sort((x, y) => counts[x] - counts[y])[0];
     const child = await birth(c, d, { genes: c.nursery.champion, species, reason: `immigrant from the nursery (${c.nursery.dna})` });
     if (!child) break;
+    if (d.selection && d.price > 0) child.paper = openPaper(d.price);
     r.born.push(child.name);
   }
   // demo pace: one agent that trades often (it acts on a 0.8% move and thinks often), so trades
@@ -304,12 +315,72 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
     const g = c.nursery.champion;
     const genes = { ...g, trigger: 0.8, size: Math.max(g.size, 0.3), thinkRate: Math.max(g.thinkRate, 10) };
     const child = await birth(c, d, { genes, species: "swapper", reason: "an active trader from the nursery (demo pace)" });
+    if (child && d.selection && d.price > 0) child.paper = openPaper(d.price);
     if (child) r.born.push(child.name);
   }
   if (c.tick % 5 === 0) {
     await d.events.record("books", {
       price: d.price,
-      agents: alive(c).map((a) => ({ agent: a.name, account: a.id, energy: a.energy, fitness: a.fitness, rent: +a.books.rentPaid.toFixed(4), thoughts: a.books.thoughts, trades: a.books.trades, sales: a.books.sales, dna: dnaString(a.genes), paper: a.paper && d.price > 0 ? paperScore(a.paper, d.price) : undefined })),
+      agents: alive(c).map((a) => ({ agent: a.name, account: a.id, energy: a.energy, fitness: a.fitness, wealth: a.wealth, edge: a.edge, rent: +a.books.rentPaid.toFixed(4), thoughts: a.books.thoughts, trades: a.books.trades, sales: a.books.sales, dna: dnaString(a.genes), paper: a.paper && d.price > 0 ? paperScore(a.paper, d.price) : undefined })),
     });
   }
 }
+
+/** HBAR (at the on-chain scale, against the starting endowment) in the paper book's dollars */
+export function toUsd(c: Colony, hbar: number) {
+  return (hbar / c.startEnergy) * PAPER_USD;
+}
+
+/**
+ * Selection on trading (docs/superpowers/specs/2026-12-05-selection-loop-design.md). Wealth is the
+ * paper book at the real price. Broke (below `dieAt` of its opening) or outcompeted (more than
+ * `dieEdge` behind just holding, after its grace): it dies. Grown to `birthAt`, or the season's
+ * best by at least 2% over holding: it has a child, which takes half of its book.
+ */
+async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickReport) {
+  // the rules switch on: every book reopens at today's price, so the race starts fair
+  if (!c.selection) {
+    for (const a of alive(c)) a.paper = openPaper(d.price);
+    c.selection = { since: c.tick };
+    await d.events.record("season", { status: "begins", tick: c.tick, price: d.price, agents: alive(c).map((a) => a.name), why: "every book reopens at the same price" });
+  }
+  for (const a of alive(c)) {
+    a.paper ??= openPaper(d.price);
+    const v = vitality(a.paper, d.price, c.laws);
+    a.wealth = +v.wealth.toFixed(2);
+    a.edge = +v.edge.toFixed(6);
+    a.health = +v.health.toFixed(4);
+    a.fitness = +(v.growth - 1).toFixed(6);
+  }
+  for (const a of alive(c)) {
+    const v = vitality(a.paper!, d.price, c.laws);
+    const young = c.tick - a.bornTick < c.laws.grace;
+    const cause = starving.has(a.id) ? "could not pay rent"
+      : young ? null
+      : v.growth < c.laws.dieAt ? `went broke (${pct(v.growth - 1)})`
+      : v.edge < -c.laws.dieEdge ? `outcompeted (${pct(v.edge)} vs holding)`
+      : null;
+    if (cause && await death(c, d, a, cause)) r.died.push(a.name);
+  }
+  const breed = async (a: Agent, reason: string) => {
+    if (alive(c).length >= c.laws.maxPop || c.tick - a.bornTick < c.laws.grace || !a.paper) return;
+    const child = await birth(c, d, { parent: a, reason });
+    if (!child) return;
+    child.paper = splitPaper(a.paper, d.price);
+    r.born.push(child.name);
+  };
+  for (const a of alive(c).filter((x) => x.paper && vitality(x.paper, d.price, c.laws).growth >= c.laws.birthAt)) {
+    await breed(a, `${a.name} grew its book to $${a.wealth?.toFixed(0)}`);
+  }
+  // the season: the agent furthest ahead of holding has a child
+  if (c.laws.season > 0 && c.tick - (c.selection.seasonEnded ?? c.selection.since) >= c.laws.season) {
+    c.selection.seasonEnded = c.tick;
+    const ranked = alive(c).filter((a) => a.paper).sort((x, y) => (y.edge ?? 0) - (x.edge ?? 0));
+    const best = ranked[0];
+    const won = best && (best.edge ?? 0) >= 0.02;
+    await d.events.record("season", { status: "ends", tick: c.tick, winner: won ? best.name : undefined, edge: best?.edge, ranking: ranked.map((a) => ({ agent: a.name, edge: a.edge, wealth: a.wealth })) });
+    if (won) await breed(best, `${best.name} won the season, ${pct(best.edge!)} over holding`);
+  }
+}
+
+const pct = (x: number) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;

@@ -69,3 +69,40 @@ export function paperScore(p: PaperBook, price: number) {
   const hold = p.holdHbar * price + p.holdUsd;
   return { usd: +usd.toFixed(2), pnl: +(usd / p.startUsd - 1).toFixed(6), vsHold: +(usd / hold - 1).toFixed(6), trades: p.trades };
 }
+
+/** a cost paid from the book in USD: from its dollars first, then by selling HBAR at `price` */
+export function chargePaper(p: PaperBook, usd: number, price: number) {
+  const fromUsd = Math.min(p.usd, usd);
+  p.usd -= fromUsd;
+  const rest = usd - fromUsd;
+  if (rest > 0 && price > 0) p.hbar = Math.max(0, p.hbar - rest / price);
+}
+
+/** income into the book, in USD */
+export function creditPaper(p: PaperBook, usd: number) {
+  p.usd += usd;
+}
+
+/**
+ * A birth divides the book like a cell: the child takes half of each side and opens its own
+ * "just holding" benchmark at `price`; the parent keeps half, with its opening and benchmark halved
+ * too, so its growth and its lead over holding carry on unchanged.
+ */
+export function splitPaper(p: PaperBook, price: number): PaperBook {
+  const hbar = p.hbar / 2, usd = p.usd / 2;
+  p.hbar -= hbar;
+  p.usd -= usd;
+  p.startUsd /= 2;
+  p.holdHbar /= 2;
+  p.holdUsd /= 2;
+  return { hbar, usd, startUsd: hbar * price + usd, startPrice: price, holdHbar: hbar, holdUsd: usd, trades: 0, gasHbar: 0, feeUsd: 0 };
+}
+
+/** the selection rules' view of a book: growth since it opened, edge over holding, and health between death and a child */
+export function vitality(p: PaperBook, price: number, laws: { birthAt: number; dieAt: number; dieEdge: number }) {
+  const s = paperScore(p, price);
+  const growth = s.usd / p.startUsd;
+  const byGrowth = (growth - laws.dieAt) / (laws.birthAt - laws.dieAt);
+  const byEdge = (s.vsHold + laws.dieEdge) / (2 * laws.dieEdge);
+  return { wealth: s.usd, growth, edge: s.vsHold, health: Math.max(0, Math.min(1, Math.min(byGrowth, byEdge))) };
+}

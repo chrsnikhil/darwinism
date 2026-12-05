@@ -185,3 +185,61 @@ test("at demo pace the colony keeps one active trader", async () => {
   await tick(c, d);
   assert.equal(alive(c).filter((a) => a.genes.trigger <= 1).length, 1, "only one");
 });
+
+// ---- selection on trading (docs/superpowers/specs/2026-12-05-selection-loop-design.md)
+
+async function selecting(n = 3) {
+  const quiet = (over: Partial<Genes> = {}) => eager({ thinkRate: 4, trigger: 4, ...over });
+  const s = await setup({ genes: Array.from({ length: n }, () => quiet()), laws: { birthAt: 1.06, dieAt: 0.85, dieEdge: 0.06, season: 12, grace: 0, minPop: 0 } });
+  s.d.selection = true;
+  s.d.rng = () => 0.99; // nobody thinks: only the referee acts
+  return s;
+}
+
+test("selection switches on with every book reopened at the same price, and a season begins", async () => {
+  const { chain, c, d } = await selecting();
+  await tick(c, d);
+  assert.ok(c.selection);
+  for (const a of alive(c)) assert.equal(a.paper!.startPrice, 0.05);
+  assert.ok(chain.messages.some((m) => m.msg.kind === "season" && m.msg.status === "begins"));
+  for (const a of alive(c)) assert.ok(a.health! > 0.4 && a.health! <= 0.5, `level with holding: ${a.health}`);
+});
+
+test("an agent far behind holding dies outcompeted; one that went broke dies broke", async () => {
+  const { chain, c, d } = await selecting();
+  await tick(c, d);
+  const [loser, broke] = alive(c);
+  loser.paper!.usd -= 100; // 10% of its book gone: well behind holding
+  broke.paper!.usd = 0;
+  broke.paper!.hbar = 0;
+  await tick(c, d);
+  const deaths = chain.messages.filter((m) => m.msg.kind === "death").map((m) => [m.msg.agent, m.msg.cause]);
+  assert.ok(deaths.some(([n, why]) => n === loser.name && /outcompeted/.test(why)), JSON.stringify(deaths));
+  assert.ok(deaths.some(([n, why]) => n === broke.name && /went broke/.test(why)), JSON.stringify(deaths));
+});
+
+test("a book grown past the birth line has a child that takes half of it", async () => {
+  const { c, d } = await selecting(2);
+  await tick(c, d);
+  const parent = alive(c)[0];
+  parent.paper!.usd += 100; // +10%
+  const before = parent.paper!.hbar * 0.05 + parent.paper!.usd;
+  await tick(c, d);
+  const child = alive(c).find((a) => a.parents[0] === parent.name);
+  assert.ok(child, "a child");
+  const after = parent.paper!.hbar * 0.05 + parent.paper!.usd;
+  const childWorth = child!.paper!.hbar * 0.05 + child!.paper!.usd;
+  assert.ok(Math.abs(after - childWorth) < 0.01 && Math.abs(after + childWorth - before) < 2, `${before} -> ${after} + ${childWorth}`);
+  assert.equal(child!.gen, parent.gen + 1);
+});
+
+test("at the end of a season the agent furthest ahead of holding has a child", async () => {
+  const { chain, c, d } = await selecting(3);
+  await tick(c, d);
+  const winner = alive(c)[1];
+  winner.paper!.usd += 45; // +4.5% over holding (rent takes some), short of the +6% birth line
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  const end = chain.messages.find((m) => m.msg.kind === "season" && m.msg.status === "ends")!.msg;
+  assert.equal(end.winner, winner.name);
+  assert.ok(alive(c).some((a) => a.parents[0] === winner.name), "the winner's child");
+});

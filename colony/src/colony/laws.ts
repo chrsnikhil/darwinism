@@ -7,10 +7,14 @@ export type Laws = {
   rent: number;
   /** HBAR per decision (the price of a thought) */
   thinkFee: number;
-  /** a birth happens when an agent's energy reaches this multiple of the starting energy */
+  /** a birth happens when an agent's wealth reaches this multiple of what it opened with */
   birthAt: number;
-  /** an agent dies below this multiple of the starting energy */
+  /** an agent dies below this multiple of what it opened with */
   dieAt: number;
+  /** an agent this far behind just holding (a fraction) dies: outcompeted */
+  dieEdge: number;
+  /** every this many ticks a season ends: the agent furthest ahead of holding has a child */
+  season: number;
   /** HBAR value of a trade above which the agent needs quorum and the owner's approval */
   bigMove: number;
   maxPop: number;
@@ -30,6 +34,8 @@ export const DEFAULT_LAWS: Laws = {
   thinkFee: 0.01,
   birthAt: 1.6,
   dieAt: 0.4,
+  dieEdge: 0.1,
+  season: 24,
   bigMove: 25,
   maxPop: 8,
   minPop: 3,

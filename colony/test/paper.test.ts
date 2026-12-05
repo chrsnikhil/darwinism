@@ -37,3 +37,32 @@ test("gas never takes the HBAR below zero", () => {
   fillPaper(p, "HBAR", 1, 0.05, 100);
   assert.equal(p.hbar, 0);
 });
+
+test("costs come out of the dollars first, then the HBAR", async () => {
+  const { chargePaper } = await import("../src/colony/paper.ts");
+  const p = openPaper(0.05, 1000);
+  chargePaper(p, 600, 0.05);
+  assert.equal(p.usd, 0);
+  assert.equal(p.hbar, 10_000 - 100 / 0.05);
+});
+
+test("a birth halves the book and keeps the parent's growth and edge unchanged", async () => {
+  const { splitPaper } = await import("../src/colony/paper.ts");
+  const p = openPaper(0.05, 1000);
+  fillPaper(p, "HBAR", 0.5, 0.05, 0);
+  const before = paperScore(p, 0.04);
+  const child = splitPaper(p, 0.04);
+  const after = paperScore(p, 0.04);
+  assert.ok(Math.abs(after.pnl - before.pnl) < 1e-6 && Math.abs(after.vsHold - before.vsHold) < 1e-6);
+  assert.ok(Math.abs(child.hbar - p.hbar) < 1e-9 && Math.abs(child.usd - p.usd) < 1e-9);
+  assert.deepEqual(paperScore(child, 0.04), { usd: +(child.startUsd).toFixed(2), pnl: 0, vsHold: 0, trades: 0 });
+});
+
+test("health: an agent level with holding is half way; one far behind is at zero", async () => {
+  const { vitality } = await import("../src/colony/paper.ts");
+  const laws = { birthAt: 1.06, dieAt: 0.85, dieEdge: 0.06 };
+  const p = openPaper(0.05, 1000);
+  assert.equal(vitality(p, 0.05, laws).health, 0.5);
+  fillPaper(p, "USDC", 1, 0.05, 0); // all in HBAR, then HBAR falls 20%: behind holding
+  assert.equal(vitality(p, 0.04, laws).health, 0);
+});

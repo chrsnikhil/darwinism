@@ -16,10 +16,10 @@ import { evolve, diverseFounders } from "./nursery.ts";
 import { dnaHash, dnaString, type Genes, type Species } from "./genome.ts";
 import { Keystore, Store, alive, newColony, type Agent, type Colony, type LawProposal } from "./colony/state.ts";
 import { birth } from "./colony/lifecycle.ts";
-import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
+import { tick, approve, deny, toUsd, type News, type TickReport } from "./colony/tick.ts";
 import type { Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
-import { paperScore } from "./colony/paper.ts";
+import { creditPaper, paperScore } from "./colony/paper.ts";
 import { quote, SAUCER } from "./hedera/saucer.ts";
 
 export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
@@ -29,6 +29,7 @@ export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
 const LAW_NAMES: Record<string, string> = {
   rent: "Rent per tick (HBAR)", thinkFee: "Price of a thought (HBAR)", birthAt: "Has a child at (x endowment)", dieAt: "Dies below (x endowment)",
   bigMove: "Needs your OK above (%)", maxPop: "Most agents", minPop: "Fewest agents", mutation: "Mutation chance", grace: "Newborn grace (ticks)",
+  dieEdge: "Outcompeted when behind holding by", season: "A season lasts (ticks)",
 };
 
 export class Engine {
@@ -130,6 +131,7 @@ export class Engine {
       chain: this.chain, events: this.events, rng: this.r, llm: this.llm,
       candles: this.candles, price: this.price, venue: this.venue || this.price, news: this.news, dayTicks: 30,
       refundGas: cfg.NETWORK === "testnet", activeTrader: process.env.DEMO_LAWS === "1" && process.env.ACTIVE_TRADER !== "0",
+      selection: process.env.SELECTION !== "0",
       buySignal: (a: Agent) => this.buySignal(a),
     };
   }
@@ -142,7 +144,9 @@ export class Engine {
     const cursor = Math.max(48, ((c as any).replay?.cursor ?? 48) % this.history.length || 48);
     this.candles = this.history.slice(cursor - 48, cursor);
     this.price = this.history[cursor - 1].c;
-    (c as any).replay = { cursor: cursor + 1, at: this.history[cursor - 1].t, from: this.history[0].t, to: this.history.at(-1)!.t };
+    // REPLAY_STEP market hours a tick (time-lapse speed)
+    const step = Math.max(1, Math.floor(Number(process.env.REPLAY_STEP ?? 1)));
+    (c as any).replay = { cursor: cursor + step, at: this.history[cursor - 1].t, from: this.history[0].t, to: this.history.at(-1)!.t };
   }
 
   async refreshMarket(full = false) {
@@ -224,6 +228,8 @@ export class Engine {
     if (reader) {
       reader.books.sales += hbar;
       if (!insider) reader.books.salesFromOutsiders += hbar;
+      // under selection the seller's book earns it too, at the same share of the endowment
+      if (reader.paper && process.env.SELECTION !== "0") creditPaper(reader.paper, toUsd(this.c, hbar));
     }
     void this.events.record("sale", { agent: reader?.name, buyer: s.payer, outsider: !insider, hbar, tx: s.tx });
   }

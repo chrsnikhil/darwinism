@@ -33,7 +33,11 @@ if (!engine.c) {
 
 // demo pace: faster laws of nature, so births, deaths and approvals happen within minutes
 if (process.env.DEMO_LAWS === "1") {
-  const demo = { rent: 0.03, thinkFee: 0.01, birthAt: 1.15, dieAt: 0.35, bigMove: 3, grace: 5 } as const;
+  // under selection (the default) birth and death read the paper book: +6% has a child, -15% is broke,
+  // 6% behind holding is outcompeted, and every 12 ticks the season's best has a child
+  const demo = process.env.SELECTION === "0"
+    ? { rent: 0.03, thinkFee: 0.01, birthAt: 1.15, dieAt: 0.35, bigMove: 3, grace: 5 }
+    : { rent: 0.03, thinkFee: 0.01, birthAt: 1.06, dieAt: 0.85, dieEdge: 0.06, season: 12, bigMove: 3, grace: 8 };
   for (const [k, v] of Object.entries(demo)) if ((engine.c!.laws as any)[k] !== v) await engine.setLaw(k, v, "owner (demo pace)");
 }
 
