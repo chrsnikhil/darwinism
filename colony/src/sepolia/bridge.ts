@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createPublicClient, createWalletClient, http, type Address, type Hex } from "viem";
+import { createPublicClient, createWalletClient, http, parseEther, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
 import official from "@bloxchain/contracts/official-deployed-addresses.json" with { type: "json" };
 import { cfg } from "../config.ts";
 import { Governance, type Actor } from "./governance.ts";
 import type { Events, ColonyEvent } from "../events.ts";
-import type { Colony } from "../colony/state.ts";
+import type { Colony, LawProposal } from "../colony/state.ts";
 import type { Keystore } from "../colony/state.ts";
 
 const ETHERSCAN = "https://sepolia.etherscan.io";
@@ -54,6 +54,63 @@ export class SepoliaSide {
       }
     });
     return this.queue;
+  }
+
+  /** like `run`, for a caller that wants the result (or the error): still one call at a time */
+  private serial<T>(f: () => Promise<T>): Promise<T> {
+    const p = this.queue.then(f);
+    this.queue = p.catch(() => undefined);
+    return p;
+  }
+
+  /** gas money for an agent's own Sepolia transaction, from the relayer (inside the queue, so the relayer's nonces never collide) */
+  private async fundAgent(who: Actor) {
+    const want = parseEther("0.0005");
+    const have = await this.gov.pc.getBalance({ address: who.address });
+    if (have >= want / 2n) return;
+    const hash = await this.gov.relayer.wallet.sendTransaction({ to: who.address, value: want - have, account: this.gov.relayer.wallet.account!, chain: sepolia });
+    await this.gov.pc.waitForTransactionReceipt({ hash });
+  }
+
+  /**
+   * An agent asks for a law change. It signs and sends the request from its own key (the AGENT
+   * role may only request); the Bloxchain account holds it under its time-lock. Nothing changes
+   * until the owner approves (`decideLaw`).
+   */
+  proposeLaw(agentName: string, key: string, to: number, reason: string): Promise<LawProposal> {
+    const c = this.getColony();
+    if (!c || !(key in c.laws)) return Promise.reject(new Error(`no law called ${key}`));
+    if ((c.lawProposals ?? []).some((p) => p.status === "pending")) return Promise.reject(new Error("a law change is already waiting for the owner"));
+    const who = this.agentActor(agentName);
+    if (!who) return Promise.reject(new Error(`no such agent ${agentName}`));
+    const from = (c.laws as any)[key] as number;
+    return this.serial(async () => {
+      await this.ensureKnown(agentName);
+      await this.fundAgent(who);
+      const r = await this.gov.proposeLaw(who, key, BigInt(Math.round(to * 1e6)));
+      if (!r.ok || r.txId === undefined) throw new Error(`the account did not hold it: ${r.error ?? r.inner}`);
+      const p: LawProposal = { id: `law-${r.txId}`, key, from, to, by: agentName, reason, status: "pending", txId: String(r.txId), proposeTx: r.hash, createdAt: new Date().toISOString() };
+      (c.lawProposals ??= []).push(p);
+      await this.events.record("law", { agent: agentName, key, from, to, reason, status: "proposed", by: agentName, txId: p.txId, tx: r.hash, link: `${ETHERSCAN}/tx/${r.hash}`, chain: "sepolia" });
+      return p;
+    });
+  }
+
+  /** the owner's answer: approve (a signed approval, relayed; ColonyLaws changes) or deny (the request is cancelled) */
+  decideLaw(id: string, approve: boolean): Promise<LawProposal> {
+    const p = this.getColony()?.lawProposals?.find((x) => x.id === id);
+    if (!p) return Promise.reject(new Error(`no such law proposal ${id}`));
+    if (p.status !== "pending") return Promise.reject(new Error(`no such pending law proposal ${id} (it was ${p.status})`));
+    return this.serial(async () => {
+      const r = approve ? await this.gov.approveLaw(BigInt(p.txId)) : await this.gov.cancelLaw(BigInt(p.txId));
+      // a failure leaves it pending, so the owner can try again
+      if (!r.ok) throw new Error(`Sepolia said no: ${r.error ?? r.inner}`);
+      p.status = approve ? "approved" : "denied";
+      p.decidedAt = new Date().toISOString();
+      p.decideTx = r.hash;
+      if (!approve) await this.events.record("law", { agent: p.by, key: p.key, from: p.from, to: p.to, status: "denied", by: "owner", tx: r.hash, link: `${ETHERSCAN}/tx/${r.hash}`, chain: "sepolia" });
+      return p;
+    });
   }
 
   private agentActor(agentName: string): Actor | null {

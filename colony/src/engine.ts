@@ -14,7 +14,7 @@ import { fetchHeadlines } from "./market/news.ts";
 import { scoreNews } from "./brain.ts";
 import { evolve, diverseFounders } from "./nursery.ts";
 import { dnaHash, dnaString, type Genes, type Species } from "./genome.ts";
-import { Keystore, Store, alive, newColony, type Agent, type Colony } from "./colony/state.ts";
+import { Keystore, Store, alive, newColony, type Agent, type Colony, type LawProposal } from "./colony/state.ts";
 import { birth } from "./colony/lifecycle.ts";
 import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
 import type { Laws } from "./colony/laws.ts";
@@ -24,6 +24,12 @@ import { quote, SAUCER } from "./hedera/saucer.ts";
 export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
 
 /** The running colony: state, chain, brain, market data and the tick loop. */
+/** how the app names the laws a proposal can change */
+const LAW_NAMES: Record<string, string> = {
+  rent: "Rent per tick (HBAR)", thinkFee: "Price of a thought (HBAR)", birthAt: "Has a child at (x endowment)", dieAt: "Dies below (x endowment)",
+  bigMove: "Needs your OK above (%)", maxPop: "Most agents", minPop: "Fewest agents", mutation: "Mutation chance", grace: "Newborn grace (ticks)",
+};
+
 export class Engine {
   c: Colony | null;
   chain!: Chain;
@@ -38,6 +44,9 @@ export class Engine {
   lastTick?: TickReport;
   /** agent name -> its ENS name and ERC-8004 id, from the Sepolia side when set up */
   ensSummary: () => Record<string, { ens: string; erc8004?: string }> = () => ({});
+  /** the Sepolia side's law-making, once governance is set up */
+  lawmaker?: { propose(agent: string, key: string, to: number, reason: string): Promise<LawProposal>; decide(id: string, approve: boolean): Promise<LawProposal> };
+  private lobbying = false;
   busy = false;
   timer?: NodeJS.Timeout;
   readonly store: Store;
@@ -161,6 +170,7 @@ export class Engine {
       await this.refreshMarket();
       this.lastTick = await tick(this.c, this.deps());
       if (this.c.tick % 360 === 0) await this.runNursery(30);
+      this.lobby();
       return this.lastTick;
     } finally {
       this.save();
@@ -219,10 +229,51 @@ export class Engine {
   }
 
   approve(id: string) {
+    if (id.startsWith("law-")) return this.decideLaw(id, true);
     return approve(this.c!, this.deps(), id).finally(() => this.save());
   }
   deny(id: string) {
+    if (id.startsWith("law-")) return this.decideLaw(id, false);
     return deny(this.c!, this.deps(), id).finally(() => this.save());
+  }
+
+  /** the owner's answer to a law change; approved, the colony lives by the new law at once */
+  private async decideLaw(id: string, ok: boolean) {
+    if (!this.lawmaker) throw new Error("no such law proposal: sepolia governance is not set up");
+    const p = await this.lawmaker.decide(id, ok);
+    if (ok) await this.setLaw(p.key, p.to, `${p.by}'s proposal, approved by the owner on Sepolia`);
+    this.save();
+    return p;
+  }
+
+  /** an agent asks for a law change on Sepolia (held by the Bloxchain time-lock until the owner decides); by default, rent cut by a third */
+  async agentProposesLaw(agentName: string, key = "rent", to?: number, reason?: string) {
+    if (!this.c || !this.lawmaker) throw new Error("sepolia governance is not set up yet");
+    const a = alive(this.c).find((x) => x.name === agentName) ?? alive(this.c).find((x) => x.name.startsWith(agentName));
+    if (!a) throw new Error(`no such agent ${agentName}`);
+    if (!(key in this.c.laws)) throw new Error(`no law called ${key}`);
+    const from = (this.c.laws as any)[key] as number;
+    const value = to ?? +Math.max(0.005, (from * 2) / 3).toFixed(3);
+    const p = await this.lawmaker.propose(a.name, key, value, reason ?? `${a.name} is close to starving and asks for lower ${key}.`);
+    this.save();
+    return p;
+  }
+
+  /** an agent near the death line lobbies for lower rent: one open proposal at a time, one every 20 minutes at most */
+  private lobby() {
+    const c = this.c;
+    if (!c || !this.lawmaker || this.lobbying || process.env.LOBBY === "0") return;
+    const ps = c.lawProposals ?? [];
+    if (ps.some((p) => p.status === "pending") || c.laws.rent <= 0.01) return;
+    const last = ps.at(-1);
+    if (last && Date.now() - Date.parse(last.createdAt) < 20 * 60_000) return;
+    const die = c.laws.dieAt * c.startEnergy, full = c.laws.birthAt * c.startEnergy;
+    const weak = alive(c).filter((a) => typeof a.energy === "number" && (a.energy - die) / (full - die) < 0.2).sort((x, y) => x.energy! - y.energy!)[0];
+    if (!weak) return;
+    this.lobbying = true;
+    this.agentProposesLaw(weak.name, "rent")
+      .catch((e) => console.warn(`${weak.name}'s law proposal failed:`, (e as Error).message.slice(0, 160)))
+      .finally(() => { this.lobbying = false; });
   }
 
   save() {
@@ -240,7 +291,12 @@ export class Engine {
       news: this.news,
       brain: this.llm?.name ?? "genes",
       agents: c.agents.map((a) => ({ ...a, ...this.ensSummary()[a.name], alive: !a.died })),
-      approvals: c.approvals.slice(-30),
+      // a law change waits for the owner like a capital request does (the app shows both in one window)
+      approvals: [...c.approvals.slice(-30), ...(c.lawProposals ?? []).slice(-10).map((p) => ({
+        id: p.id, agent: p.by, action: "law", hbarValue: 0, stake: 0, yes: [], no: [], status: p.status, createdAt: p.createdAt,
+        reason: `${LAW_NAMES[p.key] ?? p.key}: ${p.from} -> ${p.to}. ${p.reason}`, tx: p.proposeTx,
+      }))],
+      lawProposals: (c.lawProposals ?? []).slice(-10),
       antibodies: c.antibodies.slice(-20),
       nursery: c.nursery ? { ranAt: c.nursery.ranAt, dna: c.nursery.dna, unseenFitness: c.nursery.unseenFitness, curve: c.nursery.curve } : null,
       lastTick: this.lastTick ?? null,

@@ -82,3 +82,23 @@ test("every agent publishes an A2A card and an ERC-8004 registration file", asyn
   assert.equal((await fetch(`${base}/agents/nobody/card.json`)).status, 404);
   s.close();
 });
+
+test("an agent's law proposal can be triggered by the owner only, and a stranger is a 404", async () => {
+  const asked: unknown[][] = [];
+  const eng = Object.assign(fakeEngine(), {
+    agentProposesLaw: async (agent: string, key?: string, to?: number) => {
+      if (agent !== "watcher-1") throw new Error(`no such agent ${agent}`);
+      asked.push([agent, key, to]);
+      return { id: "law-7", status: "pending" };
+    },
+  });
+  const { s, base } = await listen(eng, { ownerToken: "secret" });
+  const owner = { authorization: "Bearer secret", "content-type": "application/json" };
+  assert.equal((await fetch(`${base}/demo/law/watcher-1`, { method: "POST" })).status, 401);
+  const r = await fetch(`${base}/demo/law/watcher-1`, { method: "POST", headers: owner, body: JSON.stringify({ key: "rent", to: 0.02 }) });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { id: "law-7", status: "pending" });
+  assert.deepEqual(asked, [["watcher-1", "rent", 0.02]]);
+  assert.equal((await fetch(`${base}/demo/law/nobody`, { method: "POST", headers: owner, body: "{}" })).status, 404);
+  s.close();
+});

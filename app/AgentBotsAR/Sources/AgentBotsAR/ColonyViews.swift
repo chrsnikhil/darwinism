@@ -524,13 +524,15 @@ struct ApprovalView: View {
     var body: some View {
         let who = store.colony?.agents.first { $0.name == ap.agent }
         let sending = store.deciding == ap.id
-        NBWindow(title: "Approve a big move?", titleFill: t.accent) {
+        // a law change an agent asked for: held on Sepolia by the Bloxchain account's time-lock
+        let law = ap.isLaw
+        NBWindow(title: law ? "Change a law?" : "Approve a big move?", titleFill: t.accent) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
                     NBAvatar(code: who?.code ?? "?", color: who?.tint ?? t.main, size: 46)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(ap.agent).font(NB.font(18, .black)).foregroundStyle(t.ink).lineLimit(1)
-                        Text("wants \(hbarText(ap.hbarValue)) HBAR from the colony to \(ap.action)")
+                        Text(law ? "asks the colony to change a law" : "wants \(hbarText(ap.hbarValue)) HBAR from the colony to \(ap.action)")
                             .font(NB.font(14, .bold)).foregroundStyle(t.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -539,16 +541,24 @@ struct ApprovalView: View {
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .brutal(t.surface, shadow: false)
-                HStack(spacing: 8) {
-                    NBBadge(text: "Yes \(ap.yes.count)", fill: t.good, icon: "hand.thumbsup.fill")
-                    NBBadge(text: "No \(ap.no.count)", fill: t.surface, icon: "hand.thumbsdown.fill")
-                    Spacer(minLength: 4)
-                    NBBadge(text: "Stake \(hbarText(ap.stake))", fill: t.background, icon: "lock.fill")
+                if law {
+                    HStack(spacing: 8) {
+                        NBBadge(text: "Held on Sepolia", fill: t.background, icon: "lock.fill")
+                        NBBadge(text: "Bloxchain", fill: t.surface, icon: "building.columns.fill")
+                    }
+                    Text("Approve signs your OK; Deny cancels it on-chain.").font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.65))
+                } else {
+                    HStack(spacing: 8) {
+                        NBBadge(text: "Yes \(ap.yes.count)", fill: t.good, icon: "hand.thumbsup.fill")
+                        NBBadge(text: "No \(ap.no.count)", fill: t.surface, icon: "hand.thumbsdown.fill")
+                        Spacer(minLength: 4)
+                        NBBadge(text: "Stake \(hbarText(ap.stake))", fill: t.background, icon: "lock.fill")
+                    }
+                    if !ap.yes.isEmpty {
+                        Text("Agree: \(ap.yes.joined(separator: ", "))").font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.65)).lineLimit(1)
+                    }
+                    Text("Deny and the colony keeps the stake.").font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.65))
                 }
-                if !ap.yes.isEmpty {
-                    Text("Agree: \(ap.yes.joined(separator: ", "))").font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.65)).lineLimit(1)
-                }
-                Text("Deny and the colony keeps the stake.").font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.65))
                 if let e = store.decisionError {
                     Text(e).font(NB.font(14, .heavy)).foregroundStyle(Color.white).lineLimit(2)
                         .padding(.horizontal, 10).padding(.vertical, 6)

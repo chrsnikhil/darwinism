@@ -226,8 +226,8 @@ final class AgentStore: ObservableObject {
             switch result {
             case .done:
                 self.decided.insert(ap.id)
-                self.log(ActivityEvent(kind: .task, title: approve ? "You approved \(ap.agent)" : "You denied \(ap.agent)",
-                                       body: approve ? "\(hbarText(ap.hbarValue)) HBAR from the colony; its stake comes back" : "The colony keeps its \(hbarText(ap.stake)) HBAR stake",
+                self.log(ActivityEvent(kind: .task, title: approve ? "You approved \(ap.agent)" + (ap.isLaw ? "'s law" : "") : "You denied \(ap.agent)" + (ap.isLaw ? "'s law" : ""),
+                                       body: ap.isLaw ? (approve ? "The new law is set on Sepolia" : "Cancelled on Sepolia") : approve ? "\(hbarText(ap.hbarValue)) HBAR from the colony; its stake comes back" : "The colony keeps its \(hbarText(ap.stake)) HBAR stake",
                                        amount: nil, tx: nil, color: self.tint(of: ap.agent)))
             case .gone:
                 self.decided.insert(ap.id)
@@ -244,7 +244,7 @@ final class AgentStore: ObservableObject {
         guard live else { return }
         stage?.colonyEvent(e)
         switch e.kind {
-        case "birth", "death", "approval", "trade", "antibody", "sale", "nursery": client?.refreshSoon()
+        case "birth", "death", "approval", "trade", "antibody", "sale", "nursery", "law": client?.refreshSoon()
         default: break
         }
     }
@@ -294,6 +294,15 @@ final class AgentStore: ObservableObject {
             case "denied": return ActivityEvent(kind: .task, title: "\(who)'s request was denied", body: "The colony keeps the stake", amount: nil, tx: nil, color: color, time: time)
             case "pending":
                 return ActivityEvent(kind: .task, title: "\(who) asks for \(hbarText(e.hbarValue ?? 0)) HBAR", body: e.reason ?? "", amount: nil, tx: nil, color: color, time: time)
+            default: return nil
+            }
+        case "law":
+            // the colony's laws: an agent's proposal held on Sepolia, then set or cancelled
+            let change = "\(e.key ?? "a law") \(e.from ?? "?") to \(e.to ?? "?")"
+            switch e.status ?? "" {
+            case "proposed": return ActivityEvent(kind: .task, title: "\(who) proposes \(change)", body: "Held on Sepolia until you decide", amount: nil, tx: e.tx, color: color, time: time)
+            case "set": return ActivityEvent(kind: .task, title: "New law: \(change)", body: e.by ?? "", amount: nil, tx: nil, color: color, time: time)
+            case "denied": return ActivityEvent(kind: .task, title: "Law cancelled: \(change)", body: "Cancelled on Sepolia", amount: nil, tx: e.tx, color: color, time: time)
             default: return nil
             }
         default:

@@ -236,6 +236,9 @@ struct ColonyApproval: Decodable, Equatable, Identifiable {
         status = c.str("status") ?? "pending"
         createdAt = c.date("createdAt")
     }
+
+    /// a law change (held on Sepolia), not a capital request
+    var isLaw: Bool { action == "law" }
 }
 
 struct ColonyAntibody: Decodable, Equatable {
@@ -335,6 +338,8 @@ struct ColonyEvent: Decodable {
     var outsider: Bool?
     var passed: Bool?
     var idea: String?
+    /// the law a law event is about
+    var key: String?
     /// an explorer link (blocked actions)
     var link: String?
 
@@ -367,6 +372,7 @@ struct ColonyEvent: Decodable {
         buyer = c.str("buyer")
         hbar = c.num("hbar")
         tx = c.str("tx")
+        key = c.str("key")
         outsider = c.bool("outsider")
         passed = c.bool("passed")
         idea = c.str("idea")

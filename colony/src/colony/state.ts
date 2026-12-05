@@ -47,6 +47,24 @@ export type Agent = {
   erc8004?: string;
 };
 
+/** a law change an agent asked for: held by the Bloxchain account's time-lock on Sepolia until the owner decides */
+export type LawProposal = {
+  /** "law-" + the Bloxchain request's txId */
+  id: string;
+  key: string;
+  from: number;
+  to: number;
+  /** the agent that asked */
+  by: string;
+  reason: string;
+  status: "pending" | "approved" | "denied";
+  txId: string;
+  proposeTx?: string;
+  decideTx?: string;
+  createdAt: string;
+  decidedAt?: string;
+};
+
 export type Approval = {
   id: string;
   agent: string;
@@ -74,6 +92,7 @@ export type Colony = {
   laws: Laws;
   agents: Agent[];
   approvals: Approval[];
+  lawProposals?: LawProposal[];
   antibodies: { text: string; from: string; at: string }[];
   tick: number;
   createdAt: string;
