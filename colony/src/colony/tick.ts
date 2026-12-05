@@ -307,7 +307,7 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
     // under selection the nursery sends variations on its champion (half the genes moved), so the
     // colony compares strategies rather than copies of one; birth() mutates once more as usual
     const genes = d.selection ? mutate(c.nursery.champion, 0.5, d.rng) : c.nursery.champion;
-    const child = await birth(c, d, { genes, species, reason: `immigrant from the nursery (${c.nursery.dna})` });
+    const child = await birth(c, d, { genes, species, reason: `immigrant from the nursery (${c.nursery.dna})` }).catch(bornFailed);
     if (!child) break;
     if (d.selection && d.price > 0) child.paper = openPaper(d.price);
     r.born.push(child.name);
@@ -317,7 +317,7 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
   if (d.activeTrader && c.nursery && alive(c).length < c.laws.maxPop && !alive(c).some((a) => a.genes.trigger <= 1)) {
     const g = c.nursery.champion;
     const genes = { ...g, trigger: 0.8, size: Math.max(g.size, 0.3), thinkRate: Math.max(g.thinkRate, 10) };
-    const child = await birth(c, d, { genes, species: "swapper", reason: "an active trader from the nursery (demo pace)" });
+    const child = await birth(c, d, { genes, species: "swapper", reason: "an active trader from the nursery (demo pace)" }).catch(bornFailed);
     if (child && d.selection && d.price > 0) child.paper = openPaper(d.price);
     if (child) r.born.push(child.name);
   }
@@ -367,7 +367,7 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
   }
   const breed = async (a: Agent, reason: string) => {
     if (alive(c).length >= c.laws.maxPop || c.tick - a.bornTick < c.laws.grace || !a.paper) return;
-    const child = await birth(c, d, { parent: a, reason });
+    const child = await birth(c, d, { parent: a, reason }).catch(bornFailed);
     if (!child) return;
     child.paper = splitPaper(a.paper, d.price);
     r.born.push(child.name);
@@ -390,3 +390,9 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
 const SEASON_WIN = 0.01;
 
 const pct = (x: number) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;
+
+/** a birth that could not happen this tick (an empty treasury, a busy node): logged, tried again later */
+function bornFailed(e: unknown) {
+  console.warn("a birth failed:", (e as Error).message?.slice(0, 160));
+  return null;
+}

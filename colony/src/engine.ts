@@ -148,7 +148,9 @@ export class Engine {
     this.price = this.history[cursor - 1].c;
     // REPLAY_STEP market hours a tick (time-lapse speed)
     const step = Math.max(1, Math.floor(Number(process.env.REPLAY_STEP ?? 1)));
-    (c as any).replay = { cursor: cursor + step, at: this.history[cursor - 1].t, from: this.history[0].t, to: this.history.at(-1)!.t };
+    // keep how many days the cursor counts in: a restart must load the same history, or the cursor
+    // lands on another date and every book jumps
+    (c as any).replay = { ...(c as any).replay, cursor: cursor + step, at: this.history[cursor - 1].t, from: this.history[0].t, to: this.history.at(-1)!.t };
   }
 
   async refreshMarket(full = false) {
