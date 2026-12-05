@@ -125,6 +125,8 @@ final class Agent {
     /// ready to have a child) and its energy in HBAR, which the badge counts toward like a meter
     var badgeRing: Float?
     var badgeEnergy: Float?
+    /// what the counter counts: "HBAR", or "USD" when it is the paper book (selection)
+    var badgeUnit = "HBAR"
     private var shownEnergy: Float?
     private var shownHealth: Float?
     private var badgeFlash: (up: Bool, until: Float)?
@@ -1036,11 +1038,14 @@ final class Agent {
         let h = shownHealth ?? wantHealth
         shownHealth = abs(wantHealth - h) < 0.01 ? wantHealth : h + (wantHealth - h) * 0.25
         let v = shownEnergy ?? 0
-        let text = v >= 100 ? String(format: "%.0f", v) : v >= 10 ? String(format: "%.1f", v) : String(format: "%.2f", v)
+        let dollars = badgeUnit == "USD"
+        let digits = dollars ? (v >= 100 ? String(format: "%.0f", v) : String(format: "%.1f", v))
+            : v >= 100 ? String(format: "%.0f", v) : v >= 10 ? String(format: "%.1f", v) : String(format: "%.2f", v)
+        let text = dollars ? "$" + digits : digits
         let flash = badgeFlash.map { now < $0.until ? ($0.up ? 1 : -1) : 0 } ?? 0
         let shown = shownHealth ?? 0
         let key = "\(Int((shown * 40).rounded()))|\(text)|\(flash)|\(isDying)"
-        guard key != badgeKey, let img = FaceArt.healthBadge(health: shown, value: text, flash: flash, dead: isDying && v <= 0.005) else { return }
+        guard key != badgeKey, let img = FaceArt.healthBadge(health: shown, value: text, unit: badgeUnit, flash: flash, dead: isDying && v <= 0.005) else { return }
         badgeKey = key
         try? tex.replace(withImage: img, options: .init(semantic: .color))
     }

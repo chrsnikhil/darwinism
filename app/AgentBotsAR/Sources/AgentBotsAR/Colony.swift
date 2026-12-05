@@ -91,7 +91,7 @@ enum Genome {
 
 enum ColonyLaws {
     static let defaults: [String: Double] = ["rent": 0.02, "thinkFee": 0.01, "birthAt": 1.6, "dieAt": 0.4, "bigMove": 25, "maxPop": 8,
-                                             "minPop": 3, "mutation": 0.15, "scar": 3, "mandate": 5, "grace": 3]
+                                             "minPop": 3, "mutation": 0.15, "scar": 3, "mandate": 5, "grace": 3, "dieEdge": 0.1, "season": 24]
 
     /// each law in plain words, with its value as people read it (laws.ts)
     static func lines(_ s: ColonyState) -> [(key: String, label: String, value: String)] {
@@ -100,14 +100,15 @@ enum ColonyLaws {
         return [
             ("rent", "Rent per tick", "\(n(s.law("rent"))) HBAR"),
             ("thinkFee", "Price of a thought", "\(n(s.law("thinkFee"))) HBAR"),
-            ("birthAt", "Has a child at", "\(n(s.law("birthAt") * start)) HBAR"),
-            ("dieAt", "Dies below", "\(n(s.law("dieAt") * start)) HBAR"),
+            ("birthAt", "Has a child at", "+\(Int(((s.law("birthAt") - 1) * 100).rounded()))% book"),
+            ("dieAt", "Broke below", "-\(Int(((1 - s.law("dieAt")) * 100).rounded()))% book"),
+            ("dieEdge", "Outcompeted at", "-\(Int((s.law("dieEdge") * 100).rounded()))% vs hold"),
+            ("season", "A season lasts", "\(n(s.law("season"))) ticks"),
             ("bigMove", "Needs your OK above", "\(n(s.law("bigMove"))) HBAR"),
             ("maxPop", "Most agents", n(s.law("maxPop"))),
             ("minPop", "Fewest agents", n(s.law("minPop"))),
             ("mutation", "Mutation chance", "\(Int((s.law("mutation") * 100).rounded()))% a gene"),
             ("scar", "A lesson after losing", "\(n(s.law("scar")))%"),
-            ("mandate", "Rent it may pull", "\(n(s.law("mandate"))) HBAR"),
             ("grace", "Newborn grace", "\(n(s.law("grace"))) ticks"),
         ]
     }

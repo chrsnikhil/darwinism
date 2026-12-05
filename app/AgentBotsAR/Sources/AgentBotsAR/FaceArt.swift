@@ -186,7 +186,7 @@ enum FaceArt {
     /// A colony agent's chest badge as a health meter: ten segments round a counter of its HBAR.
     /// Full is ready to have a child, empty is the death line; green, then amber, then red as it
     /// weakens. `flash` rings the rim green (+1) or red (-1) while the counter moves.
-    static func healthBadge(health: Float, value: String, flash: Int, dead: Bool) -> CGImage? {
+    static func healthBadge(health: Float, value: String, unit: String = "HBAR", flash: Int, dead: Bool) -> CGImage? {
         render(badgeSize) { g in
             let c = CGPoint(x: 64, y: 64)
             g.setFillColor(UIColor.white.cgColor)
@@ -209,7 +209,7 @@ enum FaceArt {
                 g.strokePath()
             }
             text(value, at: CGPoint(x: c.x, y: c.y - 4), size: value.count > 4 ? 23 : 27, color: dead ? critical : darkInk)
-            text("HBAR", at: CGPoint(x: c.x, y: c.y + 19), size: 11, color: UIColor(white: 0, alpha: 0.45))
+            text(unit, at: CGPoint(x: c.x, y: c.y + 19), size: 11, color: UIColor(white: 0, alpha: 0.45))
         }
     }
 

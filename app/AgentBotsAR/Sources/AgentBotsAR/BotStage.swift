@@ -584,8 +584,10 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         if let s = store.colony {
             for c in want {
                 guard let a = agent(id: c.name) else { continue }
-                a.badgeRing = Float(c.energyFraction(in: s))
-                a.badgeEnergy = Float(c.energy)
+                // under selection the badge is the paper book: its dollars, and its health under the rules
+                a.badgeRing = Float(c.health ?? c.energyFraction(in: s))
+                a.badgeEnergy = Float(c.wealth ?? c.energy)
+                a.badgeUnit = c.wealth != nil ? "USD" : "HBAR"
             }
         }
     }
@@ -707,6 +709,23 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         }
     }
 
+    /// a season: when it ends the winner celebrates (its child comes with the birth); when one
+    /// begins every agent says so
+    private func seasonEvent(_ e: ColonyEvent) {
+        if e.status == "ends" {
+            guard let w = e.winner, let a = agent(id: w), !a.isDying else { return }
+            a.say("Won the season! \(pctText(e.edge ?? 0)) over holding", speak: false)
+            a.play("celebrate")
+            a.hop(1.4)
+            for _ in 0..<30 {
+                particles?.spawn(.confetti, at: a.topWorld() + [0, 0.1 * a.size, 0], vel: [Float.random(in: -1...1) * a.size, Float.random(in: 1.2...2.2) * sqrt(a.size), Float.random(in: -0.6...0.9) * a.size], size: a.size)
+            }
+            for other in agents where other !== a && !other.isDying { other.mood(.surprised, for: 1.2) }
+        } else {
+            for a in agents where !a.isDying { a.say("New season: $1,000 each", speak: false) }
+        }
+    }
+
     private func after(_ seconds: Float, _ run: @escaping () -> Void) {
         if seconds <= 0 { run() } else { timeline.append((time + seconds, run)) }
     }
@@ -761,6 +780,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
     /// a live event from the engine, acted out by its agent: a bubble over it, and coins, a
     /// shake of the head or a cheer
     func colonyEvent(_ e: ColonyEvent) {
+        if e.kind == "season" { seasonEvent(e); return }
         guard let name = e.agent, let a = agent(id: name), !a.isDying else { return }
         func short(_ s: String, _ n: Int = 64) -> String { s.count > n ? String(s.prefix(n - 3)) + "..." : s }
         func coins(_ n: Int) {
@@ -777,7 +797,13 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                 a.play("shrug")
                 return
             }
-            a.say(e.from == "HBAR" ? "Sold \(hbarText(e.amount ?? 0)) HBAR" : "Bought \(hbarText(e.out ?? 0)) HBAR", speak: false)
+            // the trade on its book at the real price, and where the book stands against just holding
+            if let out = e.paperOut, let book = e.book {
+                let what = e.from == "HBAR" ? "Sold HBAR for $\(Int(out.rounded()))" : "Bought $\(Int((e.paperIn ?? 0).rounded())) of HBAR"
+                a.say(what + ". Book $\(Int(book.rounded())), \(pctText(e.bookEdge ?? 0)) vs holding", speak: false)
+            } else {
+                a.say(e.from == "HBAR" ? "Sold \(hbarText(e.amount ?? 0)) HBAR" : "Bought \(hbarText(e.out ?? 0)) HBAR", speak: false)
+            }
             a.play("thumbsUp")
             coins(6)
         case "sale":
@@ -821,7 +847,9 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             }
         case "decision":
             guard let act = e.action, act != "hold" else { return }
-            a.say("\(act.capitalized) \(Int(((e.size ?? 0) * 100).rounded()))%" + (e.by == "llm" ? ", says the LLM" : ""), speak: false)
+            // its reason, in its own words when the LLM decided
+            let why = (e.reason ?? "").replacingOccurrences(of: "\u{2011}", with: "-")
+            a.say("\(act.capitalized) \(Int(((e.size ?? 0) * 100).rounded()))%: " + short(why, 96), speak: false)
             a.play("think")
         default:
             break

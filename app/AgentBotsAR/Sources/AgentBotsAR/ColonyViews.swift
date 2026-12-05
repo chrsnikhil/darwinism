@@ -675,14 +675,26 @@ private struct FitnessFace: View {
     var body: some View {
         let n = store.colony?.nursery
         let energies = store.livingAgents.map(\.energy)
+        let edges = store.livingAgents.compactMap(\.edge)
         WidgetBox(fill: t.surface) {
-            Text("Fitness").font(NB.font(15, .black))
-            if let n, n.curve.count > 1 {
+            if !edges.isEmpty {
+                // selection: the colony's average lead over just holding, and its newest generation
+                let avg = edges.reduce(0, +) / Double(edges.count)
+                Text("vs holding").font(NB.font(15, .black))
+                Text(pctText(avg, digits: 2)).font(NB.font(28, .black)).monospacedDigit().lineLimit(1)
+                    .foregroundStyle(avg >= 0 ? t.ink : t.bad)
+                Text("colony, gen \(store.livingAgents.map(\.gen).max() ?? 0)").font(NB.font(12, .bold)).opacity(0.65)
+                if store.edgeHistory.count > 1 {
+                    Sparkline(values: store.edgeHistory, color: avg >= 0 ? t.good : t.bad).frame(height: 40).padding(.top, 2)
+                }
+            } else if let n, n.curve.count > 1 {
+                Text("Fitness").font(NB.font(15, .black))
                 Text(pctText(n.unseenFitness)).font(NB.font(28, .black)).monospacedDigit().lineLimit(1)
                 Text("nursery champion").font(NB.font(12, .bold)).opacity(0.65)
                 Sparkline(values: n.curve.map(\.best), color: t.main).frame(height: 40).padding(.top, 2)
                 Text("best of \(n.curve.count) gens").font(NB.font(12, .bold)).opacity(0.65)
             } else {
+                Text("Fitness").font(NB.font(15, .black))
                 let best = store.livingAgents.map(\.fitness).max() ?? 0
                 Text(pctText(best)).font(NB.font(28, .black)).monospacedDigit().lineLimit(1)
                 Text("best alive").font(NB.font(12, .bold)).opacity(0.65)

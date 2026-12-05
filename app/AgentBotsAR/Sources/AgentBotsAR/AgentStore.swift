@@ -76,8 +76,11 @@ final class AgentStore: ObservableObject {
     @Published var homeOpen = false { didSet { stage?.windowsChanged() } }
     @Published var controlOpen = false { didSet { stage?.windowsChanged() } }
     @Published var widgetsOpen = true { didSet { stage?.windowsChanged() } }
-    /// the family tree standing in the room beside the colony (FamilyTree3D)
+    /// the family chart standing in the room (FamilyChart)
     @Published var treeOpen = false { didSet { stage?.windowsChanged() } }
+    /// the colony's average lead over just holding, one value a tick (the scoreboard widget)
+    @Published var edgeHistory: [Double] = []
+    private var lastEdgeTick = -1
     @Published var portalOpen = false { didSet { stage?.windowsChanged() } }
     @Published var youtubeOpen = false { didSet { stage?.windowsChanged() } }
     /// which place the portal opens onto (portalScenes)
@@ -213,6 +216,12 @@ final class AgentStore: ObservableObject {
             return
         }
         colony = s
+        let edges = s.living.compactMap(\.edge)
+        if !edges.isEmpty, s.tick != lastEdgeTick {
+            lastEdgeTick = s.tick
+            edgeHistory.append(edges.reduce(0, +) / Double(edges.count))
+            if edgeHistory.count > 120 { edgeHistory.removeFirst(edgeHistory.count - 120) }
+        }
         decided = decided.filter { id in s.approvals.contains { $0.id == id && $0.status == "pending" } }
         if let id = selectedID, !s.agents.contains(where: { $0.name == id }) { selectedID = nil }
         stage?.colonyChanged(sourceChanged: wasSample)
@@ -261,7 +270,7 @@ final class AgentStore: ObservableObject {
         guard live else { return }
         stage?.colonyEvent(e)
         switch e.kind {
-        case "birth", "death", "approval", "trade", "antibody", "sale", "nursery", "law", "fed": client?.refreshSoon()
+        case "birth", "death", "approval", "trade", "antibody", "sale", "nursery", "law", "fed", "season": client?.refreshSoon()
         default: break
         }
     }
@@ -313,6 +322,12 @@ final class AgentStore: ObservableObject {
                 return ActivityEvent(kind: .task, title: "\(who) asks for \(hbarText(e.hbarValue ?? 0)) HBAR", body: e.reason ?? "", amount: nil, tx: nil, color: color, time: time)
             default: return nil
             }
+        case "season":
+            if e.status == "ends" {
+                return ActivityEvent(kind: .task, title: e.winner.map { "\($0) won the season" } ?? "A season ended with no winner",
+                                     body: e.winner != nil ? "\(pctText(e.edge ?? 0)) over just holding: it has a child" : "Nobody beat just holding by 2%", amount: nil, tx: nil, color: tint(of: e.winner), time: time)
+            }
+            return ActivityEvent(kind: .task, title: "A new season", body: "Every book reopens at $1,000", amount: nil, tx: nil, color: color, time: time)
         case "fed":
             return ActivityEvent(kind: .task, title: "You fed \(who) \(hbarText(e.hbar ?? 0)) HBAR", body: "Past its birth line: a child at the next tick", amount: nil, tx: e.tx, color: color, time: time)
         case "law":

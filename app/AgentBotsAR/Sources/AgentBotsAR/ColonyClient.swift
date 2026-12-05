@@ -147,6 +147,10 @@ struct ColonyAgent: Decodable, Equatable, Identifiable {
     var ens: String?
     /// its trading at real prices: the paper book's worth in USD, its growth, and its lead over just holding
     var paper: [String: Double]
+    /// under selection: its wealth (the book, USD), its lead over holding, and its health (0 death, 1 a child)
+    var wealth: Double?
+    var edge: Double?
+    var health: Double?
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: AnyKey.self)
@@ -171,6 +175,9 @@ struct ColonyAgent: Decodable, Equatable, Identifiable {
         last = try? c.decodeIfPresent(ColonyDecision.self, forKey: AnyKey("last"))
         ens = c.str("ens")
         paper = c.numbers("paperScore")
+        wealth = c.num("wealth")
+        edge = c.num("edge")
+        health = c.num("health")
     }
 
     func book(_ k: String) -> Double { books[k] ?? 0 }
@@ -345,6 +352,13 @@ struct ColonyEvent: Decodable {
     var key: String?
     /// an explorer link (blocked actions)
     var link: String?
+    /// a season's winner and its lead over holding; a trade's fill on the paper book and the book after it
+    var winner: String?
+    var edge: Double?
+    var paperOut: Double?
+    var paperIn: Double?
+    var book: Double?
+    var bookEdge: Double?
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: AnyKey.self)
@@ -380,6 +394,13 @@ struct ColonyEvent: Decodable {
         passed = c.bool("passed")
         idea = c.str("idea")
         link = c.str("link")
+        winner = c.str("winner")
+        edge = c.num("edge")
+        let paper = c.object("paper")
+        paperOut = paper?.num("out")
+        paperIn = paper?.num("in")
+        book = paper?.num("usd")
+        bookEdge = paper?.num("vsHold")
     }
 }
 
