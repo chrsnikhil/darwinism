@@ -142,7 +142,13 @@ final class SpatialPanel {
     private var texture: TextureResource?
     private var dirtyFrame: Int?
     private var hoverFrame: Int?
+    /// the frame it opened in, until its picture has been drawn since: it stays hidden till then,
+    /// so it never shows an empty picture (its black edge slab) or what it showed last time
     private var openedFrame: Int?
+    /// one more drawing shortly after it opens, for content that takes a moment to settle
+    private var settleAt: Double?
+    /// without a shadow picture (the neobrutalist look) there is no shadow at all
+    private let hasShadow: Bool
     private var renderedAt: Double = -10
     /// 0 closed, 1 open (it pops up from 94% as it opens)
     private var openAmount: Float = 0
@@ -197,9 +203,10 @@ final class SpatialPanel {
 
         // everything under `body` is in window units: 1 = the picture's width (scaled to metres)
         let aspect = Float(size.height / size.width)
-        face = ModelEntity(mesh: .generatePlane(width: 1, height: aspect), materials: [UnlitMaterial(color: .clear)])
+        face = ModelEntity(mesh: .generatePlane(width: 1, height: aspect), materials: [Self.invisible])
         face.name = "panel-\(name)"
         face.components.set(CollisionComponent(shapes: [.generateBox(width: 1, height: aspect, depth: 0.01)]))
+        hasShadow = shadowImage != nil
         shadow = ModelEntity(mesh: .generatePlane(width: 1, height: 1), materials: [Self.sprite(shadowImage)])
         shadow.isEnabled = false
         glow = ModelEntity(mesh: .generatePlane(width: 1, height: 1), materials: [Self.overlay(glowImage)])
@@ -243,8 +250,16 @@ final class SpatialPanel {
         return m
     }
 
+    /// draws nothing. (UnlitMaterial(color: .clear) alone is opaque, so it draws solid black.)
+    static var invisible: UnlitMaterial {
+        var m = UnlitMaterial(color: .clear)
+        m.blending = .transparent(opacity: .init(floatLiteral: 0))
+        m.writesDepth = false
+        return m
+    }
+
     private static func sprite(_ image: CGImage?) -> RealityKit.Material {
-        guard let image, let tex = try? TextureResource(image: image, options: .init(semantic: .color)) else { return UnlitMaterial(color: .clear) }
+        guard let image, let tex = try? TextureResource(image: image, options: .init(semantic: .color)) else { return invisible }
         var m = UnlitMaterial()
         m.color = .init(tint: .white, texture: .init(tex))
         m.blending = .transparent(opacity: .init(floatLiteral: 1))
@@ -301,6 +316,10 @@ final class SpatialPanel {
     }
 
     private func placeShadow(facing z: SIMD3<Float>, tilt: Float, at p: SIMD3<Float>) {
+        guard hasShadow else {
+            shadow.isEnabled = false
+            return
+        }
         switch mount {
         case .wall:
             // soft, on the wall just behind, a touch below (the light comes from above)
@@ -322,7 +341,8 @@ final class SpatialPanel {
     }
 
     func update(dt: Float) {
-        let open: Float = isOpen && hasPlace ? 1 : 0
+        // it appears only once its picture has been drawn since it opened
+        let open: Float = isOpen && hasPlace && texture != nil && openedFrame == nil ? 1 : 0
         openAmount += (open - openAmount) * (1 - exp(-9 * dt))
         if abs(open - openAmount) < 0.003 { openAmount = open }
         dimAmount += (dim - dimAmount) * (1 - exp(-6 * dt))
@@ -365,11 +385,13 @@ final class SpatialPanel {
     func renderPriority(now: Double) -> Double? {
         guard isOpen && hasPlace else { return nil }
         let f = Self.frameNo
-        if texture == nil { return 100 }
+        // just opened: drawn first, but a frame later, once SwiftUI has applied what opened it
+        // (drawn in the same frame, it caught the view before the change: an empty picture)
+        if let o = openedFrame { return f > o ? 100 : nil }
+        if let s = settleAt, now >= s { return 70 }
         // a change is drawn a frame after it happens, once SwiftUI has applied it
         if let h = hoverFrame, f > h, now - renderedAt > 0.08 { return 60 }
         guard let d = dirtyFrame, f > d else { return nil }
-        if let o = openedFrame, f > o { return 80 }
         if now - Self.lastPress < 0.6 { return 50 + (now - renderedAt) }
         if now - renderedAt >= interval { return 1 + (now - renderedAt) }
         return nil
@@ -393,6 +415,7 @@ final class SpatialPanel {
         let started = CACurrentMediaTime()
         dirtyFrame = nil
         hoverFrame = nil
+        settleAt = openedFrame != nil ? now + 0.25 : nil
         openedFrame = nil
         renderedAt = now
         host.view.layoutIfNeeded()

@@ -20,6 +20,8 @@ const ETHERSCAN = "https://sepolia.etherscan.io";
  */
 export class SepoliaSide {
   private queue: Promise<unknown> = Promise.resolve();
+  /** names the register (ColonyLaws) is known to hold */
+  private known = new Set<string>();
   constructor(readonly gov: Governance, private events: Events, private keys: Keystore, private getColony: () => Colony | null) {}
 
   static load(events: Events, keys: Keystore, getColony: () => Colony | null): SepoliaSide | null {
@@ -61,20 +63,49 @@ export class SepoliaSide {
     return { address: account.address, wallet: createWalletClient({ account, chain: sepolia, transport: http(cfg.SEPOLIA_RPC) }) };
   }
 
+  private async born(agent: string, dna: string, parent: string, account: string) {
+    const r = await this.gov.record("recordBirth", [agent, dna, parent, account]);
+    if (r.ok) this.known.add(agent);
+    const who = this.agentActor(agent);
+    // best effort: a key that is already in the AGENT role must not stop the record
+    if (who) await this.gov.addAgent(who.address).catch((e) => console.warn(`sepolia agent role ${agent}:`, (e as Error).message.slice(0, 120)));
+    return r;
+  }
+
+  /**
+   * The register must know an agent before its death or fitness is written (ColonyLaws reverts
+   * with Unknown otherwise). Agents born before the Sepolia side existed, such as the founders,
+   * are entered on first use, with the birth details the colony kept.
+   */
+  private async ensureKnown(agent: string) {
+    if (this.known.has(agent)) return;
+    const life = await this.gov.lifeOf(agent);
+    if (BigInt(life?.born ?? 0) > 0n) {
+      this.known.add(agent);
+      return;
+    }
+    const a = this.getColony()?.agents.find((x) => x.name === agent);
+    if (!a) throw new Error(`no agent ${agent} in the colony`);
+    const r = await this.born(a.name, a.dna, a.parents[0] ?? "", a.id);
+    if (!r.ok) throw new Error(`its birth could not be recorded: ${r.error ?? r.inner}`);
+  }
+
   onEvent(e: ColonyEvent) {
     if (e.kind === "birth") {
       const agent = String(e.agent);
-      void this.run(`birth ${agent}`, async () => {
-        const r = await this.gov.record("recordBirth", [agent, String(e.dna ?? ""), String((e.parents as string[] | undefined)?.[0] ?? ""), String(e.account ?? "")]);
-        const who = this.agentActor(agent);
-        if (who) await this.gov.addAgent(who.address);
-        return r;
-      });
+      void this.run(`birth ${agent}`, () => this.born(agent, String(e.dna ?? ""), String((e.parents as string[] | undefined)?.[0] ?? ""), String(e.account ?? "")));
     } else if (e.kind === "death") {
-      void this.run(`death ${e.agent}`, () => this.gov.record("recordDeath", [String(e.agent), String(e.cause ?? "")]));
+      const agent = String(e.agent);
+      void this.run(`death ${agent}`, async () => {
+        await this.ensureKnown(agent);
+        return this.gov.record("recordDeath", [agent, String(e.cause ?? "")]);
+      });
     } else if (e.kind === "books") {
       for (const a of (e.agents as { agent: string; fitness?: number }[]) ?? []) {
-        if (typeof a.fitness === "number") void this.run(`fitness ${a.agent}`, () => this.gov.record("recordFitness", [a.agent, BigInt(Math.round(a.fitness! * 1e6))]));
+        if (typeof a.fitness === "number") void this.run(`fitness ${a.agent}`, async () => {
+          await this.ensureKnown(a.agent);
+          return this.gov.record("recordFitness", [a.agent, BigInt(Math.round(a.fitness! * 1e6))]);
+        });
       }
     }
   }
