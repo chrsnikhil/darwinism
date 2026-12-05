@@ -213,9 +213,9 @@ enum FaceArt {
         }
     }
 
-    /// the words on a gravestone
+    /// the words on a gravestone (unflipped: it goes on a plain plane, not the model's own UVs)
     static func epitaph(name: String, cause: String) -> CGImage? {
-        render(CGSize(width: 256, height: 320)) { g in
+        render(CGSize(width: 256, height: 320), flipped: false) { g in
             let ink = UIColor(white: 0.16, alpha: 1)
             text("R.I.P.", at: CGPoint(x: 128, y: 62), size: 54, color: ink)
             text(name, in: CGRect(x: 8, y: 118, width: 240, height: 80), size: 31, color: ink)
