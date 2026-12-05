@@ -160,8 +160,14 @@ struct ColonyFamilyPane: View {
                 }
             }
             Spacer(minLength: 0)
-            Text(tree.hidden > 0 ? "Children sit under their parent. Grey: died. \(tree.hidden) older not shown." : "Children sit under their parent. Grey: died.")
-                .font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.6)).lineLimit(1)
+            HStack(spacing: 12) {
+                NBButton(id: "tree-3d", title: store.treeOpen ? "Hide the tree" : "Show in the room", icon: store.treeOpen ? "eye.slash.fill" : "tree.fill", kind: store.treeOpen ? .neutral : .main, height: 38) {
+                    store.treeOpen.toggle()
+                }
+                .frame(width: 210)
+                Text(tree.hidden > 0 ? "Children sit under their parent. Grey: died. \(tree.hidden) older not shown." : "Children sit under their parent. Grey: died.")
+                    .font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.6)).lineLimit(2)
+            }
         }
     }
 }

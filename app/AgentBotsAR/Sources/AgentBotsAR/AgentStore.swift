@@ -76,6 +76,8 @@ final class AgentStore: ObservableObject {
     @Published var homeOpen = false { didSet { stage?.windowsChanged() } }
     @Published var controlOpen = false { didSet { stage?.windowsChanged() } }
     @Published var widgetsOpen = true { didSet { stage?.windowsChanged() } }
+    /// the family tree standing in the room beside the colony (FamilyTree3D)
+    @Published var treeOpen = false { didSet { stage?.windowsChanged() } }
     @Published var portalOpen = false { didSet { stage?.windowsChanged() } }
     @Published var youtubeOpen = false { didSet { stage?.windowsChanged() } }
     /// which place the portal opens onto (portalScenes)
