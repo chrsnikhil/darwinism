@@ -237,7 +237,7 @@ test("at the end of a season the agent furthest ahead of holding has a child", a
   const { chain, c, d } = await selecting(3);
   await tick(c, d);
   const winner = alive(c)[1];
-  winner.paper!.usd += 45; // +4.5% over holding (rent takes some), short of the +6% birth line
+  winner.paper!.usd += 30; // +3% over holding (rent takes some), short of the +6% birth line
   for (let i = 0; i < 12; i++) await tick(c, d);
   const end = chain.messages.find((m) => m.msg.kind === "season" && m.msg.status === "ends")!.msg;
   assert.equal(end.winner, winner.name);

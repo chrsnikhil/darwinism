@@ -1,6 +1,6 @@
 import { propose, type Position } from "../policy.ts";
 import { decide, learnLesson } from "../brain.ts";
-import { dnaString, type Species } from "../genome.ts";
+import { dnaString, mutate, type Species } from "../genome.ts";
 import type { LLM } from "../llm.ts";
 import type { Candle } from "../market/prices.ts";
 import { alive, type Agent, type Approval, type Colony } from "./state.ts";
@@ -304,7 +304,10 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
     const counts: Record<Species, number> = { watcher: 0, reader: 0, swapper: 0 };
     for (const a of alive(c)) counts[a.species]++;
     const species = (Object.keys(counts) as Species[]).sort((x, y) => counts[x] - counts[y])[0];
-    const child = await birth(c, d, { genes: c.nursery.champion, species, reason: `immigrant from the nursery (${c.nursery.dna})` });
+    // under selection the nursery sends variations on its champion (half the genes moved), so the
+    // colony compares strategies rather than copies of one; birth() mutates once more as usual
+    const genes = d.selection ? mutate(c.nursery.champion, 0.5, d.rng) : c.nursery.champion;
+    const child = await birth(c, d, { genes, species, reason: `immigrant from the nursery (${c.nursery.dna})` });
     if (!child) break;
     if (d.selection && d.price > 0) child.paper = openPaper(d.price);
     r.born.push(child.name);
@@ -335,7 +338,7 @@ export function toUsd(c: Colony, hbar: number) {
  * Selection on trading (docs/superpowers/specs/2026-12-05-selection-loop-design.md). Wealth is the
  * paper book at the real price. Broke (below `dieAt` of its opening) or outcompeted (more than
  * `dieEdge` behind just holding, after its grace): it dies. Grown to `birthAt`, or the season's
- * best by at least 2% over holding: it has a child, which takes half of its book.
+ * best by at least 1% over holding: it has a child, which takes half of its book.
  */
 async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickReport) {
   // the rules switch on: every book reopens at today's price, so the race starts fair
@@ -377,10 +380,13 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
     c.selection.seasonEnded = c.tick;
     const ranked = alive(c).filter((a) => a.paper).sort((x, y) => (y.edge ?? 0) - (x.edge ?? 0));
     const best = ranked[0];
-    const won = best && (best.edge ?? 0) >= 0.02;
+    const won = best && (best.edge ?? 0) >= SEASON_WIN;
     await d.events.record("season", { status: "ends", tick: c.tick, winner: won ? best.name : undefined, edge: best?.edge, ranking: ranked.map((a) => ({ agent: a.name, edge: a.edge, wealth: a.wealth })) });
     if (won) await breed(best, `${best.name} won the season, ${pct(best.edge!)} over holding`);
   }
 }
+
+/** the lead over just holding a season's best needs to have a child */
+const SEASON_WIN = 0.01;
 
 const pct = (x: number) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;

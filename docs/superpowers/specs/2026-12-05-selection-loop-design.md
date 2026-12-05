@@ -21,7 +21,8 @@ Nothing on screen showed a strategy working or failing, so the evolution was cos
   *edge* is its wealth over that benchmark. Doing nothing loses to holding by the rent, so an agent
   has to trade well to live.
 - **Birth**: wealth at `birthAt` x its opening (absolute growth), or, every `season` ticks, the
-  agent with the best edge (at least +2%) has a child.
+  agent with the best edge (at least +1%) has a child. Under selection, immigrants are variations
+  on the nursery's champion (half the genes moved), so strategies compete rather than copies.
 - **Death**: wealth below `dieAt` x its opening (broke), or an edge worse than `-dieEdge` once its
   grace is over (outcompeted). Either way the testnet account is deleted as before.
 - This selects in any market: in a fall, the agents that got out early lead holding and breed; in a
