@@ -130,7 +130,8 @@ export function createServer(engine: EngineLike, o: { paywall?: Paywall; onSale?
         try {
           return json(res, 200, await engine.feed(fed[1]));
         } catch (e) {
-          return json(res, /no such/.test((e as Error).message) ? 404 : 500, { error: (e as Error).message });
+          const m = (e as Error).message;
+          return json(res, /no such/.test(m) ? 404 : /already fed/.test(m) ? 409 : 500, { error: m });
         }
       }
       const law = p.match(/^\/demo\/law\/([\w-]+)$/);

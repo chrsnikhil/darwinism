@@ -48,6 +48,8 @@ export class Engine {
   /** the Sepolia side's law-making, once governance is set up */
   lawmaker?: { propose(agent: string, key: string, to: number, reason: string): Promise<LawProposal>; decide(id: string, approve: boolean): Promise<LawProposal> };
   private lobbying = false;
+  /** the tick each agent was last fed in: its energy is only valued once a tick, so a second feed would overshoot */
+  private fedAt = new Map<string, number>();
   busy = false;
   timer?: NodeJS.Timeout;
   readonly store: Store;
@@ -258,8 +260,10 @@ export class Engine {
     if (!c) throw new Error("no colony yet");
     const a = alive(c).find((x) => x.name === agentName) ?? alive(c).find((x) => x.name.startsWith(agentName));
     if (!a) throw new Error(`no such agent ${agentName}`);
+    if (this.fedAt.get(a.name) === c.tick) throw new Error(`already fed this tick: ${a.name}'s child comes at the next one`);
     const line = c.laws.birthAt * c.startEnergy;
     const hbar = +Math.min(30, Math.max(1, line - (a.energy ?? 0) + 1)).toFixed(4);
+    this.fedAt.set(a.name, c.tick);
     const tx = await this.chain.send(c.treasury.id, a.id, hbar, `fed ${a.name}`);
     const wait = Math.max(0, c.laws.grace - (c.tick - a.bornTick));
     await this.events.record("fed", { agent: a.name, account: a.id, hbar, tx, by: "owner", line: +line.toFixed(2), waitTicks: wait });

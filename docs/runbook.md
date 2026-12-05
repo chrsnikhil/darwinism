@@ -38,7 +38,9 @@ decision). In order of urgency.
   plays a death and the rebirth out of its gravestone (on screen only);
   `curl -X POST -H "Authorization: Bearer $OWNER_TOKEN" localhost:8790/demo/law/reader-da98` makes an
   agent propose a rent cut on Sepolia (the "Change a law?" window opens; Approve or Deny);
-  "Make It Cheat" on an agent's card sends the two rejected attempts.
+  "Make It Cheat" on an agent's card sends the two rejected attempts; "Feed" on the same card
+  sends it enough HBAR from the treasury to have a child at the next tick (a real birth, a nested
+  ENS name); the Family Tree tab's "Show in the room" opens the family chart (or `/tree?open=1`).
 - **Run the colony at demo pace** while recording:
   `REPLAY=1 DEMO_LAWS=1 TICK_SECONDS=60 node --import tsx src/main.ts`
 - **Make the public link** for outsiders and the web page: a Cloudflare quick tunnel
@@ -60,7 +62,8 @@ and run genesis again (a separate colony).
 
 Suggested order: boot -> the dish and the founders -> a decision bubble -> News Reader selling its
 signal (x402) -> an approval window, pinch Approve -> a birth -> a starving agent dies ->
-"Make It Cheat": two red "blocked" pills with Etherscan links -> an agent proposes lower rent, pinch Approve on "Change a law?" -> the web page showing the
+"Make It Cheat": two red "blocked" pills with Etherscan links -> an agent proposes lower rent, pinch Approve on "Change a law?" -> Feed an agent, its child is born,
+the family chart and the nested ENS name -> the web page showing the
 same family tree live -> HashScan topic. Keep a separate 2-4 min cut for Bloxchain (allowed / held /
 rejected) and a 5-min cut for Hedera.
 

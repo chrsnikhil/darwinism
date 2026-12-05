@@ -42,7 +42,7 @@ Web page: _(link added at deploy)_. Video: _(link added at upload)_.
 | "Link its name to its entry in an onchain agent registry" | ENSIP-25 record pointing at its ERC-8004 entry |
 | "List the accounts it operates with each account's signed consent" | ENSIP-28: the agent's Hedera account, consent signed by that same key |
 | "Declare which assets and chains it prefers to be paid in" | ENSIP-31 `payment-preference`: HBAR on Hedera |
-| Names registered on Sepolia and resolve; no hard-coded values; live demo link | Sepolia: the colony is `agentoscolony.eth`; its agents are e.g. `reader-da98.agentoscolony.eth` (ERC-8004 #11685), `watcher-42ef.agentoscolony.eth` (#11686), `swapper-307f.agentoscolony.eth` (#11687). The engine names every newborn and retires every death; the web page reads them live |
+| Names registered on Sepolia and resolve; no hard-coded values; live demo link | Sepolia: the colony is `agentoscolony.eth`; its agents are e.g. `watcher-42ef.agentoscolony.eth` (ERC-8004 #11686), `swapper-307f.agentoscolony.eth` (#11687), and a child nests under its parent: `swapper-dc40.swapper-307f.agentoscolony.eth` (#11699). The engine names every newborn and retires every death; the app's family chart and the web page draw the same tree live |
 
 ## ParticleCS: Best Governed Agentic App with Bloxchain Protocol
 

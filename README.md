@@ -81,6 +81,9 @@ Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
   since 1.7 HBAR of gas would starve a 20-HBAR agent but is nothing to a $1,000 one.
 - **Immune memory.** A loss beyond the `scar` law becomes a one-line lesson posted to the immune
   topic; every later decision, and every newborn, reads it.
+- **The owner can feed.** "Feed" sends an agent enough HBAR from the treasury to pass its birth
+  line; at the next tick it has a child (a new account, half its HBAR, mutated genes), named under
+  its parent on ENS (`child.parent.agentoscolony.eth`). The family chart in the room draws the tree.
 - **Selection.** The referee values every agent at the venue's price, kills the starving
   (`AccountDeleteTransaction` sends everything home), lets the rich reproduce (a new account, half
   the parent's HBAR and USDC, mutated or crossed-over genes), and calls immigrants from the nursery
