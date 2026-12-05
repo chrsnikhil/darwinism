@@ -141,3 +141,13 @@ test("one agent failing does not stop the others or the referee", async () => {
   assert.ok(r.thought.includes(b.name));
   assert.ok(b.energy !== undefined, "the referee still valued the others");
 });
+
+test("an agent with no HBAR for fees eats through the colony bank instead of deadlocking", async () => {
+  const { chain, c, d } = await setup({ usdc: 5 });
+  const a = alive(c)[0];
+  chain.hbar.set(a.id, 0.002); // all its HBAR went on rent and fees; it only holds USDC
+  await tick(c, d);
+  assert.ok(chain.log.includes(`bank ${a.id}`), "it sold USDC to the treasury");
+  assert.ok(chain.hbar.get(a.id)! > 1, "it can pay fees again");
+  assert.ok(!a.died);
+});

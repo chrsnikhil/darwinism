@@ -54,13 +54,17 @@ export async function sendToken(from: Signer, token: string, to: string, amount:
  * Apoptosis: send every token home, dissociate, then delete the account so its remaining HBAR goes
  * to `home`. Hedera refuses to delete an account that still holds tokens.
  */
-export async function deleteAccount(agent: Signer, home: string, steps: string[] = []): Promise<string> {
-  const c = clientFor(agent);
+export async function deleteAccount(agent: Signer, home: string, steps: string[] = [], feePayer?: Signer): Promise<string> {
+  // with a fee payer (the treasury), the agent only signs: it may have no HBAR left for fees
+  const payer = feePayer ?? agent;
+  const c = clientFor(payer);
+  const sign = async <T extends { sign: (k: any) => Promise<T> }>(tx: T): Promise<T> => (feePayer ? tx.sign(agent.key) : tx);
   const t = await mirror<{ tokens: { token_id: string; balance: number }[] }>(`/accounts/${agent.id}/tokens?limit=50`);
   const held = t.tokens.filter((x) => x.balance > 0);
   for (const x of held) {
     try {
-      await sendToken(agent, x.token_id, home, x.balance);
+      const t = new TransferTransaction().addTokenTransfer(TokenId.fromString(x.token_id), agent.id, -x.balance).addTokenTransfer(TokenId.fromString(x.token_id), home, x.balance).freezeWith(c);
+      await submit(await sign(t as any), c);
       steps.push(`sent ${x.token_id} home`);
     } catch (e) {
       steps.push(`could not send ${x.token_id}: ${(e as Error).message}`);
@@ -69,15 +73,14 @@ export async function deleteAccount(agent: Signer, home: string, steps: string[]
   if (t.tokens.length) {
     try {
       const d = await new TokenDissociateTransaction().setAccountId(agent.id).setTokenIds(t.tokens.map((x) => TokenId.fromString(x.token_id))).freezeWith(c).sign(agent.key);
-      await (await d.execute(c)).getReceipt(c);
+      await submit(d, c);
       steps.push("dissociated tokens");
     } catch (e) {
       steps.push(`dissociate: ${(e as Error).message}`);
     }
   }
   const del = await new AccountDeleteTransaction().setAccountId(AccountId.fromString(agent.id)).setTransferAccountId(AccountId.fromString(home)).freezeWith(c).sign(agent.key);
-  const resp = await del.execute(c);
-  await resp.getReceipt(c);
+  const { id } = await submit(del, c);
   steps.push("deleted");
-  return resp.transactionId.toString();
+  return id;
 }

@@ -41,6 +41,12 @@ export type Outcome = { ok: boolean; hash?: Hex; gas?: bigint; inner?: string; e
 export class Governance {
   account?: Address;
   laws?: Address;
+  /**
+   * Gas for the relayer's submissions. Sepolia prices storage far above a local chain (Bloxchain's
+   * notes show a mint at ~77M gas there vs ~16M locally), and an estimate that is too tight lets the
+   * inner execution run out of gas while the outer transaction still "succeeds".
+   */
+  relayerGas = 30_000_000n;
   constructor(
     readonly pc: PublicClient,
     readonly chain: Chain,
@@ -107,56 +113,91 @@ export class Governance {
   private async guardBatch(actions: { actionType: number; data: Hex }[]) {
     const p = guardConfigBatchExecutionParams(this.pc as any, this.defs.guard, actions);
     const m = await this.signNew(this.owner, { handler: GC.GUARD_CONFIG_BATCH_META_SELECTOR, target: this.account!, opType: GCOP.CONTROLLER_CONFIG_BATCH, execSel: GC.GUARD_CONFIG_BATCH_EXECUTE_SELECTOR, params: p, gasLimit: 0n });
-    return this.settle(await this.gc().guardConfigBatchRequestAndApprove(m, { from: this.relayer.address }));
+    return this.settle(await this.gc().guardConfigBatchRequestAndApprove(m, { from: this.relayer.address, gas: this.relayerGas } as any));
   }
 
   private async roleBatch(actions: { actionType: number; data: Hex }[]) {
     const p = roleConfigBatchExecutionParams(this.pc as any, this.defs.rbac, actions);
     const m = await this.signNew(this.owner, { handler: RB.ROLE_CONFIG_BATCH_META_SELECTOR, target: this.account!, opType: RBOP.ROLE_CONFIG_BATCH, execSel: RB.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR, params: p, gasLimit: 0n, wrapper: this.rbac() });
-    return this.settle(await this.rbac().roleConfigBatchRequestAndApprove(m, { from: this.relayer.address }));
+    return this.settle(await this.rbac().roleConfigBatchRequestAndApprove(m, { from: this.relayer.address, gas: this.relayerGas } as any));
+  }
+
+  /** poll until a read reflects a write (public RPCs are load-balanced and can lag a block) */
+  private async until(check: () => Promise<boolean>, what: string, tries = 20) {
+    for (let i = 0; i < tries; i++) {
+      if (await check().catch(() => false)) return;
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+    throw new Error(`timed out waiting for ${what}`);
   }
 
   /**
    * The colony's rules: register ColonyLaws' functions with the account, whitelist ColonyLaws as
-   * their only target, and grant the roles. Each batch is checked inside (a failed batch still
-   * mines as a success, so `settle` reads the inner outcome).
+   * their only target, and grant the roles. Idempotent: it reads what is already there and adds
+   * only what is missing, so a setup that stopped half-way can simply be run again. Each batch is
+   * checked inside (a failed batch still mines as a success, so `settle` reads the inner outcome).
    */
   async setup(): Promise<Outcome[]> {
     const pc = this.pc as any, G = this.defs.guard, B = this.defs.rbac;
+    const gc = this.gc();
+    const lower = (xs: readonly string[]) => xs.map((x) => x.toLowerCase());
     const recordActs = [TxAction.SIGN_META_REQUEST_AND_APPROVE, TxAction.EXECUTE_META_REQUEST_AND_APPROVE];
     const lawActs = [TxAction.EXECUTE_TIME_DELAY_REQUEST, TxAction.EXECUTE_TIME_DELAY_APPROVE, TxAction.EXECUTE_TIME_DELAY_CANCEL, TxAction.SIGN_META_APPROVE, TxAction.EXECUTE_META_APPROVE, TxAction.SIGN_META_CANCEL, TxAction.EXECUTE_META_CANCEL, TxAction.SIGN_META_REQUEST_AND_APPROVE, TxAction.EXECUTE_META_REQUEST_AND_APPROVE];
+    const keys = Object.keys(SIG) as (keyof typeof SIG)[];
     const out: Outcome[] = [];
-    out.push(await this.guardBatch([
-      { actionType: GuardConfigActionType.REGISTER_FUNCTION, data: encodeRegisterFunction(pc, G, SIG.recordBirth, "COLONY_RECORD", recordActs) },
-      { actionType: GuardConfigActionType.REGISTER_FUNCTION, data: encodeRegisterFunction(pc, G, SIG.recordDeath, "COLONY_RECORD", recordActs) },
-      { actionType: GuardConfigActionType.REGISTER_FUNCTION, data: encodeRegisterFunction(pc, G, SIG.recordFitness, "COLONY_RECORD", recordActs) },
-      { actionType: GuardConfigActionType.REGISTER_FUNCTION, data: encodeRegisterFunction(pc, G, SIG.setLaw, "COLONY_LAW", lawActs) },
-    ]));
-    out.push(await this.guardBatch((Object.keys(SIG) as (keyof typeof SIG)[]).map((k) => ({ actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pc, G, SEL[k], this.laws!) }))));
 
-    const gc = this.gc();
+    // 1. register the functions that are not registered yet
+    const registered = async () => lower((await gc.getSupportedFunctions()) as string[]);
+    const have = await registered();
+    const toRegister = keys.filter((k) => !have.includes(SEL[k].toLowerCase()));
+    if (toRegister.length) {
+      out.push(await this.guardBatch(toRegister.map((k) => ({
+        actionType: GuardConfigActionType.REGISTER_FUNCTION,
+        data: encodeRegisterFunction(pc, G, SIG[k], k === "setLaw" ? "COLONY_LAW" : "COLONY_RECORD", k === "setLaw" ? lawActs : recordActs),
+      }))));
+      await this.until(async () => (await registered()).includes(SEL[toRegister.at(-1)!].toLowerCase()), "the functions to register");
+    }
+
+    // 2. whitelist ColonyLaws for each of them
+    const missingWl: (keyof typeof SIG)[] = [];
+    for (const k of keys) if (!lower((await gc.getFunctionWhitelistTargets(SEL[k])) as string[]).includes(this.laws!.toLowerCase())) missingWl.push(k);
+    if (missingWl.length) {
+      out.push(await this.guardBatch(missingWl.map((k) => ({ actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pc, G, SEL[k], this.laws!) }))));
+      await this.until(async () => lower((await gc.getFunctionWhitelistTargets(SEL[missingWl.at(-1)!])) as string[]).includes(this.laws!.toLowerCase()), "the whitelist");
+    }
+
+    // 3. roles and grants that are not there yet
     const rae = GC.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, ewt = GC.EXECUTE_WITH_TIMELOCK_SELECTOR;
-    const raeHandlers = await resolveHandlerForSelectors(gc, rae);
-    const ewtHandlers = await resolveHandlerForSelectors(gc, ewt);
+    const roles = lower((await gc.getSupportedRoles()) as string[]);
+    const granted = async (role: Hex) => (roles.includes(role.toLowerCase()) || role === R.OWNER || role === R.BROADCASTER)
+      ? lower(((await gc.getActiveRolePermissions(role).catch(() => [])) as any[]).map((x) => x.functionSelector))
+      : [];
     const grant = (r: Hex, sel: Hex, acts: number[], handlers: readonly Hex[]) => ({ actionType: RoleConfigActionType.ADD_FUNCTION_TO_ROLE, data: encodeAddFunctionToRole(pc, B, r, { functionSelector: sel, grantedActionsBitmap: bit(...acts), handlerForSelectors: handlers as Hex[] }) });
-    const acts: { actionType: number; data: Hex }[] = [
-      { actionType: RoleConfigActionType.CREATE_ROLE, data: encodeCreateRole(pc, B, "COLONY_REFEREE", 2n) },
-      { actionType: RoleConfigActionType.ADD_WALLET, data: encodeAddWallet(pc, B, R.REFEREE, this.referee.address) },
-      grant(R.REFEREE, rae, [TxAction.SIGN_META_REQUEST_AND_APPROVE], raeHandlers),
-      { actionType: RoleConfigActionType.CREATE_ROLE, data: encodeCreateRole(pc, B, "COLONY_AGENT", 15n) },
-      grant(R.AGENT, ewt, [TxAction.EXECUTE_TIME_DELAY_REQUEST], ewtHandlers),
-    ];
+    const acts: { actionType: number; data: Hex }[] = [];
+    const want: { role: Hex; sel: Hex; acts: number[]; handlers: readonly Hex[] }[] = [];
+    want.push({ role: R.REFEREE, sel: rae, acts: [TxAction.SIGN_META_REQUEST_AND_APPROVE], handlers: await resolveHandlerForSelectors(gc, rae) });
+    want.push({ role: R.AGENT, sel: ewt, acts: [TxAction.EXECUTE_TIME_DELAY_REQUEST], handlers: await resolveHandlerForSelectors(gc, ewt) });
     // functions registered at runtime must name themselves as their handler (Bloxchain's rule)
     for (const fn of ["recordBirth", "recordDeath", "recordFitness"] as RefereeFn[]) {
       const self = await resolveHandlerForSelectors(gc, SEL[fn]);
-      acts.push(grant(R.REFEREE, SEL[fn], [TxAction.SIGN_META_REQUEST_AND_APPROVE], self));
-      acts.push(grant(R.BROADCASTER, SEL[fn], [TxAction.EXECUTE_META_REQUEST_AND_APPROVE], self));
+      want.push({ role: R.REFEREE, sel: SEL[fn], acts: [TxAction.SIGN_META_REQUEST_AND_APPROVE], handlers: self });
+      want.push({ role: R.BROADCASTER, sel: SEL[fn], acts: [TxAction.EXECUTE_META_REQUEST_AND_APPROVE], handlers: self });
     }
     const lawSelf = await resolveHandlerForSelectors(gc, SEL.setLaw);
-    acts.push(grant(R.OWNER, SEL.setLaw, [TxAction.SIGN_META_REQUEST_AND_APPROVE, TxAction.SIGN_META_APPROVE, TxAction.SIGN_META_CANCEL, TxAction.EXECUTE_TIME_DELAY_APPROVE, TxAction.EXECUTE_TIME_DELAY_CANCEL], lawSelf));
-    acts.push(grant(R.BROADCASTER, SEL.setLaw, [TxAction.EXECUTE_META_REQUEST_AND_APPROVE, TxAction.EXECUTE_META_APPROVE, TxAction.EXECUTE_META_CANCEL], lawSelf));
-    acts.push(grant(R.AGENT, SEL.setLaw, [TxAction.EXECUTE_TIME_DELAY_REQUEST], lawSelf));
-    out.push(await this.roleBatch(acts));
+    want.push({ role: R.OWNER, sel: SEL.setLaw, acts: [TxAction.SIGN_META_REQUEST_AND_APPROVE, TxAction.SIGN_META_APPROVE, TxAction.SIGN_META_CANCEL, TxAction.EXECUTE_TIME_DELAY_APPROVE, TxAction.EXECUTE_TIME_DELAY_CANCEL], handlers: lawSelf });
+    want.push({ role: R.BROADCASTER, sel: SEL.setLaw, acts: [TxAction.EXECUTE_META_REQUEST_AND_APPROVE, TxAction.EXECUTE_META_APPROVE, TxAction.EXECUTE_META_CANCEL], handlers: lawSelf });
+    want.push({ role: R.AGENT, sel: SEL.setLaw, acts: [TxAction.EXECUTE_TIME_DELAY_REQUEST], handlers: lawSelf });
+
+    if (!roles.includes(R.REFEREE.toLowerCase())) acts.push({ actionType: RoleConfigActionType.CREATE_ROLE, data: encodeCreateRole(pc, B, "COLONY_REFEREE", 2n) });
+    if (!roles.includes(R.REFEREE.toLowerCase()) || !lower((await gc.getAuthorizedWallets(R.REFEREE).catch(() => [])) as string[]).includes(this.referee.address.toLowerCase()))
+      acts.push({ actionType: RoleConfigActionType.ADD_WALLET, data: encodeAddWallet(pc, B, R.REFEREE, this.referee.address) });
+    if (!roles.includes(R.AGENT.toLowerCase())) acts.push({ actionType: RoleConfigActionType.CREATE_ROLE, data: encodeCreateRole(pc, B, "COLONY_AGENT", 15n) });
+    const cache = new Map<string, string[]>();
+    for (const w of want) {
+      if (!cache.has(w.role)) cache.set(w.role, await granted(w.role));
+      if (!cache.get(w.role)!.includes(w.sel.toLowerCase())) acts.push(grant(w.role, w.sel, w.acts, w.handlers));
+    }
+    if (acts.length) out.push(await this.roleBatch(acts));
     return out;
   }
 
@@ -169,7 +210,7 @@ export class Governance {
   async record(fn: RefereeFn, args: unknown[]): Promise<Outcome> {
     const opType = (await this.gc().getFunctionSchema(SEL[fn])).operationType as Hex;
     const m = await this.signNew(this.referee, { handler: GC.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, target: this.laws!, opType, execSel: SEL[fn], params: params(fn, args) });
-    return this.settle(await this.gc().requestAndApproveExecution(m, { from: this.relayer.address }));
+    return this.settle(await this.gc().requestAndApproveExecution(m, { from: this.relayer.address, gas: this.relayerGas } as any));
   }
 
   /**
@@ -218,18 +259,18 @@ export class Governance {
   async proposeLaw(agent: Actor, key: string, value: bigint): Promise<Outcome> {
     const opType = (await this.gc().getFunctionSchema(SEL.setLaw)).operationType as Hex;
     const gc = this.gc(agent.wallet);
-    return this.settle(await gc.executeWithTimeLock(this.laws!, 0n, SEL.setLaw, params("setLaw", [lawKey(key), value]), 200_000n, opType, { from: agent.address }));
+    return this.settle(await gc.executeWithTimeLock(this.laws!, 0n, SEL.setLaw, params("setLaw", [lawKey(key), value]), 200_000n, opType, { from: agent.address, gas: this.relayerGas } as any));
   }
 
   /** the owner approves a held law change now (signed approval, relayed: no waiting for the time-lock) */
   async approveLaw(txId: bigint): Promise<Outcome> {
     const m = await this.signExisting(this.owner, txId, GC.APPROVE_TIMELOCK_EXECUTION_META_SELECTOR, TxAction.SIGN_META_APPROVE);
-    return this.settle(await this.gc().approveTimeLockExecutionWithMetaTx(m, { from: this.relayer.address }));
+    return this.settle(await this.gc().approveTimeLockExecutionWithMetaTx(m, { from: this.relayer.address, gas: this.relayerGas } as any));
   }
 
   async cancelLaw(txId: bigint): Promise<Outcome> {
     const m = await this.signExisting(this.owner, txId, GC.CANCEL_TIMELOCK_EXECUTION_META_SELECTOR, TxAction.SIGN_META_CANCEL);
-    return this.settle(await this.gc().cancelTimeLockExecutionWithMetaTx(m, { from: this.relayer.address }));
+    return this.settle(await this.gc().cancelTimeLockExecutionWithMetaTx(m, { from: this.relayer.address, gas: this.relayerGas } as any));
   }
 
   async lifeOf(name: string) {

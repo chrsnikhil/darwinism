@@ -85,6 +85,14 @@ export function fakeChain(o: { treasuryHbar?: number; usdcPerHbar?: number } = {
       move("0.0.1", agent, out);
       return { ok: true, out, tx: "tx-swap", fee: 0.01 };
     },
+    async bankSwap(agent, u, h) {
+      if ((usdc.get(agent) ?? 0) < u - 1e-9) return { ok: false, out: 0, error: "INSUFFICIENT_TOKEN_BALANCE" };
+      usdc.set(agent, (usdc.get(agent) ?? 0) - u);
+      usdc.set("0.0.1", (usdc.get("0.0.1") ?? 0) + u);
+      move("0.0.1", agent, h);
+      log.push(`bank ${agent}`);
+      return { ok: true, out: h, tx: "tx-bank", fee: 0 };
+    },
     async proposeCapital(agent, v) {
       const id = `0.0.${n++}`;
       schedules.set(id, { agent, hbar: v, status: "pending" });

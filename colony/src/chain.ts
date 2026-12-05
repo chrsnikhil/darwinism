@@ -3,7 +3,7 @@ import { createAccount, balances, sendHbar, deleteAccount } from "./hedera/accou
 import { proposeTransfer, signSchedule, scheduleStatus } from "./hedera/schedule.ts";
 import { publish } from "./hedera/hcs.ts";
 import { swap, SAUCER, type SwapResult } from "./hedera/saucer.ts";
-import { clientFor, parseKey, type Signer } from "./hedera/net.ts";
+import { clientFor, parseKey, submit, type Signer } from "./hedera/net.ts";
 import { retry } from "./retry.ts";
 import type { Keystore } from "./colony/state.ts";
 
@@ -21,6 +21,11 @@ export interface Chain {
   /** the treasury collects under the mandate; fails on-chain past it */
   collect(agentId: string, hbar: number, memo: string): Promise<string>;
   swap(agentId: string, from: "HBAR" | "USDC", amount: number): Promise<SwapResult>;
+  /**
+   * The colony bank: the agent sells `usdc` to the treasury for `hbar` in one atomic transfer the
+   * treasury pays the fee for, so an agent with no HBAR left for fees can still eat.
+   */
+  bankSwap(agentId: string, usdc: number, hbar: number): Promise<SwapResult>;
   /** schedule a transfer of extra capital treasury -> agent; runs only when the owner signs */
   proposeCapital(agentId: string, hbar: number, memo: string): Promise<string>;
   /** the owner signs; `ok` is the scheduled transfer's own result */
@@ -83,12 +88,34 @@ export function liveChain(o: { network: string; treasury: Signer; keys: Keystore
       return tx.transactionId.toString();
     },
     swap: (agentId, from, amount) => swap(signer(agentId), from, amount),
+    async bankSwap(agentId, usdc, hbar) {
+      try {
+        const c = clientFor(t);
+        const units = Math.floor(usdc * 10 ** SAUCER.usdcDecimals);
+        const tiny = Math.round(hbar * 1e8);
+        const token = TokenId.fromString(SAUCER.usdc);
+        const tx = new TransferTransaction()
+          .addTokenTransfer(token, agentId, -units)
+          .addTokenTransfer(token, t.id, units)
+          .addHbarTransfer(t.id, Hbar.fromTinybars(-tiny))
+          .addHbarTransfer(agentId, Hbar.fromTinybars(tiny))
+          .setTransactionId(TransactionId.generate(t.id))
+          .setTransactionMemo("colony bank")
+          .freezeWith(c);
+        await tx.sign(signer(agentId).key);
+        const { id } = await submit(tx, c);
+        return { ok: true, out: hbar, tx: id, fee: 0 };
+      } catch (e) {
+        return { ok: false, out: 0, error: String((e as any)?.status ?? (e as Error).message).slice(0, 160) };
+      }
+    },
     proposeCapital: (agentId, hbar, memo) => proposeTransfer(signer(agentId), t.id, agentId, hbar, memo),
     approveSchedule: (id) => signSchedule(t, id),
     scheduleStatus: (id) => scheduleStatus(t, id),
     async kill(agentId) {
       const steps: string[] = [];
-      await deleteAccount(signer(agentId), t.id, steps);
+      // the treasury pays the fees, so an agent that starved to zero HBAR can still be retired
+      await deleteAccount(signer(agentId), t.id, steps, t);
       return steps;
     },
     publish: (topic, msg) => publish(t, topic, msg),

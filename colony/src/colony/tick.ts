@@ -25,8 +25,8 @@ export type TickDeps = LifeDeps & {
 
 export type TickReport = { tick: number; thought: string[]; traded: string[]; asked: string[]; born: string[]; died: string[] };
 
-/** HBAR kept back so an agent can always pay rent and fees */
-const RESERVE = 2;
+/** HBAR kept back so an agent can always pay rent and fees (a swap can cost over 1 HBAR on testnet) */
+const RESERVE = 3;
 
 /** one round of colony life */
 export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
@@ -135,18 +135,20 @@ async function refundStake(c: Colony, d: LifeDeps, ap: Approval) {
  */
 async function forage(c: Colony, d: TickDeps, a: Agent) {
   const b = await d.chain.balances(a.id).catch(() => null);
-  if (!b || b.hbar >= 1 || b.usdc <= 0) return;
+  if (!b || b.hbar >= RESERVE || b.usdc <= 0) return;
   const venue = d.venue ?? d.price;
-  const usdc = Math.min(b.usdc, (RESERVE * 2) * venue);
-  if (usdc * (1 / venue) < 0.2) return;
-  const res = await d.chain.swap(a.id, "USDC", usdc);
-  await recordTrade(c, d, a, "USDC", usdc, res);
+  const hbar = +Math.min(RESERVE * 2 - b.hbar, b.usdc / venue).toFixed(6);
+  if (hbar < 0.2) return;
+  const usdc = +(hbar * venue).toFixed(6);
+  // the colony bank (treasury pays the fee) at the venue's price: works even with no HBAR for fees
+  const res = await d.chain.bankSwap(a.id, usdc, hbar);
+  await recordTrade(c, d, a, "USDC", usdc, { ...res, via: "colony bank" } as any);
 }
 
 async function recordTrade(c: Colony, d: TickDeps, a: Agent, from: "HBAR" | "USDC", amount: number, res: { ok: boolean; out: number; tx?: string; fee?: number; error?: string }) {
   a.books.trades += res.ok ? 1 : 0;
   a.books.tradeFees += res.fee ?? 0;
-  await d.events.record("trade", { agent: a.name, account: a.id, from, to: from === "HBAR" ? "USDC" : "HBAR", amount: +amount.toFixed(6), out: +res.out.toFixed(6), ok: res.ok, tx: res.tx, fee: res.fee, error: res.error, price: d.price });
+  await d.events.record("trade", { agent: a.name, account: a.id, from, to: from === "HBAR" ? "USDC" : "HBAR", amount: +amount.toFixed(6), out: +res.out.toFixed(6), ok: res.ok, tx: res.tx, fee: res.fee, error: res.error, price: d.price, via: (res as any).via ?? "SaucerSwap" });
 }
 
 /** a painful loss becomes a lesson every agent reads from now on */
