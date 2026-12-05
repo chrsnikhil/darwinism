@@ -61,3 +61,24 @@ paper book is its wealth.
 
 How the LLM's reason is shortened for a bubble; the scoreboard's exact look; whether a season
 winner's child appears next to it (yes, like any birth).
+
+## Revised 5 Dec, after the first races (why the books shrank)
+
+The first races lost 5.9% while their trades beat holding: living costs were six times the
+trading gains, the nursery had bred the genes for a world ~150x cheaper, a news read cost $2.50
+in the book (its real price is about half a cent) and during a time-lapse the news was today's
+headlines against a replayed day, and the LLM opened trades the genes did not propose (right 12 of
+23 against 10 of 13 for the genes' own). So:
+
+- **One cost model.** The book pays the nursery's costs (`DEFAULT_COSTS`): rent by the market hour
+  and a thought, as shares of what it opened with; a swap pays the pool fee and its real gas. News
+  costs its real price (0.05 HBAR at the HBAR price), and the seller earns the same.
+- **No news in a time-lapse.** Live, only agents whose `newsTrust` gene is at least 0.3 buy it.
+- **The genes decide, the LLM advises.** It is asked only about a trade the genes propose and may
+  confirm it, make it smaller or veto it, never open or turn one around; if it fails, the genes'
+  proposal stands. What evolution selects is what trades.
+- **Turnover without bills.** With realistic costs nobody starves, so a full colony makes room the
+  way a genetic algorithm does: at a season's end its worst trader goes and the winner breeds.
+- **A child's on-chain body comes from the treasury** (half the starting endowment); its inheritance
+  is half its parent's book.
+- Agents think as often per market hour as the nursery bred them to (`dayTicks` from the time-lapse step).

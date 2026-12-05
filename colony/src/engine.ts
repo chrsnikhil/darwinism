@@ -16,7 +16,7 @@ import { evolve, diverseFounders } from "./nursery.ts";
 import { dnaHash, dnaString, mutate, type Genes, type Species } from "./genome.ts";
 import { Keystore, Store, alive, newColony, type Agent, type Colony, type LawProposal } from "./colony/state.ts";
 import { birth, death } from "./colony/lifecycle.ts";
-import { tick, approve, deny, toUsd, type News, type TickReport } from "./colony/tick.ts";
+import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
 import { DEFAULT_LAWS, type Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
 import { creditPaper, openPaper, paperScore } from "./colony/paper.ts";
@@ -131,7 +131,9 @@ export class Engine {
   deps() {
     return {
       chain: this.chain, events: this.events, rng: this.r, llm: this.llm,
-      candles: this.candles, price: this.price, venue: this.venue || this.price, news: this.news, dayTicks: 30,
+      candles: this.candles, price: this.price, venue: this.venue || this.price, news: this.news,
+      // a market day's worth of ticks, so genes think as often per market hour as the nursery bred them to
+      dayTicks: Math.max(1, Math.round(24 / this.hoursPerTick())), hoursPerTick: this.hoursPerTick(), newsLive: process.env.REPLAY !== "1",
       refundGas: cfg.NETWORK === "testnet", activeTrader: process.env.DEMO_LAWS === "1" && process.env.ACTIVE_TRADER !== "0",
       selection: process.env.SELECTION !== "0",
       buySignal: (a: Agent) => this.buySignal(a),
@@ -234,7 +236,7 @@ export class Engine {
       reader.books.sales += hbar;
       if (!insider) reader.books.salesFromOutsiders += hbar;
       // under selection the seller's book earns it too, at the same share of the endowment
-      if (reader.paper && process.env.SELECTION !== "0") creditPaper(reader.paper, toUsd(this.c, hbar));
+      if (reader.paper && process.env.SELECTION !== "0" && this.price > 0) creditPaper(reader.paper, hbar * this.price);
     }
     void this.events.record("sale", { agent: reader?.name, buyer: s.payer, outsider: !insider, hbar, tx: s.tx });
   }
@@ -250,6 +252,11 @@ export class Engine {
   deny(id: string) {
     if (id.startsWith("law-")) return this.decideLaw(id, false);
     return deny(this.c!, this.deps(), id).finally(() => this.save());
+  }
+
+  /** market hours one tick covers: a time-lapse step, or the real seconds between ticks */
+  hoursPerTick() {
+    return process.env.REPLAY === "1" ? Math.max(1, Math.floor(Number(process.env.REPLAY_STEP ?? 1))) : cfg.TICK_SECONDS / 3600;
   }
 
   /** the owner's answer to a law change; approved, the colony lives by the new law at once */

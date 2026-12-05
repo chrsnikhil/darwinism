@@ -37,11 +37,27 @@ test("a size above the agent's genes is clamped", async () => {
   assert.equal(d.size, genes.size);
 });
 
-test("a broken brain holds and says why", async () => {
-  const d = await decide(fake(new Error("bad json")), ctx());
+test("a broken brain leaves the genes' proposal standing, and says why", async () => {
+  const d = await decide(fake(new Error("rate limited")), ctx());
+  assert.equal(d.action, "buy");
+  assert.equal(d.by, "genes");
+  assert.match(d.reason, /brain unavailable: rate limited/);
+});
+
+test("the brain is not asked when the genes propose holding", async () => {
+  const d = await decide(fake(new Error("must not be called")), ctx({ proposal: { action: "hold", size: 0, why: "4h move 0.3% below trigger" } }));
   assert.equal(d.action, "hold");
   assert.equal(d.by, "genes");
-  assert.match(d.reason, /^brain unavailable/);
+  assert.equal(d.reason, "4h move 0.3% below trigger");
+});
+
+test("the brain may veto the genes' trade, but never turn it around", async () => {
+  const veto = await decide(fake({ action: "hold", size: 0, confidence: 0.6, reason: "news too thin", escalate: false }), ctx());
+  assert.equal(veto.action, "hold");
+  assert.equal(veto.by, "llm");
+  const flip = await decide(fake({ action: "sell", size: 0.2, confidence: 0.9, reason: "feels toppy", escalate: false }), ctx());
+  assert.equal(flip.action, "hold");
+  assert.match(flip.reason, /^vetoed: feels toppy/);
 });
 
 test("no brain means the gene policy decides", async () => {

@@ -6,6 +6,10 @@ import type { Candle } from "../market/prices.ts";
 import { alive, type Agent, type Approval, type Colony } from "./state.ts";
 import { birth, death, energyOf, metabolize, type LifeDeps } from "./lifecycle.ts";
 import { chargePaper, fillPaper, openPaper, paperScore, PAPER_USD, splitPaper, vitality } from "./paper.ts";
+import { DEFAULT_COSTS } from "../nursery.ts";
+
+/** an agent pays for the news only if its genes trust it at least this much */
+export const NEWS_TO_BUY = 0.3;
 
 export type News = { score: number; why: string };
 
@@ -26,6 +30,10 @@ export type TickDeps = LifeDeps & {
   activeTrader?: boolean;
   /** selection on trading: wealth is the paper book at real prices (docs/superpowers/specs/2026-12-05-selection-loop-design.md) */
   selection?: boolean;
+  /** market hours a tick covers (a time-lapse step, or the real seconds between ticks) */
+  hoursPerTick?: number;
+  /** false in a time-lapse: today's headlines say nothing about a replayed day, so nobody buys them */
+  newsLive?: boolean;
   /** pay News Reader for its signal over x402; returns whether the payment settled */
   buySignal?: (buyer: Agent) => Promise<{ paid: boolean; from?: string; tx?: string; price?: number }>;
 };
@@ -66,16 +74,26 @@ async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starvin
       starving.add(a.id);
       return;
     }
-    // the same costs out of its book, at the same share of the endowment
-    if (d.selection && a.paper && d.price > 0) chargePaper(a.paper, toUsd(c, c.laws.rent + (thinks ? c.laws.thinkFee : 0)), d.price);
+    // the book pays what the nursery bred it to pay (one cost model): rent by the market hour and
+    // the price of a thought, as shares of what it opened with
+    if (d.selection && a.paper && d.price > 0) {
+      chargePaper(a.paper, a.paper.startUsd * (DEFAULT_COSTS.rentPerHour * (d.hoursPerTick ?? 1) + (thinks ? DEFAULT_COSTS.thinkCost : 0)), d.price);
+    }
     if (!thinks) return;
     r.thought.push(a.name);
 
     let news = d.news;
-    if (d.buySignal && a.species !== "reader") {
-      const s: { paid: boolean; price?: number } = await d.buySignal(a).catch(() => ({ paid: false }));
-      if (!s.paid) news = { score: 0, why: "did not buy the news this time" };
-      else if (d.selection && a.paper && d.price > 0) chargePaper(a.paper, toUsd(c, s.price ?? 0.05), d.price);
+    if (d.newsLive === false) {
+      news = { score: 0, why: "no news in a time-lapse: today's headlines say nothing about a replayed day" };
+    } else if (d.buySignal && a.species !== "reader") {
+      if (a.genes.newsTrust < NEWS_TO_BUY) {
+        news = { score: 0, why: "its genes do not trust the news, so it did not pay for it" };
+      } else {
+        const s: { paid: boolean; price?: number } = await d.buySignal(a).catch(() => ({ paid: false }));
+        if (!s.paid) news = { score: 0, why: "did not buy the news this time" };
+        // the book pays what the news really costs: its HBAR at the real price
+        else if (d.selection && a.paper && d.price > 0) chargePaper(a.paper, (s.price ?? 0.05) * d.price, d.price);
+      }
     }
 
     const b = await d.chain.balances(a.id);
@@ -367,7 +385,7 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
   }
   const breed = async (a: Agent, reason: string) => {
     if (alive(c).length >= c.laws.maxPop || c.tick - a.bornTick < c.laws.grace || !a.paper) return;
-    const child = await birth(c, d, { parent: a, reason }).catch(bornFailed);
+    const child = await birth(c, d, { parent: a, reason, bodyFromTreasury: true }).catch(bornFailed);
     if (!child) return;
     child.paper = splitPaper(a.paper, d.price);
     r.born.push(child.name);
@@ -382,7 +400,14 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
     const best = ranked[0];
     const won = best && (best.edge ?? 0) >= SEASON_WIN;
     await d.events.record("season", { status: "ends", tick: c.tick, winner: won ? best.name : undefined, edge: best?.edge, ranking: ranked.map((a) => ({ agent: a.name, edge: a.edge, wealth: a.wealth })) });
-    if (won) await breed(best, `${best.name} won the season, ${pct(best.edge!)} over holding`);
+    if (won) {
+      // a full colony makes room the way evolution does: the season's worst trader goes
+      if (alive(c).length >= c.laws.maxPop) {
+        const worst = ranked.filter((a) => a !== best && c.tick - a.bornTick >= c.laws.grace).at(-1);
+        if (worst && await death(c, d, worst, `outcompeted: last of the season (${pct(worst.edge ?? 0)} vs holding)`)) r.died.push(worst.name);
+      }
+      await breed(best, `${best.name} won the season, ${pct(best.edge!)} over holding`);
+    }
   }
 }
 

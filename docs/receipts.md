@@ -1,21 +1,21 @@
 # Receipts: the colony's own log
 
-Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.11729817) on testnet, 2076 messages, generated 2026-12-05T07:26:05.226Z.
+Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.11729817) on testnet, 2735 messages, generated 2026-12-05T10:33:48.971Z.
 
 | What | Count |
 |---|---|
-| Decisions (by the LLM / by the genes) | 221 (0 / 221) |
-| Swaps on SaucerSwap (succeeded / attempted) | 0 / 1548 |
-| Meals from the colony bank (USDC for HBAR, treasury pays the fee) | 3 |
-| x402 signal sales (to outsiders) | 117 (0) |
-| Births / deaths | 5 / 2 |
+| Decisions (by the LLM / by the genes) | 492 (220 / 272) |
+| Swaps on SaucerSwap (succeeded / attempted) | 42 / 1592 |
+| Meals from the colony bank (USDC for HBAR, treasury pays the fee) | 21 |
+| x402 signal sales (to outsiders) | 293 (0) |
+| Births / deaths | 21 / 13 |
 | Capital requests: pending (approved / denied) | 0 (0 / 0) |
-| Lessons (immune memory) | 0 |
-| Sepolia: law changes proposed / set / cancelled | 1 / 0 / 1 |
-| Sepolia: actions the Bloxchain account rejected | 0 |
-| ENS names given | 3 |
+| Lessons (immune memory) | 3 |
+| Sepolia: law changes proposed / set / cancelled | 4 / 3 / 1 |
+| Sepolia: actions the Bloxchain account rejected | 2 |
+| ENS names given | 14 |
 
-1547 of the failed swaps are one bug: agents that had spent all their HBAR could not pay a swap's fee, and tried again every tick. The colony bank (USDC for HBAR, the treasury paying the fee) fixed it on 5 Dec 2026.
+1549 of the failed swaps are one bug: agents that had spent all their HBAR could not pay a swap's fee, and tried again every tick. The colony bank (USDC for HBAR, the treasury paying the fee) fixed it on 5 Dec 2026.
 
 ## Trades
 
@@ -1572,6 +1572,69 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 | 2026-12-05T06:15:32 | watcher-74a7 | 11.679525 USDC -> 5.998045 HBAR | colony bank | ok | [0.0.11729816@1796451325.721020368](https://hashscan.io/testnet/transaction/0.0.11729816-1796451325-721020368) |
 | 2026-12-05T06:15:37 | reader-da98 | 11.680664 USDC -> 5.99863 HBAR | colony bank | ok | [0.0.11729816@1796451332.339500970](https://hashscan.io/testnet/transaction/0.0.11729816-1796451332-339500970) |
 | 2026-12-05T06:15:43 | swapper-6765 | 11.679566 USDC -> 5.998066 HBAR | colony bank | ok | [0.0.11729816@1796451336.644435365](https://hashscan.io/testnet/transaction/0.0.11729816-1796451336-644435365) |
+| 2026-12-05T07:54:45 | swapper-ef43 | 2.752294 HBAR -> 5.248876 USDC | SaucerSwap | ok | [0.0.11741924@1796457280.359830075](https://hashscan.io/testnet/transaction/0.0.11741924-1796457280-359830075) |
+| 2026-12-05T07:55:25 | swapper-ef43 | 1.898929 HBAR -> 3.619793 USDC | SaucerSwap | ok | [0.0.11741924@1796457318.481150293](https://hashscan.io/testnet/transaction/0.0.11741924-1796457318-481150293) |
+| 2026-12-05T08:17:41 | swapper-ef43 | 5.73884 USDC -> 3.011422 HBAR | colony bank | ok | [0.0.11729816@1796458654.209332796](https://hashscan.io/testnet/transaction/0.0.11729816-1796458654-209332796) |
+| 2026-12-05T08:30:07 | swapper-ef43 | 1.605 HBAR -> 3.056736 USDC | SaucerSwap | ok | [0.0.11741924@1796459398.004265998](https://hashscan.io/testnet/transaction/0.0.11741924-1796459398-004265998) |
+| 2026-12-05T08:44:07 | swapper-ef43 | 5.840072 USDC -> 3.067223 HBAR | colony bank | ok | [0.0.11729816@1796460239.786435329](https://hashscan.io/testnet/transaction/0.0.11729816-1796460239-786435329) |
+| 2026-12-05T08:46:11 | reader-629c | 2.364227 USDC -> 1.233991 HBAR | SaucerSwap | ok | [0.0.11741799@1796460366.807319793](https://hashscan.io/testnet/transaction/0.0.11741799-1796460366-807319793) |
+| 2026-12-05T08:47:09 | reader-cfaa | 6.267605 USDC -> 3.290973 HBAR | colony bank | ok | [0.0.11729816@1796460423.823656985](https://hashscan.io/testnet/transaction/0.0.11729816-1796460423-823656985) |
+| 2026-12-05T08:48:52 | swapper-ef43 | 1.701 HBAR -> 3.239307 USDC | SaucerSwap | ok | [0.0.11741924@1796460526.766908209](https://hashscan.io/testnet/transaction/0.0.11741924-1796460526-766908209) |
+| 2026-12-05T08:49:57 | reader-629c | 0.9284 HBAR -> 1.767551 USDC | SaucerSwap | ok | [0.0.11741799@1796460590.913313711](https://hashscan.io/testnet/transaction/0.0.11741799-1796460590-913313711) |
+| 2026-12-05T08:50:10 | swapper-ef43 | 0.806777 HBAR -> 1.535736 USDC | SaucerSwap | ok | [0.0.11741924@1796460602.129724047](https://hashscan.io/testnet/transaction/0.0.11741924-1796460602-129724047) |
+| 2026-12-05T08:50:58 | swapper-ef43 | 5.809027 USDC -> 3.052223 HBAR | colony bank | ok | [0.0.11729816@1796460651.981261027](https://hashscan.io/testnet/transaction/0.0.11729816-1796460651-981261027) |
+| 2026-12-05T08:53:03 | swapper-ef43 | 4.375566 USDC -> 2.284537 HBAR | SaucerSwap | ok | [0.0.11741924@1796460774.003365880](https://hashscan.io/testnet/transaction/0.0.11741924-1796460774-003365880) |
+| 2026-12-05T08:55:42 | swapper-dc40 | 1.293115 HBAR -> 2.462098 USDC | SaucerSwap | ok | [0.0.11742129@1796460932.630272072](https://hashscan.io/testnet/transaction/0.0.11742129-1796460932-630272072) |
+| 2026-12-05T08:56:57 | watcher-42ef | 2.323244 USDC -> 1.212886 HBAR | SaucerSwap | ok | [0.0.11741241@1796461007.281309040](https://hashscan.io/testnet/transaction/0.0.11741241-1796461007-281309040) |
+| 2026-12-05T08:57:04 | reader-629c | 4.14781 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T08:57:19 | swapper-ef43 | 3.062896 USDC -> 1.598594 HBAR | SaucerSwap | ok | [0.0.11741924@1796461028.691696231](https://hashscan.io/testnet/transaction/0.0.11741924-1796461028-691696231) |
+| 2026-12-05T08:57:28 | reader-6c94 | 4.147808 USDC -> 2.17895 HBAR | colony bank | ok | [0.0.11729816@1796461042.012058716](https://hashscan.io/testnet/transaction/0.0.11729816-1796461042-012058716) |
+| 2026-12-05T08:57:53 | reader-629c | 4.147809 USDC -> 2.177756 HBAR | colony bank | ok | [0.0.11729816@1796461068.627811221](https://hashscan.io/testnet/transaction/0.0.11729816-1796461068-627811221) |
+| 2026-12-05T09:05:44 | swapper-5326 | 4.519108 USDC -> 2.386914 HBAR | SaucerSwap | ok | [0.0.11742837@1796461536.329339682](https://hashscan.io/testnet/transaction/0.0.11742837-1796461536-329339682) |
+| 2026-12-05T09:07:06 | swapper-5326 | 1.572788 HBAR -> 2.960131 USDC | SaucerSwap | ok | [0.0.11742837@1796461621.096362766](https://hashscan.io/testnet/transaction/0.0.11742837-1796461621-096362766) |
+| 2026-12-05T09:08:08 | swapper-5326 | 2.643071 HBAR -> 4.972475 USDC | SaucerSwap | ok | [0.0.11742837@1796461681.943237062](https://hashscan.io/testnet/transaction/0.0.11742837-1796461681-943237062) |
+| 2026-12-05T09:08:40 | swapper-5326 | 1.825481 HBAR -> 3.43284 USDC | SaucerSwap | ok | [0.0.11742837@1796461712.809819111](https://hashscan.io/testnet/transaction/0.0.11742837-1796461712-809819111) |
+| 2026-12-05T09:09:58 | reader-0945 | 2.327351 USDC -> 1.230269 HBAR | SaucerSwap | ok | [0.0.11742784@1796461789.952256988](https://hashscan.io/testnet/transaction/0.0.11742784-1796461789-952256988) |
+| 2026-12-05T09:13:06 | reader-a010 | 6.122301 USDC -> 3.255767 HBAR | colony bank | ok | [0.0.11729816@1796461980.251071842](https://hashscan.io/testnet/transaction/0.0.11729816-1796461980-251071842) |
+| 2026-12-05T09:14:01 | watcher-179e | 2.273499 USDC -> 1.20152 HBAR | SaucerSwap | ok | [0.0.11742787@1796462036.267703927](https://hashscan.io/testnet/transaction/0.0.11742787-1796462036-267703927) |
+| 2026-12-05T09:19:48 | reader-0945 | 3.213121 USDC -> 1.708302 HBAR | colony bank | ok | [0.0.11729816@1796462379.240336268](https://hashscan.io/testnet/transaction/0.0.11729816-1796462379-240336268) |
+| 2026-12-05T09:20:06 | reader-f865 | 3.213121 USDC -> 1.708302 HBAR | colony bank | ok | [0.0.11729816@1796462399.817948998](https://hashscan.io/testnet/transaction/0.0.11729816-1796462399-817948998) |
+| 2026-12-05T09:22:28 | watcher-179e | 5.41982 HBAR -> 10.189715 USDC | SaucerSwap | ok | [0.0.11742787@1796462541.517742325](https://hashscan.io/testnet/transaction/0.0.11742787-1796462541-517742325) |
+| 2026-12-05T09:22:41 | reader-a7f2 | 1.470532 HBAR -> 2.762884 USDC | SaucerSwap | ok | [0.0.11742792@1796462554.129665738](https://hashscan.io/testnet/transaction/0.0.11742792-1796462554-129665738) |
+| 2026-12-05T09:23:24 | watcher-179e | 5.789612 USDC -> 3.08223 HBAR | colony bank | ok | [0.0.11729816@1796462596.709219385](https://hashscan.io/testnet/transaction/0.0.11729816-1796462596-709219385) |
+| 2026-12-05T09:23:37 | watcher-179e | 2.649846 USDC -> 1.401926 HBAR | SaucerSwap | ok | [0.0.11742787@1796462610.604842068](https://hashscan.io/testnet/transaction/0.0.11742787-1796462610-604842068) |
+| 2026-12-05T09:23:50 | reader-a7f2 | 1.215062 HBAR -> 2.282927 USDC | SaucerSwap | ok | [0.0.11742792@1796462624.063373486](https://hashscan.io/testnet/transaction/0.0.11742792-1796462624-063373486) |
+| 2026-12-05T09:24:04 | swapper-5326 | 0.497225 HBAR -> 0.934059 USDC | SaucerSwap | ok | [0.0.11742837@1796462639.512658637](https://hashscan.io/testnet/transaction/0.0.11742837-1796462639-512658637) |
+| 2026-12-05T09:24:29 | swapper-fa84 | 0.423776 HBAR -> 0.796011 USDC | SaucerSwap | ok | [0.0.11742790@1796462662.837894343](https://hashscan.io/testnet/transaction/0.0.11742790-1796462662-837894343) |
+| 2026-12-05T09:24:41 | reader-a7f2 | 1.003023 HBAR -> 1.883796 USDC | SaucerSwap | ok | [0.0.11742792@1796462671.262344713](https://hashscan.io/testnet/transaction/0.0.11742792-1796462671-262344713) |
+| 2026-12-05T09:24:48 | swapper-5326 | 5.789272 USDC -> 3.08223 HBAR | colony bank | ok | [0.0.11729816@1796462681.008247492](https://hashscan.io/testnet/transaction/0.0.11729816-1796462681-008247492) |
+| 2026-12-05T09:25:36 | swapper-5326 | 1.785 HBAR -> 3.351615 USDC | SaucerSwap | ok | [0.0.11742837@1796462730.741693109](https://hashscan.io/testnet/transaction/0.0.11742837-1796462730-741693109) |
+| 2026-12-05T09:28:45 | reader-a010 | 0.0466 USDC -> 0.024673 HBAR | SaucerSwap | ok | [0.0.11742949@1796462918.235993404](https://hashscan.io/testnet/transaction/0.0.11742949-1796462918-235993404) |
+| 2026-12-05T09:35:28 | watcher-179e | 2.904678 HBAR -> 5.451542 USDC | SaucerSwap | ok | [0.0.11742787@1796463320.326731572](https://hashscan.io/testnet/transaction/0.0.11742787-1796463320-326731572) |
+| 2026-12-05T09:36:19 | watcher-179e | 5.782593 USDC -> 3.08223 HBAR | colony bank | ok | [0.0.11729816@1796463374.339862952](https://hashscan.io/testnet/transaction/0.0.11729816-1796463374-339862952) |
+| 2026-12-05T09:38:03 | swapper-5326 | 0.40277 HBAR -> 0.755682 USDC | SaucerSwap | ok | [0.0.11742837@1796463476.907562307](https://hashscan.io/testnet/transaction/0.0.11742837-1796463476-907562307) |
+| 2026-12-05T09:38:32 | swapper-5326 | 5.725864 USDC -> 3.05223 HBAR | colony bank | ok | [0.0.11729816@1796463504.412638708](https://hashscan.io/testnet/transaction/0.0.11729816-1796463504-412638708) |
+| 2026-12-05T09:39:59 | watcher-179e | 2.145356 USDC -> 1.136516 HBAR | SaucerSwap | ok | [0.0.11742787@1796463589.494629374](https://hashscan.io/testnet/transaction/0.0.11742787-1796463589-494629374) |
+| 2026-12-05T09:42:17 | reader-a010 | 1.057425 HBAR -> 1.984115 USDC | SaucerSwap | ok | [0.0.11742949@1796463727.839605149](https://hashscan.io/testnet/transaction/0.0.11742949-1796463727-839605149) |
+| 2026-12-05T09:43:03 | reader-a010 | 2.241458 USDC -> 1.194813 HBAR | colony bank | ok | [0.0.11729816@1796463778.724182509](https://hashscan.io/testnet/transaction/0.0.11729816-1796463778-724182509) |
+| 2026-12-05T09:46:05 | swapper-5326 | 1.701 HBAR -> 3.185923 USDC | SaucerSwap | ok | [0.0.11742837@1796463957.826187674](https://hashscan.io/testnet/transaction/0.0.11742837-1796463957-826187674) |
+| 2026-12-05T09:49:08 | reader-a010 | 0.591387 HBAR -> 1.107406 USDC | SaucerSwap | ok | [0.0.11742949@1796464140.395448233](https://hashscan.io/testnet/transaction/0.0.11742949-1796464140-395448233) |
+| 2026-12-05T09:50:55 | reader-0945 | 0.124461 HBAR -> 0.233043 USDC | SaucerSwap | ok | [0.0.11742784@1796464248.332088901](https://hashscan.io/testnet/transaction/0.0.11742784-1796464248-332088901) |
+| 2026-12-05T09:52:12 | swapper-5326 | 5.586652 USDC -> 2.969527 HBAR | SaucerSwap | ok | [0.0.11742837@1796464323.358557797](https://hashscan.io/testnet/transaction/0.0.11742837-1796464323-358557797) |
+| 2026-12-05T09:56:09 | swapper-5326 | 1.538715 HBAR -> 2.873449 USDC | SaucerSwap | ok | [0.0.11742837@1796464560.251574270](https://hashscan.io/testnet/transaction/0.0.11742837-1796464560-251574270) |
+| 2026-12-05T09:58:05 | reader-a7f2 | 3.746796 USDC -> 1.994277 HBAR | SaucerSwap | ok | [0.0.11742792@1796464679.631408215](https://hashscan.io/testnet/transaction/0.0.11742792-1796464679-631408215) |
+| 2026-12-05T09:58:59 | watcher-179e | 2.069268 HBAR -> 3.864369 USDC | SaucerSwap | ok | [0.0.11742787@1796464730.333071486](https://hashscan.io/testnet/transaction/0.0.11742787-1796464730-333071486) |
+| 2026-12-05T09:59:50 | watcher-179e | 5.69837 USDC -> 3.05223 HBAR | colony bank | ok | [0.0.11729816@1796464784.890062072](https://hashscan.io/testnet/transaction/0.0.11729816-1796464784-890062072) |
+| 2026-12-05T10:00:18 | swapper-5326 | 0.338104 HBAR -> 0.631263 USDC | SaucerSwap | ok | [0.0.11742837@1796464808.038207566](https://hashscan.io/testnet/transaction/0.0.11742837-1796464808-038207566) |
+| 2026-12-05T10:00:58 | swapper-5326 | 5.697968 USDC -> 3.052211 HBAR | colony bank | ok | [0.0.11729816@1796464850.486594756](https://hashscan.io/testnet/transaction/0.0.11729816-1796464850-486594756) |
+| 2026-12-05T10:01:04 | reader-a010 | 1.107405 USDC -> 0.5932 HBAR | colony bank | ok | [0.0.11729816@1796464856.010693218](https://hashscan.io/testnet/transaction/0.0.11729816-1796464856-010693218) |
+| 2026-12-05T10:03:37 | swapper-5326 | 3.25268 USDC -> 1.731457 HBAR | SaucerSwap | ok | [0.0.11742837@1796465010.098843391](https://hashscan.io/testnet/transaction/0.0.11742837-1796465010-098843391) |
+| 2026-12-05T10:05:38 | swapper-5326 | 1.915194 HBAR -> 3.576226 USDC | SaucerSwap | ok | [0.0.11742837@1796465130.804454797](https://hashscan.io/testnet/transaction/0.0.11742837-1796465130-804454797) |
+| 2026-12-05T10:13:57 | swapper-5326 | 3.349744 USDC -> 1.786244 HBAR | SaucerSwap | ok | [0.0.11742837@1796465628.410647734](https://hashscan.io/testnet/transaction/0.0.11742837-1796465628-410647734) |
+| 2026-12-05T10:24:54 | reader-84c7 | 0.020781 USDC -> 0 HBAR | SaucerSwap | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T10:27:12 | reader-a7f2 | 0.723393 HBAR -> 1.342242 USDC | SaucerSwap | ok | [0.0.11742792@1796466425.369786469](https://hashscan.io/testnet/transaction/0.0.11742792-1796466425-369786469) |
+| 2026-12-05T10:32:41 | reader-a7f2 | 3.338022 USDC -> 0 HBAR | SaucerSwap | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T10:33:41 | reader-a7f2 | 7.060743 USDC -> 3.805961 HBAR | colony bank | ok | [0.0.11729816@1796466813.644965374](https://hashscan.io/testnet/transaction/0.0.11729816-1796466813-644965374) |
 
 ## Signal sales (x402)
 
@@ -1694,6 +1757,182 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 | 2026-12-05T07:14:10 | reader-da98 | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796454844.893784158](https://hashscan.io/testnet/transaction/0.0.9185802-1796454844-893784158) |
 | 2026-12-05T07:17:12 | reader-da98 | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796455026.019043777](https://hashscan.io/testnet/transaction/0.0.9185802-1796455026-019043777) |
 | 2026-12-05T07:22:25 | reader-da98 | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796455336.602055700](https://hashscan.io/testnet/transaction/0.0.9185802-1796455336-602055700) |
+| 2026-12-05T07:35:11 | reader-da98 | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796456105.122737536](https://hashscan.io/testnet/transaction/0.0.9185802-1796456105-122737536) |
+| 2026-12-05T07:35:54 | reader-da98 | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796456147.206000428](https://hashscan.io/testnet/transaction/0.0.9185802-1796456147-206000428) |
+| 2026-12-05T07:44:06 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796456640.483173873](https://hashscan.io/testnet/transaction/0.0.9185802-1796456640-483173873) |
+| 2026-12-05T07:44:12 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796456643.031602295](https://hashscan.io/testnet/transaction/0.0.9185802-1796456643-031602295) |
+| 2026-12-05T07:50:11 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796457004.988464588](https://hashscan.io/testnet/transaction/0.0.9185802-1796457004-988464588) |
+| 2026-12-05T07:51:43 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796457097.062292023](https://hashscan.io/testnet/transaction/0.0.9185802-1796457097-062292023) |
+| 2026-12-05T07:54:29 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796457261.230175885](https://hashscan.io/testnet/transaction/0.0.9185802-1796457261-230175885) |
+| 2026-12-05T07:54:39 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457270.898782552](https://hashscan.io/testnet/transaction/0.0.9185802-1796457270-898782552) |
+| 2026-12-05T07:55:13 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796457308.191281854](https://hashscan.io/testnet/transaction/0.0.9185802-1796457308-191281854) |
+| 2026-12-05T07:55:21 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457314.506729684](https://hashscan.io/testnet/transaction/0.0.9185802-1796457314-506729684) |
+| 2026-12-05T07:56:06 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457361.097859333](https://hashscan.io/testnet/transaction/0.0.9185802-1796457361-097859333) |
+| 2026-12-05T07:56:48 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457402.586905112](https://hashscan.io/testnet/transaction/0.0.9185802-1796457402-586905112) |
+| 2026-12-05T07:57:53 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796457467.626935304](https://hashscan.io/testnet/transaction/0.0.9185802-1796457467-626935304) |
+| 2026-12-05T07:58:02 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457476.117968301](https://hashscan.io/testnet/transaction/0.0.9185802-1796457476-117968301) |
+| 2026-12-05T07:58:35 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796457509.037081101](https://hashscan.io/testnet/transaction/0.0.9185802-1796457509-037081101) |
+| 2026-12-05T07:59:21 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796457553.664339761](https://hashscan.io/testnet/transaction/0.0.9185802-1796457553-664339761) |
+| 2026-12-05T07:59:30 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457561.528320238](https://hashscan.io/testnet/transaction/0.0.9185802-1796457561-528320238) |
+| 2026-12-05T08:00:53 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796457643.641495287](https://hashscan.io/testnet/transaction/0.0.9185802-1796457643-641495287) |
+| 2026-12-05T08:01:01 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457652.099488435](https://hashscan.io/testnet/transaction/0.0.9185802-1796457652-099488435) |
+| 2026-12-05T08:01:42 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457694.261417263](https://hashscan.io/testnet/transaction/0.0.9185802-1796457694-261417263) |
+| 2026-12-05T08:04:09 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457843.516858031](https://hashscan.io/testnet/transaction/0.0.9185802-1796457843-516858031) |
+| 2026-12-05T08:04:52 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457883.904656137](https://hashscan.io/testnet/transaction/0.0.9185802-1796457883-904656137) |
+| 2026-12-05T08:06:15 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796457965.946401385](https://hashscan.io/testnet/transaction/0.0.9185802-1796457965-946401385) |
+| 2026-12-05T08:06:28 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796457983.312233558](https://hashscan.io/testnet/transaction/0.0.9185802-1796457983-312233558) |
+| 2026-12-05T08:08:30 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796458102.095329126](https://hashscan.io/testnet/transaction/0.0.9185802-1796458102-095329126) |
+| 2026-12-05T08:09:24 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796458156.855260836](https://hashscan.io/testnet/transaction/0.0.9185802-1796458156-855260836) |
+| 2026-12-05T08:11:39 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796458290.588446991](https://hashscan.io/testnet/transaction/0.0.9185802-1796458290-588446991) |
+| 2026-12-05T08:12:21 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796458335.991210099](https://hashscan.io/testnet/transaction/0.0.9185802-1796458335-991210099) |
+| 2026-12-05T08:14:31 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796458461.136568130](https://hashscan.io/testnet/transaction/0.0.9185802-1796458461-136568130) |
+| 2026-12-05T08:16:50 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796458603.001106979](https://hashscan.io/testnet/transaction/0.0.9185802-1796458603-001106979) |
+| 2026-12-05T08:17:32 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796458642.871510539](https://hashscan.io/testnet/transaction/0.0.9185802-1796458642-871510539) |
+| 2026-12-05T08:17:45 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796458659.179940265](https://hashscan.io/testnet/transaction/0.0.9185802-1796458659-179940265) |
+| 2026-12-05T08:18:23 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796458694.261443187](https://hashscan.io/testnet/transaction/0.0.9185802-1796458694-261443187) |
+| 2026-12-05T08:19:09 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796458741.085351983](https://hashscan.io/testnet/transaction/0.0.9185802-1796458741-085351983) |
+| 2026-12-05T08:23:53 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459027.459335825](https://hashscan.io/testnet/transaction/0.0.9185802-1796459027-459335825) |
+| 2026-12-05T08:24:35 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459069.302533823](https://hashscan.io/testnet/transaction/0.0.9185802-1796459069-302533823) |
+| 2026-12-05T08:28:21 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459295.422038101](https://hashscan.io/testnet/transaction/0.0.9185802-1796459295-422038101) |
+| 2026-12-05T08:30:01 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459395.381678714](https://hashscan.io/testnet/transaction/0.0.9185802-1796459395-381678714) |
+| 2026-12-05T08:30:14 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796459406.762167657](https://hashscan.io/testnet/transaction/0.0.9185802-1796459406-762167657) |
+| 2026-12-05T08:32:20 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796459534.056150241](https://hashscan.io/testnet/transaction/0.0.9185802-1796459534-056150241) |
+| 2026-12-05T08:34:05 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796459640.233017136](https://hashscan.io/testnet/transaction/0.0.9185802-1796459640-233017136) |
+| 2026-12-05T08:35:34 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796459726.814898380](https://hashscan.io/testnet/transaction/0.0.9185802-1796459726-814898380) |
+| 2026-12-05T08:35:44 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459736.612238850](https://hashscan.io/testnet/transaction/0.0.9185802-1796459736-612238850) |
+| 2026-12-05T08:36:12 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796459765.668737245](https://hashscan.io/testnet/transaction/0.0.9185802-1796459765-668737245) |
+| 2026-12-05T08:36:33 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796459784.088583456](https://hashscan.io/testnet/transaction/0.0.9185802-1796459784-088583456) |
+| 2026-12-05T08:36:43 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459793.859346766](https://hashscan.io/testnet/transaction/0.0.9185802-1796459793-859346766) |
+| 2026-12-05T08:37:41 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796459855.035423161](https://hashscan.io/testnet/transaction/0.0.9185802-1796459855-035423161) |
+| 2026-12-05T08:38:09 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459882.723227418](https://hashscan.io/testnet/transaction/0.0.9185802-1796459882-723227418) |
+| 2026-12-05T08:38:41 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796459914.560917088](https://hashscan.io/testnet/transaction/0.0.9185802-1796459914-560917088) |
+| 2026-12-05T08:39:40 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796459975.419624460](https://hashscan.io/testnet/transaction/0.0.9185802-1796459975-419624460) |
+| 2026-12-05T08:40:14 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796460007.651980664](https://hashscan.io/testnet/transaction/0.0.9185802-1796460007-651980664) |
+| 2026-12-05T08:41:04 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796460058.628670555](https://hashscan.io/testnet/transaction/0.0.9185802-1796460058-628670555) |
+| 2026-12-05T08:42:00 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796460112.116333193](https://hashscan.io/testnet/transaction/0.0.9185802-1796460112-116333193) |
+| 2026-12-05T08:42:30 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796460142.739499105](https://hashscan.io/testnet/transaction/0.0.9185802-1796460142-739499105) |
+| 2026-12-05T08:43:33 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796460206.337653888](https://hashscan.io/testnet/transaction/0.0.9185802-1796460206-337653888) |
+| 2026-12-05T08:43:42 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460213.171733637](https://hashscan.io/testnet/transaction/0.0.9185802-1796460213-171733637) |
+| 2026-12-05T08:43:49 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796460222.326851242](https://hashscan.io/testnet/transaction/0.0.9185802-1796460222-326851242) |
+| 2026-12-05T08:44:12 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460246.103037302](https://hashscan.io/testnet/transaction/0.0.9185802-1796460246-103037302) |
+| 2026-12-05T08:45:32 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796460327.271052074](https://hashscan.io/testnet/transaction/0.0.9185802-1796460327-271052074) |
+| 2026-12-05T08:47:40 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796460453.740589131](https://hashscan.io/testnet/transaction/0.0.9185802-1796460453-740589131) |
+| 2026-12-05T08:48:06 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460479.623747892](https://hashscan.io/testnet/transaction/0.0.9185802-1796460479-623747892) |
+| 2026-12-05T08:48:35 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796460507.643762421](https://hashscan.io/testnet/transaction/0.0.9185802-1796460507-643762421) |
+| 2026-12-05T08:48:46 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460519.256847794](https://hashscan.io/testnet/transaction/0.0.9185802-1796460519-256847794) |
+| 2026-12-05T08:49:25 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460558.191085540](https://hashscan.io/testnet/transaction/0.0.9185802-1796460558-191085540) |
+| 2026-12-05T08:50:04 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460595.259664976](https://hashscan.io/testnet/transaction/0.0.9185802-1796460595-259664976) |
+| 2026-12-05T08:50:51 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796460645.189113793](https://hashscan.io/testnet/transaction/0.0.9185802-1796460645-189113793) |
+| 2026-12-05T08:51:03 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460656.916295813](https://hashscan.io/testnet/transaction/0.0.9185802-1796460656-916295813) |
+| 2026-12-05T08:52:26 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796460741.345981228](https://hashscan.io/testnet/transaction/0.0.9185802-1796460741-345981228) |
+| 2026-12-05T08:52:55 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460770.232425107](https://hashscan.io/testnet/transaction/0.0.9185802-1796460770-232425107) |
+| 2026-12-05T08:53:25 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796460801.075071033](https://hashscan.io/testnet/transaction/0.0.9185802-1796460801-075071033) |
+| 2026-12-05T08:53:49 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796460823.554014943](https://hashscan.io/testnet/transaction/0.0.9185802-1796460823-554014943) |
+| 2026-12-05T08:54:21 | reader-629c | 0.0.11741244 | colony | 0.05 | [0.0.9185802@1796460856.406003923](https://hashscan.io/testnet/transaction/0.0.9185802-1796460856-406003923) |
+| 2026-12-05T08:54:56 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796460890.814512610](https://hashscan.io/testnet/transaction/0.0.9185802-1796460890-814512610) |
+| 2026-12-05T08:55:06 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796460896.786262210](https://hashscan.io/testnet/transaction/0.0.9185802-1796460896-786262210) |
+| 2026-12-05T08:55:35 | reader-629c | 0.0.11742129 | colony | 0.05 | [0.0.9185802@1796460928.516324899](https://hashscan.io/testnet/transaction/0.0.9185802-1796460928-516324899) |
+| 2026-12-05T08:56:49 | reader-629c | 0.0.11741241 | colony | 0.05 | [0.0.9185802@1796461003.621020529](https://hashscan.io/testnet/transaction/0.0.9185802-1796461003-621020529) |
+| 2026-12-05T08:57:12 | reader-629c | 0.0.11741924 | colony | 0.05 | [0.0.9185802@1796461025.366902997](https://hashscan.io/testnet/transaction/0.0.9185802-1796461025-366902997) |
+| 2026-12-05T09:02:05 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796461319.206729795](https://hashscan.io/testnet/transaction/0.0.9185802-1796461319-206729795) |
+| 2026-12-05T09:04:54 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796461488.305351031](https://hashscan.io/testnet/transaction/0.0.9185802-1796461488-305351031) |
+| 2026-12-05T09:05:04 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796461495.663121123](https://hashscan.io/testnet/transaction/0.0.9185802-1796461495-663121123) |
+| 2026-12-05T09:05:22 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796461514.744902389](https://hashscan.io/testnet/transaction/0.0.9185802-1796461514-744902389) |
+| 2026-12-05T09:05:34 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796461526.773396990](https://hashscan.io/testnet/transaction/0.0.9185802-1796461526-773396990) |
+| 2026-12-05T09:06:23 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796461576.196941134](https://hashscan.io/testnet/transaction/0.0.9185802-1796461576-196941134) |
+| 2026-12-05T09:07:00 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796461610.591489767](https://hashscan.io/testnet/transaction/0.0.9185802-1796461610-591489767) |
+| 2026-12-05T09:07:25 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796461640.164435259](https://hashscan.io/testnet/transaction/0.0.9185802-1796461640-164435259) |
+| 2026-12-05T09:07:32 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796461645.317070557](https://hashscan.io/testnet/transaction/0.0.9185802-1796461645-317070557) |
+| 2026-12-05T09:08:01 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796461672.389668103](https://hashscan.io/testnet/transaction/0.0.9185802-1796461672-389668103) |
+| 2026-12-05T09:08:32 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796461702.849919269](https://hashscan.io/testnet/transaction/0.0.9185802-1796461702-849919269) |
+| 2026-12-05T09:09:23 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796461754.002376103](https://hashscan.io/testnet/transaction/0.0.9185802-1796461754-002376103) |
+| 2026-12-05T09:10:15 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796461808.908889084](https://hashscan.io/testnet/transaction/0.0.9185802-1796461808-908889084) |
+| 2026-12-05T09:11:01 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796461855.023919813](https://hashscan.io/testnet/transaction/0.0.9185802-1796461855-023919813) |
+| 2026-12-05T09:11:31 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796461886.646234350](https://hashscan.io/testnet/transaction/0.0.9185802-1796461886-646234350) |
+| 2026-12-05T09:11:52 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796461907.652656193](https://hashscan.io/testnet/transaction/0.0.9185802-1796461907-652656193) |
+| 2026-12-05T09:13:53 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796462026.683829247](https://hashscan.io/testnet/transaction/0.0.9185802-1796462026-683829247) |
+| 2026-12-05T09:14:56 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796462090.429838112](https://hashscan.io/testnet/transaction/0.0.9185802-1796462090-429838112) |
+| 2026-12-05T09:15:06 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796462098.713892303](https://hashscan.io/testnet/transaction/0.0.9185802-1796462098-713892303) |
+| 2026-12-05T09:15:12 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796462105.070439046](https://hashscan.io/testnet/transaction/0.0.9185802-1796462105-070439046) |
+| 2026-12-05T09:17:01 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796462211.567476865](https://hashscan.io/testnet/transaction/0.0.9185802-1796462211-567476865) |
+| 2026-12-05T09:17:55 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796462267.525119288](https://hashscan.io/testnet/transaction/0.0.9185802-1796462267-525119288) |
+| 2026-12-05T09:22:22 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796462534.422349264](https://hashscan.io/testnet/transaction/0.0.9185802-1796462534-422349264) |
+| 2026-12-05T09:23:30 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796462599.818885332](https://hashscan.io/testnet/transaction/0.0.9185802-1796462599-818885332) |
+| 2026-12-05T09:23:58 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796462631.726678834](https://hashscan.io/testnet/transaction/0.0.9185802-1796462631-726678834) |
+| 2026-12-05T09:24:22 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796462656.032368557](https://hashscan.io/testnet/transaction/0.0.9185802-1796462656-032368557) |
+| 2026-12-05T09:25:29 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796462720.818574709](https://hashscan.io/testnet/transaction/0.0.9185802-1796462720-818574709) |
+| 2026-12-05T09:27:30 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796462844.830847655](https://hashscan.io/testnet/transaction/0.0.9185802-1796462844-830847655) |
+| 2026-12-05T09:28:02 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796462872.406156930](https://hashscan.io/testnet/transaction/0.0.9185802-1796462872-406156930) |
+| 2026-12-05T09:28:29 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796462900.120534987](https://hashscan.io/testnet/transaction/0.0.9185802-1796462900-120534987) |
+| 2026-12-05T09:29:25 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796462956.461383063](https://hashscan.io/testnet/transaction/0.0.9185802-1796462956-461383063) |
+| 2026-12-05T09:31:00 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796463055.810839330](https://hashscan.io/testnet/transaction/0.0.9185802-1796463055-810839330) |
+| 2026-12-05T09:32:30 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796463142.526197831](https://hashscan.io/testnet/transaction/0.0.9185802-1796463142-526197831) |
+| 2026-12-05T09:33:27 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796463202.039202012](https://hashscan.io/testnet/transaction/0.0.9185802-1796463202-039202012) |
+| 2026-12-05T09:33:33 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796463205.053478706](https://hashscan.io/testnet/transaction/0.0.9185802-1796463205-053478706) |
+| 2026-12-05T09:35:21 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796463316.101286224](https://hashscan.io/testnet/transaction/0.0.9185802-1796463316-101286224) |
+| 2026-12-05T09:36:51 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796463406.140758681](https://hashscan.io/testnet/transaction/0.0.9185802-1796463406-140758681) |
+| 2026-12-05T09:37:05 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796463416.602183367](https://hashscan.io/testnet/transaction/0.0.9185802-1796463416-602183367) |
+| 2026-12-05T09:37:58 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796463471.052472765](https://hashscan.io/testnet/transaction/0.0.9185802-1796463471-052472765) |
+| 2026-12-05T09:38:59 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796463533.303948739](https://hashscan.io/testnet/transaction/0.0.9185802-1796463533-303948739) |
+| 2026-12-05T09:39:51 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796463585.016700877](https://hashscan.io/testnet/transaction/0.0.9185802-1796463585-016700877) |
+| 2026-12-05T09:41:54 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796463705.899566723](https://hashscan.io/testnet/transaction/0.0.9185802-1796463705-899566723) |
+| 2026-12-05T09:42:06 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796463717.954032612](https://hashscan.io/testnet/transaction/0.0.9185802-1796463717-954032612) |
+| 2026-12-05T09:42:54 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796463767.219736654](https://hashscan.io/testnet/transaction/0.0.9185802-1796463767-219736654) |
+| 2026-12-05T09:43:23 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796463795.003068232](https://hashscan.io/testnet/transaction/0.0.9185802-1796463795-003068232) |
+| 2026-12-05T09:43:37 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796463812.115871540](https://hashscan.io/testnet/transaction/0.0.9185802-1796463812-115871540) |
+| 2026-12-05T09:44:53 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796463887.064644686](https://hashscan.io/testnet/transaction/0.0.9185802-1796463887-064644686) |
+| 2026-12-05T09:45:59 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796463951.727073155](https://hashscan.io/testnet/transaction/0.0.9185802-1796463951-727073155) |
+| 2026-12-05T09:46:33 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796463984.303522472](https://hashscan.io/testnet/transaction/0.0.9185802-1796463984-303522472) |
+| 2026-12-05T09:48:00 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464075.057934519](https://hashscan.io/testnet/transaction/0.0.9185802-1796464075-057934519) |
+| 2026-12-05T09:48:25 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796464099.891131534](https://hashscan.io/testnet/transaction/0.0.9185802-1796464099-891131534) |
+| 2026-12-05T09:49:55 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796464185.459519947](https://hashscan.io/testnet/transaction/0.0.9185802-1796464185-459519947) |
+| 2026-12-05T09:50:05 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464196.325317781](https://hashscan.io/testnet/transaction/0.0.9185802-1796464196-325317781) |
+| 2026-12-05T09:51:05 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796464260.685718899](https://hashscan.io/testnet/transaction/0.0.9185802-1796464260-685718899) |
+| 2026-12-05T09:51:15 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464269.700929144](https://hashscan.io/testnet/transaction/0.0.9185802-1796464269-700929144) |
+| 2026-12-05T09:51:52 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796464303.279373119](https://hashscan.io/testnet/transaction/0.0.9185802-1796464303-279373119) |
+| 2026-12-05T09:52:06 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464320.798075836](https://hashscan.io/testnet/transaction/0.0.9185802-1796464320-798075836) |
+| 2026-12-05T09:53:03 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464378.257990307](https://hashscan.io/testnet/transaction/0.0.9185802-1796464378-257990307) |
+| 2026-12-05T09:53:27 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796464402.225622013](https://hashscan.io/testnet/transaction/0.0.9185802-1796464402-225622013) |
+| 2026-12-05T09:54:28 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796464460.286252655](https://hashscan.io/testnet/transaction/0.0.9185802-1796464460-286252655) |
+| 2026-12-05T09:54:59 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464494.543670244](https://hashscan.io/testnet/transaction/0.0.9185802-1796464494-543670244) |
+| 2026-12-05T09:56:00 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464552.339756962](https://hashscan.io/testnet/transaction/0.0.9185802-1796464552-339756962) |
+| 2026-12-05T09:57:01 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464612.827711532](https://hashscan.io/testnet/transaction/0.0.9185802-1796464612-827711532) |
+| 2026-12-05T09:57:24 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796464637.815597312](https://hashscan.io/testnet/transaction/0.0.9185802-1796464637-815597312) |
+| 2026-12-05T09:58:53 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796464723.938404227](https://hashscan.io/testnet/transaction/0.0.9185802-1796464723-938404227) |
+| 2026-12-05T09:59:57 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796464789.525632130](https://hashscan.io/testnet/transaction/0.0.9185802-1796464789-525632130) |
+| 2026-12-05T10:00:09 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796464801.404656687](https://hashscan.io/testnet/transaction/0.0.9185802-1796464801-404656687) |
+| 2026-12-05T10:01:58 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796464914.342444168](https://hashscan.io/testnet/transaction/0.0.9185802-1796464914-342444168) |
+| 2026-12-05T10:03:30 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465003.328092626](https://hashscan.io/testnet/transaction/0.0.9185802-1796465003-328092626) |
+| 2026-12-05T10:04:24 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796465059.438527053](https://hashscan.io/testnet/transaction/0.0.9185802-1796465059-438527053) |
+| 2026-12-05T10:04:40 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465074.234162134](https://hashscan.io/testnet/transaction/0.0.9185802-1796465074-234162134) |
+| 2026-12-05T10:05:33 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465125.646071747](https://hashscan.io/testnet/transaction/0.0.9185802-1796465125-646071747) |
+| 2026-12-05T10:06:28 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796465180.014475469](https://hashscan.io/testnet/transaction/0.0.9185802-1796465180-014475469) |
+| 2026-12-05T10:08:28 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465301.909088433](https://hashscan.io/testnet/transaction/0.0.9185802-1796465301-909088433) |
+| 2026-12-05T10:09:34 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796465370.187357471](https://hashscan.io/testnet/transaction/0.0.9185802-1796465370-187357471) |
+| 2026-12-05T10:09:45 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465376.705386123](https://hashscan.io/testnet/transaction/0.0.9185802-1796465376-705386123) |
+| 2026-12-05T10:11:42 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465493.083608401](https://hashscan.io/testnet/transaction/0.0.9185802-1796465493-083608401) |
+| 2026-12-05T10:12:15 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465527.944496184](https://hashscan.io/testnet/transaction/0.0.9185802-1796465527-944496184) |
+| 2026-12-05T10:13:34 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796465606.830051094](https://hashscan.io/testnet/transaction/0.0.9185802-1796465606-830051094) |
+| 2026-12-05T10:13:47 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465619.431574302](https://hashscan.io/testnet/transaction/0.0.9185802-1796465619-431574302) |
+| 2026-12-05T10:15:34 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796465727.358223779](https://hashscan.io/testnet/transaction/0.0.9185802-1796465727-358223779) |
+| 2026-12-05T10:18:39 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796465909.849708939](https://hashscan.io/testnet/transaction/0.0.9185802-1796465909-849708939) |
+| 2026-12-05T10:18:46 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796465920.287700786](https://hashscan.io/testnet/transaction/0.0.9185802-1796465920-287700786) |
+| 2026-12-05T10:20:03 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796465996.900229301](https://hashscan.io/testnet/transaction/0.0.9185802-1796465996-900229301) |
+| 2026-12-05T10:20:16 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466009.328305318](https://hashscan.io/testnet/transaction/0.0.9185802-1796466009-328305318) |
+| 2026-12-05T10:20:34 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796466026.953603377](https://hashscan.io/testnet/transaction/0.0.9185802-1796466026-953603377) |
+| 2026-12-05T10:22:11 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466123.825878020](https://hashscan.io/testnet/transaction/0.0.9185802-1796466123-825878020) |
+| 2026-12-05T10:22:33 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796466148.278658071](https://hashscan.io/testnet/transaction/0.0.9185802-1796466148-278658071) |
+| 2026-12-05T10:23:10 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466181.954188269](https://hashscan.io/testnet/transaction/0.0.9185802-1796466181-954188269) |
+| 2026-12-05T10:23:40 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466211.713192187](https://hashscan.io/testnet/transaction/0.0.9185802-1796466211-713192187) |
+| 2026-12-05T10:24:11 | reader-0945 | 0.0.11742794 | colony | 0.05 | [0.0.9185802@1796466246.242756289](https://hashscan.io/testnet/transaction/0.0.9185802-1796466246-242756289) |
+| 2026-12-05T10:24:34 | reader-0945 | 0.0.11742787 | colony | 0.05 | [0.0.9185802@1796466267.761075789](https://hashscan.io/testnet/transaction/0.0.9185802-1796466267-761075789) |
+| 2026-12-05T10:25:40 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466333.604165354](https://hashscan.io/testnet/transaction/0.0.9185802-1796466333-604165354) |
+| 2026-12-05T10:28:05 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796466478.652096725](https://hashscan.io/testnet/transaction/0.0.9185802-1796466478-652096725) |
+| 2026-12-05T10:28:15 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466487.070380296](https://hashscan.io/testnet/transaction/0.0.9185802-1796466487-070380296) |
+| 2026-12-05T10:30:13 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796466602.475422739](https://hashscan.io/testnet/transaction/0.0.9185802-1796466602-475422739) |
+| 2026-12-05T10:30:29 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466619.810595222](https://hashscan.io/testnet/transaction/0.0.9185802-1796466619-810595222) |
+| 2026-12-05T10:32:51 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466763.810022773](https://hashscan.io/testnet/transaction/0.0.9185802-1796466763-810022773) |
+| 2026-12-05T10:33:34 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796466808.354701326](https://hashscan.io/testnet/transaction/0.0.9185802-1796466808-354701326) |
 
 ## Births
 
@@ -1704,6 +1943,22 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 | 2026-12-04T14:35:26 | swapper-6765 | swapper | gen 0 | founder | [0.0.11729826](https://hashscan.io/testnet/account/0.0.11729826) |
 | 2026-12-05T06:47:13 | watcher-42ef | watcher | gen 0 | immigrant from the nursery (a14f221d) | [0.0.11741241](https://hashscan.io/testnet/account/0.0.11741241) |
 | 2026-12-05T06:47:22 | swapper-307f | swapper | gen 0 | immigrant from the nursery (a14f221d) | [0.0.11741244](https://hashscan.io/testnet/account/0.0.11741244) |
+| 2026-12-05T07:37:41 | reader-629c | reader | gen 0 | immigrant from the nursery (a14f221d) | [0.0.11741799](https://hashscan.io/testnet/account/0.0.11741799) |
+| 2026-12-05T07:50:29 | swapper-ef43 | swapper | gen 0 | an active trader from the nursery (demo pace) | [0.0.11741924](https://hashscan.io/testnet/account/0.0.11741924) |
+| 2026-12-05T08:06:38 | swapper-dc40 | swapper | gen 1 | swapper-307f | [0.0.11742129](https://hashscan.io/testnet/account/0.0.11742129) |
+| 2026-12-05T08:46:46 | reader-cfaa | reader | gen 1 | reader-629c | [0.0.11742616](https://hashscan.io/testnet/account/0.0.11742616) |
+| 2026-12-05T08:56:38 | reader-6c94 | reader | gen 1 | reader-629c | [0.0.11742725](https://hashscan.io/testnet/account/0.0.11742725) |
+| 2026-12-05T08:59:28 | watcher-bbbd | watcher | gen 0 | immigrant from the nursery (a14f221d) | [0.0.11742765](https://hashscan.io/testnet/account/0.0.11742765) |
+| 2026-12-05T08:59:38 | swapper-fa38 | swapper | gen 0 | an active trader from the nursery (demo pace) | [0.0.11742769](https://hashscan.io/testnet/account/0.0.11742769) |
+| 2026-12-05T09:00:15 | reader-0945 | reader | gen 0 | a new season: the champion of the nursery | [0.0.11742784](https://hashscan.io/testnet/account/0.0.11742784) |
+| 2026-12-05T09:00:23 | watcher-179e | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11742787](https://hashscan.io/testnet/account/0.0.11742787) |
+| 2026-12-05T09:00:31 | swapper-fa84 | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11742790](https://hashscan.io/testnet/account/0.0.11742790) |
+| 2026-12-05T09:00:40 | reader-a7f2 | reader | gen 0 | a new season: the champion of the nursery, varied | [0.0.11742792](https://hashscan.io/testnet/account/0.0.11742792) |
+| 2026-12-05T09:00:50 | watcher-d278 | watcher | gen 0 | a new season: the contrarian of the nursery, varied | [0.0.11742794](https://hashscan.io/testnet/account/0.0.11742794) |
+| 2026-12-05T09:04:36 | swapper-5326 | swapper | gen 0 | an active trader from the nursery (demo pace) | [0.0.11742837](https://hashscan.io/testnet/account/0.0.11742837) |
+| 2026-12-05T09:12:14 | reader-a010 | reader | gen 1 | reader-0945 | [0.0.11742949](https://hashscan.io/testnet/account/0.0.11742949) |
+| 2026-12-05T09:19:42 | reader-f865 | reader | gen 1 | reader-0945 | [0.0.11743037](https://hashscan.io/testnet/account/0.0.11743037) |
+| 2026-12-05T10:07:19 | reader-84c7 | reader | gen 1 | reader-0945 | [0.0.11743602](https://hashscan.io/testnet/account/0.0.11743602) |
 
 ## Deaths
 
@@ -1711,6 +1966,17 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 |---|---|---|---|---|
 | 2026-12-05T06:46:57 | watcher-74a7 | starved | 6.926473 | [0.0.11729820](https://hashscan.io/testnet/account/0.0.11729820) |
 | 2026-12-05T06:47:04 | swapper-6765 | starved | 6.958459 | [0.0.11729826](https://hashscan.io/testnet/account/0.0.11729826) |
+| 2026-12-05T07:37:32 | reader-da98 | starved | 6.107024 | [0.0.11729824](https://hashscan.io/testnet/account/0.0.11729824) |
+| 2026-12-05T08:58:52 | watcher-42ef | went broke (-26.8%) | 10.448988 | [0.0.11741241](https://hashscan.io/testnet/account/0.0.11741241) |
+| 2026-12-05T08:59:01 | swapper-307f | went broke (-23.7%) | 13.99959 | [0.0.11741244](https://hashscan.io/testnet/account/0.0.11741244) |
+| 2026-12-05T08:59:08 | swapper-ef43 | went broke (-32.9%) | 10.887792 | [0.0.11741924](https://hashscan.io/testnet/account/0.0.11741924) |
+| 2026-12-05T08:59:14 | swapper-dc40 | went broke (-20.9%) | 12.547573 | [0.0.11742129](https://hashscan.io/testnet/account/0.0.11742129) |
+| 2026-12-05T08:59:20 | reader-cfaa | went broke (-23.1%) | 5.706751 | [0.0.11742616](https://hashscan.io/testnet/account/0.0.11742616) |
+| 2026-12-05T08:59:46 | reader-629c | retired: a new season | 2.727808 | [0.0.11741799](https://hashscan.io/testnet/account/0.0.11741799) |
+| 2026-12-05T08:59:52 | reader-6c94 | retired: a new season | 1.527405 | [0.0.11742725](https://hashscan.io/testnet/account/0.0.11742725) |
+| 2026-12-05T08:59:59 | watcher-bbbd | retired: a new season |  | [0.0.11742765](https://hashscan.io/testnet/account/0.0.11742765) |
+| 2026-12-05T09:00:05 | swapper-fa38 | retired: a new season |  | [0.0.11742769](https://hashscan.io/testnet/account/0.0.11742769) |
+| 2026-12-05T10:07:12 | reader-f865 | could not pay rent | 0.004301 | [0.0.11743037](https://hashscan.io/testnet/account/0.0.11743037) |
 
 ## Laws (Sepolia, Bloxchain time-lock)
 
@@ -1718,6 +1984,19 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 |---|---|---|---|---|---|
 | 2026-12-05T07:05:11 | reader-da98 | rent 0.03 -> 0.02 | proposed | reader-da98 | [0x9bdda8e8...](https://sepolia.etherscan.io/tx/0x9bdda8e84843bfce25fcaab29245ec7609738212ebd14cd1942bb521a23c1ef8) |
 | 2026-12-05T07:05:26 | reader-da98 | rent 0.03 -> 0.02 | denied | owner | [0x4d97cb1c...](https://sepolia.etherscan.io/tx/0x4d97cb1cc32c008448db8dd61d8203c21570ffe75ae9b4f11818db484d8cd9d3) |
+| 2026-12-05T07:55:14 | swapper-307f | rent 0.03 -> 0.02 | proposed | swapper-307f | [0x840d6cbc...](https://sepolia.etherscan.io/tx/0x840d6cbce06574e8bc493ce4744b24e88a6588f3a2ad50ef29ce1bca38ac0695) |
+| 2026-12-05T07:55:48 |  | rent 0.03 -> 0.02 | set | swapper-307f's proposal, approved by the owner on Sepolia | [0x1603709d...](https://sepolia.etherscan.io/tx/0x1603709d8472796c6f8e68721af499556b113f33801e223c1a2168f6464b0344) |
+| 2026-12-05T08:34:42 | watcher-42ef | rent 0.02 -> 0.013 | proposed | watcher-42ef | [0xc9aa987f...](https://sepolia.etherscan.io/tx/0xc9aa987f6a0ab35fea3767ce8199fee6e88fc8f97c165fd899c15cdd533b90be) |
+| 2026-12-05T10:06:36 |  | rent 0.02 -> 0.013 | set | watcher-42ef's proposal, approved by the owner on Sepolia | [0xfbef3925...](https://sepolia.etherscan.io/tx/0xfbef3925438b739cc9fb8d067ffc09ca3cc14a459be4059e2c0ac48368e69d22) |
+| 2026-12-05T10:08:35 | reader-0945 | rent 0.013 -> 0.009 | proposed | reader-0945 | [0x1f2ce6c1...](https://sepolia.etherscan.io/tx/0x1f2ce6c155674958ee6a05c45fc1aef2f2f26cc703d127858db129d6fd5790c8) |
+| 2026-12-05T10:14:49 |  | rent 0.013 -> 0.009 | set | reader-0945's proposal, approved by the owner on Sepolia | [0x524c828d...](https://sepolia.etherscan.io/tx/0x524c828d5dffac69a7e1dcf427022e1384f9bb0542beefacea4c48557563b3df) |
+
+## Rejected on-chain (Sepolia)
+
+| When | Agent | Tried to | Error | Transaction |
+|---|---|---|---|---|
+| 2026-12-05T07:57:27 | swapper-ef43 | tried to write its own fitness score | rejected on-chain | [0x224bba12...](https://sepolia.etherscan.io/tx/0x224bba1268e3f3e87fe3d3836406a5fe3c7fb80df7d18e052dba474798691b0f) |
+| 2026-12-05T07:57:38 | swapper-ef43 | tried to change a law on a contract that is not the colony's | TargetNotWhitelisted | [0xa6c0ebbe...](https://sepolia.etherscan.io/tx/0xa6c0ebbe0c64a58e675e6d14a41dcf03f3c77bc39c93d49117c7203321936cb3) |
 
 The colony's ENS name: `agentoscolony.eth` (Sepolia, ENSv2).
 
@@ -1725,6 +2004,25 @@ The colony's ENS name: `agentoscolony.eth` (Sepolia, ENSv2).
 
 | When | Agent | Name | ERC-8004 |
 |---|---|---|---|
+| 2026-12-05T07:39:46 | reader-629c | reader-629c.agentoscolony.eth | #11690 |
+| 2026-12-05T07:51:50 | swapper-ef43 | swapper-ef43.agentoscolony.eth | #11691 |
+| 2026-12-05T08:09:14 | swapper-dc40 | swapper-dc40.swapper-307f.agentoscolony.eth | #11699 |
+| 2026-12-05T09:01:26 | watcher-bbbd | watcher-bbbd.agentoscolony.eth | #11708 |
+| 2026-12-05T09:05:47 | swapper-5326 | swapper-5326.agentoscolony.eth | #11710 |
+| 2026-12-05T09:13:24 | reader-a010 | reader-a010.agentoscolony.eth | #11713 |
+| 2026-12-05T10:08:47 | reader-84c7 | reader-84c7.agentoscolony.eth | #11719 |
 | setup | reader-da98 | reader-da98.agentoscolony.eth | #11685 |
 | setup | watcher-42ef | watcher-42ef.agentoscolony.eth | #11686 |
 | setup | swapper-307f | swapper-307f.agentoscolony.eth | #11687 |
+| setup | reader-cfaa | reader-cfaa.reader-629c.agentoscolony.eth |  |
+| setup | reader-6c94 | reader-6c94.reader-629c.agentoscolony.eth |  |
+| setup | swapper-fa38 | swapper-fa38.agentoscolony.eth |  |
+| setup | reader-f865 | reader-f865.agentoscolony.eth |  |
+
+## Lessons
+
+| When | From | Lesson | Loss |
+|---|---|---|---|
+| 2026-12-05T09:35:32 | watcher-179e | watcher-179e lost 14.3% after acting on: Price fell 14.3% from entry, exceeding the 7.8% stop‑loss threshold; cutting losses is required. | 14.3% |
+| 2026-12-05T09:42:25 | reader-a010 | reader-a010 lost 11.1% after acting on: Current loss 11.08% exceeds the 7.8% stop‑loss threshold; genes mandate cutting losses now | 11.08% |
+| 2026-12-05T09:59:03 | watcher-179e | watcher-179e lost 8.9% after acting on: Loss 8.9% exceeds 7.8% stop‑loss; cutting position to limit damage | 8.92% |

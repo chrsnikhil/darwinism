@@ -243,3 +243,54 @@ test("at the end of a season the agent furthest ahead of holding has a child", a
   assert.equal(end.winner, winner.name);
   assert.ok(alive(c).some((a) => a.parents[0] === winner.name), "the winner's child");
 });
+
+test("a full colony makes room: the season's worst trader goes and the winner has a child", async () => {
+  const { chain, c, d } = await selecting(3);
+  c.laws.maxPop = 3;
+  await tick(c, d);
+  const [best, , worst] = alive(c);
+  best.paper!.usd += 30;  // +3% over holding
+  worst.paper!.usd -= 20; // -2%: behind, but not yet outcompeted
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  const deaths = chain.messages.filter((m) => m.msg.kind === "death").map((m) => [m.msg.agent, m.msg.cause]);
+  assert.ok(deaths.some(([n, why]) => n === worst.name && /last of the season/.test(why)), JSON.stringify(deaths));
+  assert.ok(alive(c).some((a) => a.parents[0] === best.name), "the winner's child");
+  assert.equal(alive(c).length, 3);
+});
+
+test("under selection a child's on-chain body comes from the treasury; the parent's wallet is untouched", async () => {
+  const { chain, c, d } = await selecting(2);
+  await tick(c, d);
+  const parent = alive(c)[0];
+  const parentHbar = chain.hbar.get(parent.id)!;
+  parent.paper!.usd += 100;
+  await tick(c, d);
+  const child = alive(c).find((a) => a.parents[0] === parent.name)!;
+  assert.ok(child);
+  assert.ok(Math.abs(chain.hbar.get(child.id)! - c.startEnergy / 2) < 1e-6, `child body ${chain.hbar.get(child.id)}`);
+  assert.ok(Math.abs(chain.hbar.get(parent.id)! - parentHbar) < 0.1, "the parent's wallet keeps its HBAR (rent aside)");
+});
+
+test("in a time-lapse nobody buys the news; live, only agents whose genes trust it do", async () => {
+  const bought: string[] = [];
+  const s = await setup({ genes: [eager({ newsTrust: 0.9 }), eager({ newsTrust: 0.1 })] });
+  s.d.buySignal = async (a) => { bought.push(a.name); return { paid: true, price: 0.05 }; };
+  s.d.newsLive = false;
+  await tick(s.c, s.d);
+  assert.deepEqual(bought, []);
+  s.d.newsLive = true;
+  await tick(s.c, s.d);
+  const [trusting, sceptic] = alive(s.c);
+  assert.ok(bought.includes(trusting.name) && !bought.includes(sceptic.name), JSON.stringify(bought));
+});
+
+test("the book pays the nursery's costs: rent by the market hour, a thought at its price", async () => {
+  const { c, d } = await selecting(1);
+  d.hoursPerTick = 2;
+  await tick(c, d);
+  const a = alive(c)[0];
+  const before = a.paper!.usd;
+  await tick(c, d); // nobody thinks (rng 0.99): rent only
+  const { DEFAULT_COSTS } = await import("../src/nursery.ts");
+  assert.ok(Math.abs(before - a.paper!.usd - a.paper!.startUsd * DEFAULT_COSTS.rentPerHour * 2) < 1e-9);
+});

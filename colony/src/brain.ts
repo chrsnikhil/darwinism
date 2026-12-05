@@ -49,9 +49,9 @@ export function persona(c: BrainContext): string {
     "You hold HBAR and USDC in your own account. You pay rent and pay for every thought, so you",
     "must earn more than you burn or you die. Your genes describe your temperament:",
     ...describeGenes(c.genes).map((l) => `- ${l}`),
-    "Decide one action now. Your genes already proposed one; you may follow it, change its size,",
-    "or hold. Be concrete about why in one or two short sentences. Set escalate to true only for a",
-    "move you think needs the colony's and your owner's approval.",
+    "Your genes proposed a trade. You may confirm it, make it smaller, or veto it (hold); you may",
+    "not trade the other way. Be concrete about why in one or two short sentences. Set escalate to",
+    "true only for a move you think needs the colony's and your owner's approval.",
   ].join("\n");
 }
 
@@ -74,16 +74,18 @@ function prompt(c: BrainContext): string {
  * With no brain, or a brain that fails, the gene proposal stands (or the agent holds).
  */
 export async function decide(llm: LLM | null, c: BrainContext): Promise<Decision> {
+  const genes: Decision = { action: c.proposal.action, size: c.proposal.size, confidence: 0.5, reason: c.proposal.why, escalate: false, by: "genes" };
+  // The genes decide whether there is a trade at all (that is what evolution selects); the brain
+  // is asked only when they propose one, to confirm it, make it smaller or veto it, and say why.
+  // Its trades against the genes were a coin flip that still paid the costs.
+  if (!llm || c.proposal.action === "hold") return clamp(genes, c);
   let d: Decision;
-  if (!llm) {
-    d = { action: c.proposal.action, size: c.proposal.size, confidence: 0.5, reason: c.proposal.why, escalate: false, by: "genes" };
-  } else {
-    try {
-      const out = await llm.json({ system: persona(c), user: prompt(c), schema: DecisionSchema, effort: c.effort ?? "low" });
-      d = { ...out, reason: out.reason.slice(0, 280), by: "llm" };
-    } catch (e) {
-      return { action: "hold", size: 0, confidence: 0, reason: `brain unavailable: ${(e as Error).message}`.slice(0, 280), escalate: false, by: "genes" };
-    }
+  try {
+    const out = await llm.json({ system: persona(c), user: prompt(c), schema: DecisionSchema, effort: c.effort ?? "low" });
+    d = { ...out, reason: out.reason.slice(0, 280), by: "llm" };
+  } catch (e) {
+    // a brain that fails (a rate limit, bad JSON) leaves the genes' proposal standing
+    d = { ...genes, reason: `${c.proposal.why} (brain unavailable: ${(e as Error).message})`.slice(0, 280) };
   }
   return clamp(d, c);
 }
@@ -96,6 +98,8 @@ function clamp(d: Decision, c: BrainContext): Decision {
     return { ...d, action: "hold", size: 0, reason: `${d.reason} (nothing to ${d.action} with)` };
   }
   if (d.action === "hold") return { ...d, size: 0 };
+  // the brain may not open a trade the genes did not propose, nor turn one around: that is a veto
+  if (d.action !== c.proposal.action) return { ...d, action: "hold", size: 0, reason: `vetoed: ${d.reason}`.slice(0, 280) };
   // exits proposed by the genes (stop loss, take profit) may sell everything; nothing else may
   // trade more than the genes allow
   const cap = c.proposal.action === d.action ? Math.max(c.genes.size, c.proposal.size) : c.genes.size;
