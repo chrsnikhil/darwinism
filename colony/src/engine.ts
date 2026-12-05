@@ -226,7 +226,8 @@ export class Engine {
     if (!this.c) return;
     const reader = alive(this.c).find((a) => a.species === "reader");
     const hbar = Number(s.amount) / 1e8;
-    const insider = !!s.payer && this.c.agents.some((a) => a.id === s.payer);
+    // the colony's own accounts (its agents and its treasury) are not outside buyers
+    const insider = !!s.payer && (this.c.agents.some((a) => a.id === s.payer) || s.payer === this.c.treasury.id || s.payer === cfg.OPERATOR_ID);
     if (reader) {
       reader.books.sales += hbar;
       if (!insider) reader.books.salesFromOutsiders += hbar;
