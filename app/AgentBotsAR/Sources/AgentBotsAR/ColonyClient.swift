@@ -571,6 +571,15 @@ final class ColonyClient {
         }
     }
 
+    /// the owner feeds an agent past its birth line (a treasury transfer); it has a child at the next
+    /// tick, once its newborn grace is over. Returns the HBAR sent and the ticks to wait, or a problem.
+    func feed(_ agent: String) async -> (hbar: Double, waitTicks: Int)? {
+        guard let req = ownerRequest(["feed", agent], timeout: 60) else { return nil }
+        guard let (data, resp) = try? await session.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return ((j["hbar"] as? NSNumber)?.doubleValue ?? 0, (j["waitTicks"] as? NSNumber)?.intValue ?? 0)
+    }
+
     /// the demo's rogue agent: it tries to cheat and the chain says no (two `blocked` events)
     func rogue(_ agent: String) async -> String? {
         guard let req = ownerRequest(["demo", "rogue", agent], timeout: 60) else { return "No engine address" }

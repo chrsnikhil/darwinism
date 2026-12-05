@@ -102,3 +102,19 @@ test("an agent's law proposal can be triggered by the owner only, and a stranger
   assert.equal((await fetch(`${base}/demo/law/nobody`, { method: "POST", headers: owner, body: "{}" })).status, 404);
   s.close();
 });
+
+test("the owner feeds an agent; a stranger can't, and an unknown agent is a 404", async () => {
+  const eng = Object.assign(fakeEngine(), {
+    feed: async (agent: string) => {
+      if (agent !== "watcher-1") throw new Error(`no such agent ${agent}`);
+      return { agent, hbar: 9.3, tx: "tx-1", waitTicks: 0 };
+    },
+  });
+  const { s, base } = await listen(eng, { ownerToken: "secret" });
+  assert.equal((await fetch(`${base}/feed/watcher-1`, { method: "POST" })).status, 401);
+  const r = await fetch(`${base}/feed/watcher-1`, { method: "POST", headers: { authorization: "Bearer secret" } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { agent: "watcher-1", hbar: 9.3, tx: "tx-1", waitTicks: 0 });
+  assert.equal((await fetch(`${base}/feed/nobody`, { method: "POST", headers: { authorization: "Bearer secret" } })).status, 404);
+  s.close();
+});

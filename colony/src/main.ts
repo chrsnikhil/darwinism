@@ -40,6 +40,12 @@ if (process.env.DEMO_LAWS === "1") {
 // the Sepolia side (Bloxchain-governed ColonyLaws), once scripts/sepolia-setup.ts has run
 const sepoliaSide = SepoliaSide.load(engine.events, engine.keys, () => engine.c);
 if (sepoliaSide) engine.lawmaker = { propose: (a, k, to, why) => sepoliaSide.proposeLaw(a, k, to, why), decide: (id, ok) => sepoliaSide.decideLaw(id, ok) };
+// a law changed on Sepolia (an agent proposed it, the owner approved) outranks the demo pace and
+// anything the engine last saved: the chain is where laws are made
+if (sepoliaSide) {
+  const onChain = await sepoliaSide.lawsOnChain(Object.keys(engine.c!.laws)).catch(() => ({} as Record<string, number>));
+  for (const [k, v] of Object.entries(onChain)) if ((engine.c!.laws as any)[k] !== v) await engine.setLaw(k, v, "ColonyLaws on Sepolia");
+}
 console.log(sepoliaSide ? `sepolia governance: account ${sepoliaSide.gov.account}, laws ${sepoliaSide.gov.laws}` : "sepolia governance: not set up yet (scripts/sepolia-setup.ts)");
 
 // the ENS family tree, once scripts/ens-setup.ts has run

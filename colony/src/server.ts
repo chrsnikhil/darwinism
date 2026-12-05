@@ -13,6 +13,7 @@ export type EngineLike = {
   signal(): Promise<object>;
   rogue?(agent: string): Promise<unknown>;
   agentProposesLaw?(agent: string, key?: string, to?: number): Promise<unknown>;
+  feed?(agent: string): Promise<unknown>;
 };
 
 export type Paywall = (req: http.IncomingMessage, res: http.ServerResponse, produce: () => Promise<object>, onSale: (s: any) => void) => Promise<void>;
@@ -123,6 +124,14 @@ export function createServer(engine: EngineLike, o: { paywall?: Paywall; onSale?
         if (!a) return json(res, 404, { error: "no such agent" });
         const base = `${req.headers["x-forwarded-proto"] ?? "http"}://${req.headers.host}`;
         return json(res, 200, card[2] === "card" ? agentCard(a, base, v) : registration(a, base, v));
+      }
+      const fed = p.match(/^\/feed\/([\w-]+)$/);
+      if (req.method === "POST" && fed && engine.feed) {
+        try {
+          return json(res, 200, await engine.feed(fed[1]));
+        } catch (e) {
+          return json(res, /no such/.test((e as Error).message) ? 404 : 500, { error: (e as Error).message });
+        }
       }
       const law = p.match(/^\/demo\/law\/([\w-]+)$/);
       if (req.method === "POST" && law && engine.agentProposesLaw) {

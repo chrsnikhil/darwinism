@@ -113,6 +113,16 @@ export class SepoliaSide {
     });
   }
 
+  /** the laws ColonyLaws holds (those ever set on-chain), in the colony's units; a law it has never set is left out */
+  async lawsOnChain(keys: string[]): Promise<Record<string, number>> {
+    const out: Record<string, number> = {};
+    for (const k of keys) {
+      const v = await this.gov.lawOf(k).catch(() => 0n);
+      if (v !== 0n) out[k] = Number(v) / 1e6;
+    }
+    return out;
+  }
+
   private agentActor(agentName: string): Actor | null {
     const a = this.getColony()?.agents.find((x) => x.name === agentName);
     if (!a) return null;

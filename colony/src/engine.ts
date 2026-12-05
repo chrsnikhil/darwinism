@@ -248,6 +248,24 @@ export class Engine {
     return p;
   }
 
+  /**
+   * The owner feeds an agent: a real transfer from the treasury, just enough to carry it one HBAR
+   * past the birth line. At the next tick the referee lets it have a child (once its newborn grace
+   * is over), a new account with half its HBAR. This is how the owner grows the family tree.
+   */
+  async feed(agentName: string) {
+    const c = this.c;
+    if (!c) throw new Error("no colony yet");
+    const a = alive(c).find((x) => x.name === agentName) ?? alive(c).find((x) => x.name.startsWith(agentName));
+    if (!a) throw new Error(`no such agent ${agentName}`);
+    const line = c.laws.birthAt * c.startEnergy;
+    const hbar = +Math.min(30, Math.max(1, line - (a.energy ?? 0) + 1)).toFixed(4);
+    const tx = await this.chain.send(c.treasury.id, a.id, hbar, `fed ${a.name}`);
+    const wait = Math.max(0, c.laws.grace - (c.tick - a.bornTick));
+    await this.events.record("fed", { agent: a.name, account: a.id, hbar, tx, by: "owner", line: +line.toFixed(2), waitTicks: wait });
+    return { agent: a.name, hbar, tx, waitTicks: wait };
+  }
+
   /** an agent asks for a law change on Sepolia (held by the Bloxchain time-lock until the owner decides); by default, rent cut by a third */
   async agentProposesLaw(agentName: string, key = "rent", to?: number, reason?: string) {
     if (!this.c || !this.lawmaker) throw new Error("sepolia governance is not set up yet");

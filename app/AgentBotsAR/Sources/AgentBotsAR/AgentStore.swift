@@ -184,6 +184,21 @@ final class AgentStore: ObservableObject {
         }
     }
 
+    /// Feed: the owner sends an agent enough HBAR to have a child at the next tick
+    func feed(_ agent: String) {
+        guard let client else { return }
+        ownerNote = "Feeding \(agent)..."
+        Task { @MainActor in
+            guard let r = await client.feed(agent) else {
+                self.ownerNote = self.colonyTokenSet ? "The engine could not feed \(agent)" : "Owner token needed: add it in Settings"
+                return
+            }
+            self.ownerNote = r.waitTicks > 0
+                ? "Fed \(hbarText(r.hbar)) HBAR. Too young: a child in \(r.waitTicks + 1) ticks."
+                : "Fed \(hbarText(r.hbar)) HBAR. A child at the next tick."
+        }
+    }
+
     /// a fresh read of the engine
     func colonyLoaded(_ s: ColonyState) {
         let wasSample = colonySample, wasOnline = colonyOnline
@@ -244,7 +259,7 @@ final class AgentStore: ObservableObject {
         guard live else { return }
         stage?.colonyEvent(e)
         switch e.kind {
-        case "birth", "death", "approval", "trade", "antibody", "sale", "nursery", "law": client?.refreshSoon()
+        case "birth", "death", "approval", "trade", "antibody", "sale", "nursery", "law", "fed": client?.refreshSoon()
         default: break
         }
     }
@@ -296,6 +311,8 @@ final class AgentStore: ObservableObject {
                 return ActivityEvent(kind: .task, title: "\(who) asks for \(hbarText(e.hbarValue ?? 0)) HBAR", body: e.reason ?? "", amount: nil, tx: nil, color: color, time: time)
             default: return nil
             }
+        case "fed":
+            return ActivityEvent(kind: .task, title: "You fed \(who) \(hbarText(e.hbar ?? 0)) HBAR", body: "Past its birth line: a child at the next tick", amount: nil, tx: e.tx, color: color, time: time)
         case "law":
             // the colony's laws: an agent's proposal held on Sepolia, then set or cancelled
             let change = "\(e.key ?? "a law") \(e.from ?? "?") to \(e.to ?? "?")"

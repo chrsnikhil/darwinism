@@ -782,6 +782,15 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         case "sale":
             a.say("Sold my signal" + (e.hbar.map { ", +\(hbarText($0)) HBAR" } ?? ""), speak: false)
             coins(3)
+        case "fed":
+            // the owner's gift: coins rain down onto it, a happy hop
+            let top = a.topWorld()
+            for _ in 0..<12 {
+                particles?.spawn(.coin, at: top + [Float.random(in: -0.6...0.6) * a.size, 0.9 * a.size, Float.random(in: -0.6...0.6) * a.size], vel: [0, -0.2, 0], size: a.size)
+            }
+            a.say("Fed! +\(hbarText(e.hbar ?? 0)) HBAR", speak: false)
+            a.hop(1.3)
+            a.play("celebrate")
         case "antibody":
             a.say(short("Lesson: \(e.text ?? "")", 80), speak: false)
             a.play("think")

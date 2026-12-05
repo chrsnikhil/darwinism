@@ -500,9 +500,12 @@ struct ColonyCardView: View {
             Text("Brain: \(brainName(s.brain))").font(NB.font(13, .bold)).foregroundStyle(t.ink.opacity(0.6)).lineLimit(1)
             Spacer(minLength: 0)
             if a.alive && store.colonyOnline && !store.colonySample {
-                HStack(spacing: 10) {
-                    NBButton(id: "agent-rogue", title: "Make It Cheat", icon: "exclamationmark.triangle.fill", kind: .danger, height: 40) { store.rogue(a.name) }
-                        .frame(width: 190)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        // Feed grows the family tree: past its birth line, it has a child next tick
+                        NBButton(id: "agent-feed", title: "Feed", icon: "leaf.fill", kind: .good, height: 40) { store.feed(a.name) }
+                        NBButton(id: "agent-rogue", title: "Make It Cheat", icon: "exclamationmark.triangle.fill", kind: .danger, height: 40) { store.rogue(a.name) }
+                    }
                     Text(store.ownerNote).font(NB.font(12, .bold)).foregroundStyle(t.ink.opacity(0.65)).lineLimit(2)
                 }
                 .roomForShadow(t)
