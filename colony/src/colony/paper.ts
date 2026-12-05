@@ -24,6 +24,10 @@ export type PaperBook = {
   trades: number;
   gasHbar: number;
   feeUsd: number;
+  /** costs paid (rent, thoughts, signals) and income earned (signal sales) out of and into the book:
+   * set aside when judging how well it trades */
+  costUsd?: number;
+  incomeUsd?: number;
 };
 
 export const PAPER_USD = Number(process.env.PAPER_USD ?? 1000);
@@ -63,15 +67,22 @@ export function fillPaper(p: PaperBook, from: "HBAR" | "USDC", fraction: number,
   return { spent, got, gas };
 }
 
-/** what the book is worth at `price`: in USD, its growth since it opened, and its lead over just holding */
+/**
+ * What the book is worth at `price`: in USD, its growth since it opened (everything counted), and
+ * its trading lead over just holding: its worth with its costs added back and its income taken out,
+ * against the untouched opening book, so rent, signals bought and signals sold don't decide who
+ * trades best. Trading fees and gas do count: they are part of trading.
+ */
 export function paperScore(p: PaperBook, price: number) {
   const usd = p.hbar * price + p.usd;
   const hold = p.holdHbar * price + p.holdUsd;
-  return { usd: +usd.toFixed(2), pnl: +(usd / p.startUsd - 1).toFixed(6), vsHold: +(usd / hold - 1).toFixed(6), trades: p.trades };
+  const traded = usd + (p.costUsd ?? 0) - (p.incomeUsd ?? 0);
+  return { usd: +usd.toFixed(2), pnl: +(usd / p.startUsd - 1).toFixed(6), vsHold: +(traded / hold - 1).toFixed(6), trades: p.trades };
 }
 
 /** a cost paid from the book in USD: from its dollars first, then by selling HBAR at `price` */
 export function chargePaper(p: PaperBook, usd: number, price: number) {
+  p.costUsd = (p.costUsd ?? 0) + usd;
   const fromUsd = Math.min(p.usd, usd);
   p.usd -= fromUsd;
   const rest = usd - fromUsd;
@@ -81,6 +92,7 @@ export function chargePaper(p: PaperBook, usd: number, price: number) {
 /** income into the book, in USD */
 export function creditPaper(p: PaperBook, usd: number) {
   p.usd += usd;
+  p.incomeUsd = (p.incomeUsd ?? 0) + usd;
 }
 
 /**
@@ -95,7 +107,9 @@ export function splitPaper(p: PaperBook, price: number): PaperBook {
   p.startUsd /= 2;
   p.holdHbar /= 2;
   p.holdUsd /= 2;
-  return { hbar, usd, startUsd: hbar * price + usd, startPrice: price, holdHbar: hbar, holdUsd: usd, trades: 0, gasHbar: 0, feeUsd: 0 };
+  p.costUsd = (p.costUsd ?? 0) / 2;
+  p.incomeUsd = (p.incomeUsd ?? 0) / 2;
+  return { hbar, usd, startUsd: hbar * price + usd, startPrice: price, holdHbar: hbar, holdUsd: usd, trades: 0, gasHbar: 0, feeUsd: 0, costUsd: 0, incomeUsd: 0 };
 }
 
 /** the selection rules' view of a book: growth since it opened, edge over holding, and health between death and a child */

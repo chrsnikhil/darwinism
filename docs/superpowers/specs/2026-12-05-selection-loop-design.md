@@ -17,9 +17,11 @@ Nothing on screen showed a strategy working or failing, so the evolution was cos
 - **Costs come out of the book**, at the same share of the endowment as on-chain: rent
   `rent / startEnergy x $1,000` a tick ($1 at rent 0.02), a thought `thinkFee / startEnergy x $1,000`,
   a signal bought `0.05 / startEnergy x $1,000` (the seller's book gets it).
-- **The benchmark is just holding**: the same opening book, untouched, paying nothing. An agent's
-  *edge* is its wealth over that benchmark. Doing nothing loses to holding by the rent, so an agent
-  has to trade well to live.
+- **The benchmark is just holding**: the same opening book, untouched. An agent's *edge* is its
+  trading lead over that benchmark: its worth with its costs added back and its signal income taken
+  out (trading fees and gas count). Seasons and "outcompeted" read the edge, so they reward trading
+  alone (a reader no longer wins by selling signals and never buying one); wealth, with everything
+  in it, decides going broke and growing to a child, so earning is a second, slower way to breed.
 - **Birth**: wealth at `birthAt` x its opening (absolute growth), or, every `season` ticks, the
   agent with the best edge (at least +1%) has a child. Under selection, immigrants are variations
   on the nursery's champion (half the genes moved), so strategies compete rather than copies.

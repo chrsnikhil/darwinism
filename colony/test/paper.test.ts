@@ -66,3 +66,15 @@ test("health: an agent level with holding is half way; one far behind is at zero
   fillPaper(p, "USDC", 1, 0.05, 0); // all in HBAR, then HBAR falls 20%: behind holding
   assert.equal(vitality(p, 0.04, laws).health, 0);
 });
+
+test("rent and signal income move the book but not its trading lead over holding", async () => {
+  const { chargePaper, creditPaper } = await import("../src/colony/paper.ts");
+  const p = openPaper(0.05, 1000);
+  chargePaper(p, 40, 0.05);
+  creditPaper(p, 15);
+  const s = paperScore(p, 0.05);
+  assert.equal(s.usd, 975);
+  assert.equal(s.vsHold, 0);
+  fillPaper(p, "HBAR", 0.5, 0.05, 0); // sell half before HBAR falls: a trading lead
+  assert.ok(paperScore(p, 0.04).vsHold > 0.05); // a quarter of the book out of HBAR before a 20% fall
+});
