@@ -208,7 +208,9 @@ struct MainWindowView: View {
                     .padding(18)
                 }
                 .roomForShadow(t)
-                .frame(width: PanelSize.mainGlass.width, height: PanelSize.mainGlass.height)
+                // content that runs long is cut at the bottom, never the title bar
+                .frame(width: PanelSize.mainGlass.width, height: PanelSize.mainGlass.height, alignment: .top)
+                .clipped()
                 WindowBar(id: "main") { store.mainOpen = false }
             }
         }

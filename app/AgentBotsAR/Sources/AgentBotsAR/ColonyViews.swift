@@ -140,7 +140,8 @@ struct ColonyFamilyPane: View {
     @EnvironmentObject private var t: Theme
 
     var body: some View {
-        let tree = FamilyTree.lines(store.colony?.agents ?? [], limit: 20)
+        // eight a column, so the list and the chart button fit the window
+        let tree = FamilyTree.lines(store.colony?.agents ?? [], limit: 16)
         let split = tree.lines.count > 10 ? (tree.lines.count + 1) / 2 : tree.lines.count
         let columns = [Array(tree.lines.prefix(split)), Array(tree.lines.dropFirst(split))]
         VStack(alignment: .leading, spacing: 10) {
@@ -196,7 +197,7 @@ private struct FamilyRow: View {
             Text(a.name).font(NB.font(15, .heavy)).strikethrough(!a.alive).lineLimit(1)
             Text("g\(a.gen)").font(NB.font(12, .bold)).opacity(0.55)
             Spacer(minLength: 4)
-            Text(a.alive ? "\(hbarText(a.energy)) HBAR" : (a.cause ?? "died")).font(NB.font(13, .bold)).monospacedDigit().lineLimit(1)
+            Text(a.alive ? (a.wealth.map { "$\(Int($0.rounded()))" } ?? "\(hbarText(a.energy)) HBAR") : (a.cause ?? "died")).font(NB.font(13, .bold)).monospacedDigit().lineLimit(1)
         }
         .foregroundStyle(t.ink.opacity(a.alive ? 1 : 0.4))
         .padding(.horizontal, 10)

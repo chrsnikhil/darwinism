@@ -515,7 +515,7 @@ function renderTree(st) {
     const fill = dead ? "#D6D6D6" : C.rgbHex(rgb);
     const ink = dead ? "#4A4A4A" : C.inkOn(rgb);
     const sel = a.name === S.selected;
-    const line3 = dead ? `died: ${a.cause || "unknown"}` : `energy ${fmt(a.energy)}`;
+    const line3 = dead ? `died: ${a.cause || "unknown"}` : isNum(a.wealth) ? `$${Math.round(a.wealth)}, ${pct(a.edge ?? 0)} vs hold` : `energy ${fmt(a.energy)}`;
     const g = s("g", {
       class: `node${dead ? " node-dead" : ""}${sel ? " node-sel" : ""}`,
       transform: `translate(${n.x},${n.y})`, tabindex: 0, role: "button",
@@ -611,10 +611,11 @@ function renderAgent(st) {
 
   // books
   const thoughts = isNum(b.thoughts) ? b.thoughts : 0;
+  const selection = isNum(a.wealth);
   const books = h("div", { class: "books" },
-    stat("Energy", hbar(a.energy), "net worth at the live price"),
-    stat("Fitness", pct(a.fitness), "growth since birth"),
-    stat("Born with", hbar(b.born), "endowment"),
+    selection ? stat("Book", `$${a.wealth.toFixed(2)}`, "its trading book at real HBAR prices") : stat("Energy", hbar(a.energy), "net worth at the live price"),
+    selection ? stat("vs holding", pct(a.edge ?? 0), "its trading lead; seasons and deaths read it") : stat("Fitness", pct(a.fitness), "growth since birth"),
+    selection ? stat("Growth", pct(a.fitness), "the book since it opened, costs and income in") : stat("Born with", hbar(b.born), "endowment"),
     stat("Rent paid", hbar(b.rentPaid), "to the treasury"),
     stat("Thoughts", `${thoughts}`, isNum(b.thinkPaid) ? `${hbar(b.thinkPaid)} in think fees` : ""),
     stat("Trades", `${isNum(b.trades) ? b.trades : 0}`, isNum(b.tradeFees) ? `${hbar(b.tradeFees)} in fees` : ""),
@@ -909,12 +910,25 @@ function renderEvolution(st) {
       let x = series.find((q) => q.agent === a.name);
       if (!x) series.push((x = { agent: a.name, points: [] }));
       const lastT = x.points.length ? x.points[x.points.length - 1].t : 0;
-      if (S.fetchedAt > lastT) x.points.push({ t: S.fetchedAt, energy: a.energy });
+      if (S.fetchedAt > lastT) x.points.push({ t: S.fetchedAt, energy: a.energy, wealth: isNum(a.wealth) ? a.wealth : null });
     }
   }
+  // under selection each agent's book in dollars (a book starts at $1,000), else its energy in HBAR
+  const books$ = series.some((x) => x.points.some((p) => isNum(p.wealth)));
+  const eh = $("#energy-h");
+  if (eh) eh.textContent = books$ ? "Books over time" : "Energy over time";
+  const seasonsBox = $("#seasons-body");
+  if (seasonsBox) {
+    const ends = (st.seasons || []).filter((x) => x.status === "ends").slice(-8).reverse();
+    put(seasonsBox, ends.length
+      ? h("ul", { class: "seasons" }, ...ends.map((x) => h("li", {},
+          h("span", { class: "muted", text: x.at ? new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "" }), " ",
+          x.winner ? [agentButton(x.winner), ` won, ${pct(x.edge ?? 0)} over just holding: a child`] : "no winner (nobody led holding by 1%)")))
+      : h("p", { class: "muted", text: "A season ends every few ticks: the agent furthest ahead of just holding has a child." }));
+  }
   put(eb, lineChart({
-    width: chartWidth(eb), height: 250, label: "Energy over time per agent", time: true, xName: "time",
-    yFmt: (v, precise) => (precise ? `${fmt(v)} HBAR` : fmt(v, Math.abs(v) >= 100 ? 0 : 1)),
+    width: chartWidth(eb), height: 250, label: books$ ? "Book over time per agent" : "Energy over time per agent", time: true, xName: "time",
+    yFmt: (v, precise) => (books$ ? (precise ? `$${fmt(v)}` : `$${fmt(v, 0)}`) : precise ? `${fmt(v)} HBAR` : fmt(v, Math.abs(v) >= 100 ? 0 : 1)),
     xFmt: (t) => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
     empty: "Energy is logged every 5 ticks; the lines grow as the colony lives.",
     onLegend: (name) => select(name, false),
@@ -925,7 +939,7 @@ function renderEvolution(st) {
         name: a && !a.alive ? `${x.agent} (dead)` : x.agent,
         color: a ? (a.alive ? C.rgbHex(C.agentColor(a)) : "#9A9A9A") : "#9A9A9A",
         focus: x.agent === S.selected,
-        points: x.points.map((p) => ({ x: p.t, y: p.energy })),
+        points: x.points.filter((p) => !books$ || isNum(p.wealth)).map((p) => ({ x: p.t, y: books$ ? p.wealth : p.energy })),
       };
     }),
   }));

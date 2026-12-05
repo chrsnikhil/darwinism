@@ -40,7 +40,7 @@ export const SPECIES_INFO = {
 };
 
 /** every event kind the engine writes (colony/src/events.ts) */
-export const KINDS = ["genesis", "birth", "death", "decision", "trade", "vote", "stake", "approval", "antibody", "fitness", "books", "blocked", "law", "sale", "nursery"];
+export const KINDS = ["genesis", "birth", "death", "decision", "trade", "vote", "stake", "approval", "antibody", "fitness", "books", "blocked", "law", "sale", "nursery", "name", "fed", "season"];
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const num = (v, d = 0) => (isNum(v) ? v : isNum(Number(v)) && v !== null && v !== "" ? Number(v) : d);
@@ -273,6 +273,7 @@ export function reconstruct(events, opts = {}) {
   const antibodies = [];
   const decisions = new Map();
   let nursery = null;
+  const seasons = [];
   let price = null;
   let books = 0;
   let llm = false;
@@ -376,6 +377,9 @@ export function reconstruct(events, opts = {}) {
           if (!a) continue;
           if (isNum(r.energy)) a.energy = r.energy;
           if (isNum(r.fitness)) a.fitness = r.fitness;
+          // selection: the book at real prices and its trading lead over just holding
+          if (isNum(r.wealth)) a.wealth = r.wealth;
+          if (isNum(r.edge)) a.edge = r.edge;
           if (isNum(r.rent)) a.books.rentPaid = r.rent;
           if (isNum(r.thoughts)) a.books.thoughts = Math.max(a.books.thoughts, r.thoughts);
           if (isNum(r.trades)) a.books.trades = Math.max(a.books.trades, r.trades);
@@ -412,6 +416,11 @@ export function reconstruct(events, opts = {}) {
         }
         break;
       }
+      case "season": {
+        // { status: "begins" | "ends", winner?, edge?, ranking? }: selection's seasons
+        seasons.push({ at: e.at ?? null, status: e.status ?? "ends", winner: e.winner ?? null, edge: isNum(e.edge) ? e.edge : null, fresh: !!e.fresh });
+        break;
+      }
       case "antibody": {
         if (e.text) antibodies.push({ text: String(e.text), from: e.agent ?? null, at: e.at ?? null, lossPct: e.lossPct });
         break;
@@ -436,6 +445,7 @@ export function reconstruct(events, opts = {}) {
     approvals: [...approvals.values()].sort((x, y) => String(x.createdAt ?? "").localeCompare(String(y.createdAt ?? ""))),
     antibodies,
     nursery,
+    seasons,
     lastTick: null,
     links: { hashscan: explorer(colony.network).hashscan, mirror: explorer(colony.network).mirror },
     eventCount: evs.length,
@@ -526,7 +536,7 @@ export function energySeries(events) {
     for (const r of Array.isArray(e.agents) ? e.agents : []) {
       if (!r || !r.agent || !isNum(r.energy)) continue;
       if (!series.has(r.agent)) series.set(r.agent, []);
-      series.get(r.agent).push({ t, energy: r.energy, fitness: isNum(r.fitness) ? r.fitness : null });
+      series.get(r.agent).push({ t, energy: r.energy, fitness: isNum(r.fitness) ? r.fitness : null, wealth: isNum(r.wealth) ? r.wealth : null, edge: isNum(r.edge) ? r.edge : null });
     }
   }
   return [...series.entries()].map(([agent, points]) => ({ agent, points }));
