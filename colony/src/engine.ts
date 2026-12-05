@@ -15,7 +15,7 @@ import { scoreNews } from "./brain.ts";
 import { evolve, diverseFounders } from "./nursery.ts";
 import { dnaHash, dnaString, mutate, type Genes, type Species } from "./genome.ts";
 import { Keystore, Store, alive, newColony, type Agent, type Colony, type LawProposal } from "./colony/state.ts";
-import { birth } from "./colony/lifecycle.ts";
+import { birth, death } from "./colony/lifecycle.ts";
 import { tick, approve, deny, toUsd, type News, type TickReport } from "./colony/tick.ts";
 import { DEFAULT_LAWS, type Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
@@ -285,7 +285,7 @@ export class Engine {
    * colony is filled to `agents` with variations on the nursery's champion (real births, real
    * accounts), so different strategies start level.
    */
-  async freshSeason(o: { agents?: number; dramatic?: boolean } = {}) {
+  async freshSeason(o: { agents?: number; dramatic?: boolean; fresh?: boolean } = {}) {
     const c = this.c;
     if (!c) throw new Error("no colony yet");
     while (this.busy) await new Promise((r) => setTimeout(r, 500));
@@ -298,11 +298,25 @@ export class Engine {
         await this.replayStep();
       }
       const price = this.price;
+      const d = this.deps();
+      const born: string[] = [], retired: string[] = [];
+      const want = Math.min(o.agents ?? 6, c.laws.maxPop);
+      // fresh: the old generation retires (real deaths, funds home) and three families from the
+      // nursery take its place, each founder and a variation of it, so the race is between strategies
+      if (o.fresh && c.nursery) {
+        for (const a of alive(c)) if (await death(c, d, a, "retired: a new season")) retired.push(a.name);
+        const f = (c.nursery as any).founders as Genes[] | undefined ?? [c.nursery.champion];
+        const families = [...f, ...f.map((g) => mutate(g, 0.5, d.rng))].slice(0, want);
+        const kinds: Species[] = ["reader", "watcher", "swapper"];
+        for (let i = 0; i < families.length; i++) {
+          const child = await birth(c, d, { genes: families[i], species: kinds[i % 3], reason: `a new season: ${["the champion", "the contrarian", "the bold one"][i % 3]} of the nursery${i >= 3 ? ", varied" : ""}` });
+          if (!child) break;
+          child.paper = openPaper(price);
+          born.push(child.name);
+        }
+      }
       for (const a of alive(c)) a.paper = openPaper(price);
       c.selection = { since: c.tick };
-      const want = Math.min(o.agents ?? 6, c.laws.maxPop);
-      const d = this.deps();
-      const born: string[] = [];
       while (alive(c).length < want && c.nursery) {
         const counts: Record<Species, number> = { watcher: 0, reader: 0, swapper: 0 };
         for (const a of alive(c)) counts[a.species]++;
@@ -315,7 +329,7 @@ export class Engine {
       const at = (c as any).replay?.at;
       await this.events.record("season", { status: "begins", tick: c.tick, price, fresh: true, from: at, agents: alive(c).map((a) => a.name), why: "a fresh season: every book reopens at $1,000" });
       this.save();
-      return { price, from: at ? new Date(at * 1000).toISOString() : undefined, agents: alive(c).map((a) => a.name), born };
+      return { price, from: at ? new Date(at * 1000).toISOString() : undefined, agents: alive(c).map((a) => a.name), born, retired };
     } finally {
       this.busy = false;
     }
