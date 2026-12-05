@@ -46,9 +46,11 @@ export class Governance {
    * notes show a mint at ~77M gas there vs ~16M locally), and an estimate that is too tight lets the
    * inner execution run out of gas while the outer transaction still "succeeds".
    */
+  /**
+   * Every relayed call reserves 30M gas. The SDK's estimates run short on Sepolia, and a lower cap
+   * fails inside the account: a birth record uses 2.8M, yet under a 4M limit its inner call fails.
+   */
   relayerGas = 30_000_000n;
-  /** a record or a law call uses 0.3M-2.8M gas; a lower cap keeps the up-front reservation small if Sepolia gas spikes */
-  callGas = 4_000_000n;
   constructor(
     readonly pc: PublicClient,
     readonly chain: Chain,
@@ -212,7 +214,7 @@ export class Governance {
   async record(fn: RefereeFn, args: unknown[]): Promise<Outcome> {
     const opType = (await this.gc().getFunctionSchema(SEL[fn])).operationType as Hex;
     const m = await this.signNew(this.referee, { handler: GC.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, target: this.laws!, opType, execSel: SEL[fn], params: params(fn, args) });
-    return this.settle(await this.gc().requestAndApproveExecution(m, { from: this.relayer.address, gas: this.callGas } as any));
+    return this.settle(await this.gc().requestAndApproveExecution(m, { from: this.relayer.address, gas: this.relayerGas } as any));
   }
 
   /**
@@ -261,18 +263,18 @@ export class Governance {
   async proposeLaw(agent: Actor, key: string, value: bigint): Promise<Outcome> {
     const opType = (await this.gc().getFunctionSchema(SEL.setLaw)).operationType as Hex;
     const gc = this.gc(agent.wallet);
-    return this.settle(await gc.executeWithTimeLock(this.laws!, 0n, SEL.setLaw, params("setLaw", [lawKey(key), value]), 200_000n, opType, { from: agent.address, gas: this.callGas } as any));
+    return this.settle(await gc.executeWithTimeLock(this.laws!, 0n, SEL.setLaw, params("setLaw", [lawKey(key), value]), 200_000n, opType, { from: agent.address, gas: this.relayerGas } as any));
   }
 
   /** the owner approves a held law change now (signed approval, relayed: no waiting for the time-lock) */
   async approveLaw(txId: bigint): Promise<Outcome> {
     const m = await this.signExisting(this.owner, txId, GC.APPROVE_TIMELOCK_EXECUTION_META_SELECTOR, TxAction.SIGN_META_APPROVE);
-    return this.settle(await this.gc().approveTimeLockExecutionWithMetaTx(m, { from: this.relayer.address, gas: this.callGas } as any));
+    return this.settle(await this.gc().approveTimeLockExecutionWithMetaTx(m, { from: this.relayer.address, gas: this.relayerGas } as any));
   }
 
   async cancelLaw(txId: bigint): Promise<Outcome> {
     const m = await this.signExisting(this.owner, txId, GC.CANCEL_TIMELOCK_EXECUTION_META_SELECTOR, TxAction.SIGN_META_CANCEL);
-    return this.settle(await this.gc().cancelTimeLockExecutionWithMetaTx(m, { from: this.relayer.address, gas: this.callGas } as any));
+    return this.settle(await this.gc().cancelTimeLockExecutionWithMetaTx(m, { from: this.relayer.address, gas: this.relayerGas } as any));
   }
 
   async lifeOf(name: string) {
