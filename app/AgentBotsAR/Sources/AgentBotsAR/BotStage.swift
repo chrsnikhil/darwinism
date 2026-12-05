@@ -54,6 +54,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
     private var panelByFace: [ObjectIdentifier: SpatialPanel] = [:]
     private var mainPanel: SpatialPanel!
     private var homePanel: SpatialPanel!
+    private var treePanel: SpatialPanel!
     private var controlPanel: SpatialPanel!
     private var alertPanel: SpatialPanel!
     private var cardPanel: SpatialPanel!
@@ -108,8 +109,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
     private var ghosts: [Ghost] = []
     private var pulses: [RingPulse] = []
     private var pulseMaterial: RealityKit.Material?
-    /// the family tree standing beside the colony
-    private var familyTree: FamilyTree3D?
     /// the steps of a death or a birth that come a moment later
     private var timeline: [(at: Float, run: () -> Void)] = []
     /// the colony has been in the room since it was placed: anyone new from now on is a birth
@@ -134,8 +133,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         var point: CGPoint?
         var pos: SIMD3<Float>?
         var agent: Agent?
-        /// a ball on the family tree (the agent's name)
-        var treeNode: String?
         var chevron = false
         var record = false
     }
@@ -534,9 +531,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         let cam = view.cameraTransform.translation
         groupSpot = spot
         groupYaw = atan2(cam.x - spot.x, cam.z - spot.z) // the characters face +Z; turn them toward you
-        familyTree?.isOpen = false
-        familyTree.map { $0.root.removeFromParent() }
-        familyTree = nil
         let turn = simd_quatf(angle: groupYaw, axis: [0, 1, 0])
         let reach = Self.slots.map { simd_length(turn.act($0 * 0.65 * size)) }.max() ?? 0
         groupRadius = reach + 0.06 * size / 0.16
@@ -559,7 +553,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
     /// the engine's colony changed (or the sample replaced it, or it replaced the sample)
     func colonyChanged(sourceChanged: Bool) {
         syncCharacters(sourceChanged: sourceChanged)
-        syncTree()
         windowsChanged()
     }
 
@@ -712,35 +705,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             self.world.addChild(stone.entity)
             self.graves.append(stone)
         }
-    }
-
-    /// The family tree beside the colony: on your left of it (the card stands on your right), on a
-    /// clear patch of desk if there is one; laid out again whenever the colony changes.
-    private func syncTree() {
-        let want = store.treeOpen && store.placed && !placingAgain
-        if want && familyTree == nil, let view = arView, let spot = groupSpot {
-            let tree = FamilyTree3D()
-            let cam = view.cameraTransform.translation
-            var toCam = SIMD3<Float>(cam.x - spot.x, 0, cam.z - spot.z)
-            toCam = simd_length(toCam) > 1e-3 ? simd_normalize(toCam) : -flatForward(view)
-            let right = SIMD3<Float>(toCam.z, 0, -toCam.x)
-            let w: Float = 0.3
-            let offsets = [-1, -1.5, 1.9, -2.2].map { (s: Float) in spot + right * (s * (groupRadius + 0.04 + w / 2)) }
-            var at = offsets.first { isClear($0, width: w, along: right, back: -toCam, deskY: spot.y) } ?? offsets[0]
-            if let y = surfaceBelow(at + [0, 0.15, 0]), abs(y - spot.y) < 0.05 { at.y = y } else { at.y = spot.y }
-            tree.root.position = at
-            tree.root.orientation = simd_quatf(angle: atan2(toCam.x, toCam.z), axis: [0, 1, 0])
-            world.addChild(tree.root)
-            familyTree = tree
-        }
-        guard let tree = familyTree else { return }
-        if want, let s = store.colony {
-            // the root is the colony's ENS name: any founder's name without its own label
-            let ens = s.agents.first { $0.parents.isEmpty && $0.ens?.contains(".") == true }?.ens
-            let colony = ens.map { String($0.split(separator: ".", maxSplits: 1).last ?? Substring($0)) } ?? s.name
-            tree.sync(s.agents, colony: colony)
-        }
-        tree.isOpen = want
     }
 
     private func after(_ seconds: Float, _ run: @escaping () -> Void) {
@@ -1143,9 +1107,9 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
     /// the store changed which windows are open
     func windowsChanged() {
         guard mainPanel != nil else { return }
-        syncTree()
         if store.mainOpen && !mainPanel.hasPlace { placeMain() }
         if store.homeOpen && !homePanel.isOpen { placeFacingYou(homePanel, at: spotInFront(0.8)) }
+        if store.treeOpen && store.placed && !treePanel.isOpen { placeFacingYou(treePanel, at: spotInFront(1.1)) }
         if store.controlOpen && !controlPanel.isOpen { placeControl() }
         let alertWanted = store.alertItem != nil || (store.approvalShown != nil && (store.placed || store.sampleApproval != nil))
         if alertWanted && !alertPanel.isOpen { placeAlert() }
@@ -1166,6 +1130,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         youtubePanel.isOpen = store.youtubeOpen
         mainPanel.isOpen = store.mainOpen && store.placed
         homePanel.isOpen = store.homeOpen
+        treePanel.isOpen = store.treeOpen && store.placed
         controlPanel.isOpen = store.controlOpen
         alertPanel.isOpen = alertWanted
         cardPanel.isOpen = store.selectedID != nil
@@ -1230,7 +1195,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             }
         case "/tree":
             store.treeOpen = q["open"] != "0"
-            reply("text/plain", Data("family tree \(store.treeOpen ? "shown" : "hidden")\n".utf8))
+            reply("text/plain", Data("family chart \(store.treeOpen ? "shown" : "hidden")\n".utf8))
         case "/fx":
             // a test death, and the rebirth out of its gravestone that follows (the engine still has
             // it alive, so it comes straight back): on the screen only, nothing on-chain
@@ -1274,6 +1239,11 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         controlPanel = SpatialPanel("control", size: PanelSize.control, pixelScale: 2.5, interval: 0.3,
                                     edge: .init(rect: whole(PanelSize.control), radius: 36, depth: 0.02, material: faint),
                                     shadowImage: nil, glowImage: glow, watching: watch) { ControlCenterView(store: store) }
+        // the family chart: the tree as a window you can stand in the room or hang on a wall
+        treePanel = SpatialPanel("tree", size: PanelSize.tree, interval: 1,
+                                 solid: [PanelSize.treeGlass, PanelSize.treeBar],
+                                 edge: .init(rect: PanelSize.treeGlass, radius: 44, depth: 0.008, material: faint),
+                                 shadowImage: softShadow, glowImage: glow, watching: watch) { FamilyChartView(store: store) }
         alertPanel = SpatialPanel("alert", size: PanelSize.alert, pixelScale: 2.5, interval: 0.3,
                                   edge: .init(rect: whole(PanelSize.alert), radius: 36, depth: 0.03, material: faint),
                                   shadowImage: nil, glowImage: glow, watching: watch) { AlertWindowView(store: store) }
@@ -1290,7 +1260,7 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                          shadowImage: softShadow, glowImage: glow, watching: watch) { ColonyWidgetView(store: store, kind: kind) }
         }
         // back to front: the alert is the last word
-        panels = [mainPanel] + widgetPanels + [youtubePanel, portalPanel, cardPanel, homePanel, controlPanel, alertPanel]
+        panels = [mainPanel] + widgetPanels + [youtubePanel, portalPanel, treePanel, cardPanel, homePanel, controlPanel, alertPanel]
         for p in panels {
             p.install(in: container)
             world.addChild(p.root)
@@ -1346,7 +1316,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                 guard panel.isVisible, let pt = panel.point(atWorld: h.position), panel.blocks(pt) else { continue }
                 return Aim(panel: panel, point: pt, pos: h.position)
             }
-            if familyTree?.isOpen == true, let n = familyTree?.agent(of: h.entity) { return Aim(treeNode: n) }
             if let a = owner(of: h.entity) { return Aim(agent: a) }
         }
         // A desk toy a couple of metres away is only a few pixels tall: take the nearest agent
@@ -1370,10 +1339,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                 panel.pressed()
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             }
-            return
-        }
-        if let n = a.treeNode {
-            store.select(n)
             return
         }
         if !placingAgain, let ag = a.agent {
@@ -1465,8 +1430,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         } else if let panel = a.panel, let pt = a.point {
             guard panel.gaze.press(at: pt) else { return }
             panel.pressed()
-        } else if let n = a.treeNode {
-            store.select(n)
         } else if !placingAgain, let ag = a.agent {
             ag.boop()
             store.select(ag.id)
@@ -1501,9 +1464,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
                 if pressed { panel.pressed() }
                 pinchTarget = .panel(panel, a.pos, pressed: pressed)
             }
-        } else if let n = a.treeNode {
-            store.select(n)
-            pinchTarget = .none
         } else if !placingAgain, let ag = a.agent {
             pinchTarget = .agent(ag)
         } else {
@@ -1803,7 +1763,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
             for a in agents { a.update(frame, others: agents) }
             particles?.update(dt)
             updateLifeFX(dt)
-            familyTree?.update(dt: dt) { [unowned self] p in self.labelScale(at: p) }
         }
         if dying.contains(where: { time >= $0.until }) {
             let gone = dying.filter { time >= $0.until }.map { $0.agent }
@@ -1816,7 +1775,6 @@ final class BotStage: NSObject, ARSessionDelegate, UIGestureRecognizerDelegate {
         // whatever you point at glows; a fingertip on a window wins over the pointer
         Perf.measure("aim") {
             aimed = aim(pointer(in: view), in: view)
-            familyTree?.hover(aimed.treeNode)
         }
         Perf.measure("panels") {
             let cam = view.cameraTransform.translation

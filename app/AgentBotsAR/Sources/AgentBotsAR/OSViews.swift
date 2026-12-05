@@ -15,6 +15,10 @@ enum PanelSize {
     /// the window bar and a generous margin around it, so a pinch just under it still grabs
     static let mainBar = CGRect(x: 96 + 320 - 110, y: 380, width: 220, height: 72)
     static let card = CGSize(width: 360, height: 500)
+    /// the family chart: its window, and the window bar below
+    static let tree = CGSize(width: 980, height: 640)
+    static let treeGlass = CGRect(x: 0, y: 0, width: 980, height: 568)
+    static let treeBar = CGRect(x: 490 - 110, y: 568, width: 220, height: 72)
     static let widget = CGSize(width: 158, height: 158)
     static let home = CGSize(width: 500, height: 370)
     static let control = CGSize(width: 384, height: 226)
