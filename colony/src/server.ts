@@ -14,6 +14,7 @@ export type EngineLike = {
   rogue?(agent: string): Promise<unknown>;
   agentProposesLaw?(agent: string, key?: string, to?: number): Promise<unknown>;
   feed?(agent: string): Promise<unknown>;
+  freshSeason?(o: { agents?: number; dramatic?: boolean }): Promise<unknown>;
 };
 
 export type Paywall = (req: http.IncomingMessage, res: http.ServerResponse, produce: () => Promise<object>, onSale: (s: any) => void) => Promise<void>;
@@ -124,6 +125,10 @@ export function createServer(engine: EngineLike, o: { paywall?: Paywall; onSale?
         if (!a) return json(res, 404, { error: "no such agent" });
         const base = `${req.headers["x-forwarded-proto"] ?? "http"}://${req.headers.host}`;
         return json(res, 200, card[2] === "card" ? agentCard(a, base, v) : registration(a, base, v));
+      }
+      if (req.method === "POST" && p === "/demo/season" && engine.freshSeason) {
+        const b = await readBody(req).catch(() => ({}));
+        return json(res, 200, await engine.freshSeason({ agents: b.agents !== undefined ? Number(b.agents) : undefined, dramatic: b.dramatic !== false }));
       }
       const fed = p.match(/^\/feed\/([\w-]+)$/);
       if (req.method === "POST" && fed && engine.feed) {

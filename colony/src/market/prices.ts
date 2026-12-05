@@ -60,3 +60,21 @@ export async function livePrice(): Promise<{ usd: number; source: string }> {
     return { usd: Number(v.c[0]), source: "kraken" };
   }
 }
+
+/**
+ * The most dramatic stretch of history, for a time-lapse: the start index of the `hours`-long
+ * window whose price swung the most (its high over its low), leaving `lead` candles before it for
+ * the agents' look-back.
+ */
+export function mostDramatic(candles: Candle[], hours = 72, lead = 48): number {
+  let best = lead, swing = -1;
+  for (let i = lead; i + hours <= candles.length; i++) {
+    let hi = -Infinity, lo = Infinity;
+    for (let j = i; j < i + hours; j++) {
+      hi = Math.max(hi, candles[j].h, candles[j].c);
+      lo = Math.min(lo, candles[j].l, candles[j].c);
+    }
+    if (hi / lo > swing) { swing = hi / lo; best = i; }
+  }
+  return best;
+}

@@ -9,17 +9,17 @@ import { rng, type Rng } from "./rng.ts";
 import { createAccount } from "./hedera/accounts.ts";
 import { createTopic, readLatest } from "./hedera/hcs.ts";
 import { operator, parseKey, type Signer } from "./hedera/net.ts";
-import { fetchHistory, livePrice, type Candle } from "./market/prices.ts";
+import { fetchHistory, livePrice, mostDramatic, type Candle } from "./market/prices.ts";
 import { fetchHeadlines } from "./market/news.ts";
 import { scoreNews } from "./brain.ts";
 import { evolve, diverseFounders } from "./nursery.ts";
-import { dnaHash, dnaString, type Genes, type Species } from "./genome.ts";
+import { dnaHash, dnaString, mutate, type Genes, type Species } from "./genome.ts";
 import { Keystore, Store, alive, newColony, type Agent, type Colony, type LawProposal } from "./colony/state.ts";
 import { birth } from "./colony/lifecycle.ts";
 import { tick, approve, deny, toUsd, type News, type TickReport } from "./colony/tick.ts";
 import { DEFAULT_LAWS, type Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
-import { creditPaper, paperScore } from "./colony/paper.ts";
+import { creditPaper, openPaper, paperScore } from "./colony/paper.ts";
 import { quote, SAUCER } from "./hedera/saucer.ts";
 
 export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
@@ -141,7 +141,7 @@ export class Engine {
   /** time-lapse: replay real hourly HBAR history, one market hour per tick (REPLAY=1) */
   private history: Candle[] = [];
   async replayStep() {
-    if (!this.history.length) this.history = await fetchHistory(30);
+    if (!this.history.length) this.history = await fetchHistory((this.c as any)?.replay?.days ?? 30);
     const c = this.c!;
     const cursor = Math.max(48, ((c as any).replay?.cursor ?? 48) % this.history.length || 48);
     this.candles = this.history.slice(cursor - 48, cursor);
@@ -276,6 +276,48 @@ export class Engine {
     const wait = Math.max(0, c.laws.grace - (c.tick - a.bornTick));
     await this.events.record("fed", { agent: a.name, account: a.id, hbar, tx, by: "owner", line: +line.toFixed(2), waitTicks: wait });
     return { agent: a.name, hbar, tx, waitTicks: wait };
+  }
+
+  /**
+   * For filming a clean race: a fresh season. The time-lapse can jump to the most dramatic three
+   * days of the last 90 (`dramatic`), every living book reopens at that moment's price, and the
+   * colony is filled to `agents` with variations on the nursery's champion (real births, real
+   * accounts), so different strategies start level.
+   */
+  async freshSeason(o: { agents?: number; dramatic?: boolean } = {}) {
+    const c = this.c;
+    if (!c) throw new Error("no colony yet");
+    while (this.busy) await new Promise((r) => setTimeout(r, 500));
+    this.busy = true;
+    try {
+      if (o.dramatic && process.env.REPLAY === "1") {
+        this.history = await fetchHistory(90);
+        const start = mostDramatic(this.history, 72, 48);
+        (c as any).replay = { ...(c as any).replay, days: 90, cursor: start };
+        await this.replayStep();
+      }
+      const price = this.price;
+      for (const a of alive(c)) a.paper = openPaper(price);
+      c.selection = { since: c.tick };
+      const want = Math.min(o.agents ?? 6, c.laws.maxPop);
+      const d = this.deps();
+      const born: string[] = [];
+      while (alive(c).length < want && c.nursery) {
+        const counts: Record<Species, number> = { watcher: 0, reader: 0, swapper: 0 };
+        for (const a of alive(c)) counts[a.species]++;
+        const species = (Object.keys(counts) as Species[]).sort((x, y) => counts[x] - counts[y])[0];
+        const child = await birth(c, d, { genes: mutate(c.nursery.champion, 0.5, d.rng), species, reason: "a new season: a fresh strategy from the nursery" });
+        if (!child) break;
+        child.paper = openPaper(price);
+        born.push(child.name);
+      }
+      const at = (c as any).replay?.at;
+      await this.events.record("season", { status: "begins", tick: c.tick, price, fresh: true, from: at, agents: alive(c).map((a) => a.name), why: "a fresh season: every book reopens at $1,000" });
+      this.save();
+      return { price, from: at ? new Date(at * 1000).toISOString() : undefined, agents: alive(c).map((a) => a.name), born };
+    } finally {
+      this.busy = false;
+    }
   }
 
   /** an agent asks for a law change on Sepolia (held by the Bloxchain time-lock until the owner decides); by default, rent cut by a third */
