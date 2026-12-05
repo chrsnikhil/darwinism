@@ -210,6 +210,12 @@ export class Governance {
     return this.roleBatch([{ actionType: RoleConfigActionType.ADD_WALLET, data: encodeAddWallet(this.pc as any, this.defs.rbac, R.AGENT, agent) }]);
   }
 
+  /** whether an agent's key is in the AGENT role (read as the owner: the account's views need an authorized caller) */
+  async isAgent(agent: Address): Promise<boolean> {
+    const ws = (await this.gc(this.owner.wallet).getAuthorizedWallets(R.AGENT).catch(() => [])) as string[];
+    return ws.map((w) => w.toLowerCase()).includes(agent.toLowerCase());
+  }
+
   /** the referee records a birth, a death or a fitness score: signed by the referee, relayed */
   async record(fn: RefereeFn, args: unknown[]): Promise<Outcome> {
     const opType = (await this.gc().getFunctionSchema(SEL[fn])).operationType as Hex;

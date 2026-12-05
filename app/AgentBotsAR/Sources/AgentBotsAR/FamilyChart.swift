@@ -81,7 +81,7 @@ struct FamilyChartView: View {
     var body: some View {
         let chart = FamilyChart.layout(store.colony)
         let colW = area.width / chart.columns
-        let cardW = min(170, colW - 14), cardH: CGFloat = 62
+        let cardW = min(170, colW - 10), cardH: CGFloat = cardW < 140 ? 84 : 62
         let rowGap = chart.rows > 1 ? min(130, (area.height - cardH) / CGFloat(chart.rows - 1)) : 0
         let at: (FamilyChart.Node) -> CGPoint = { n in
             CGPoint(x: (n.x + 0.5) * colW, y: cardH / 2 + CGFloat(n.depth) * rowGap)
@@ -111,7 +111,7 @@ struct FamilyChartView: View {
                     }
                     .frame(width: area.width, height: area.height)
                     ForEach(chart.nodes) { n in
-                        card(n, colony: chart.colony, alive: alive)
+                        card(n, colony: chart.colony, alive: alive, narrow: cardW < 140)
                             .frame(width: n.agent == nil ? max(cardW, 220) : cardW, height: cardH)
                             .position(at(n))
                     }
@@ -128,19 +128,31 @@ struct FamilyChartView: View {
     }
 
     @ViewBuilder
-    private func card(_ n: FamilyChart.Node, colony: String, alive: Int) -> some View {
+    private func card(_ n: FamilyChart.Node, colony: String, alive: Int, narrow: Bool) -> some View {
         if let a = n.agent {
+            let detail = a.alive ? (a.wealth.map { "Gen \(a.gen), $\(Int($0.rounded()))" } ?? "Gen \(a.gen), \(hbarText(a.energy)) HBAR") : "died, \(a.cause ?? "starved")"
             GazeButton("chart-\(a.name)", radius: t.radius, action: { store.select(a.name) }) {
-                HStack(spacing: 8) {
-                    NBAvatar(code: a.code, color: a.alive ? a.tint : Color(white: 0.7), size: 38)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(a.name).font(NB.font(15, .heavy)).foregroundStyle(t.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(a.alive ? "Gen \(a.gen), \(hbarText(a.energy)) HBAR" : "died, \(a.cause ?? "starved")")
-                            .font(NB.font(12, .bold)).foregroundStyle(t.ink.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.6)
+                Group {
+                    if narrow {
+                        // a narrow card stands up: the avatar over the name, so the name stays readable
+                        VStack(spacing: 3) {
+                            NBAvatar(code: a.code, color: a.alive ? a.tint : Color(white: 0.7), size: 30)
+                            Text(a.name).font(NB.font(13, .heavy)).foregroundStyle(t.ink).lineLimit(1).minimumScaleFactor(0.55)
+                            Text(detail).font(NB.font(11, .bold)).foregroundStyle(t.ink.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.55)
+                        }
+                        .padding(.horizontal, 4)
+                    } else {
+                        HStack(spacing: 8) {
+                            NBAvatar(code: a.code, color: a.alive ? a.tint : Color(white: 0.7), size: 38)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(a.name).font(NB.font(15, .heavy)).foregroundStyle(t.ink).lineLimit(1).minimumScaleFactor(0.6)
+                                Text(detail).font(NB.font(12, .bold)).foregroundStyle(t.ink.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.6)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 9)
                     }
-                    Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 9)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .brutal(a.alive ? t.surface : t.background, radius: 12)
                 .opacity(a.alive ? 1 : 0.55)

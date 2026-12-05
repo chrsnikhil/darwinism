@@ -112,15 +112,18 @@ private struct ColonyAgentRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(agent.name).font(NB.font(16, .heavy)).foregroundStyle(t.ink).lineLimit(1)
                 HStack(spacing: 6) {
-                    NBProgress(value: energy, color: agent.tint, height: 10).frame(width: 66)
-                    Text("\(hbarText(agent.energy)) HBAR").font(NB.font(13, .bold)).foregroundStyle(t.ink).monospacedDigit().lineLimit(1)
+                    NBProgress(value: agent.health ?? energy, color: agent.tint, height: 10).frame(width: 66)
+                    Text(agent.wealth.map { "$\(Int($0.rounded()))" } ?? "\(hbarText(agent.energy)) HBAR")
+                        .font(NB.font(13, .bold)).foregroundStyle(t.ink).monospacedDigit().lineLimit(1)
                 }
             }
             Spacer(minLength: 4)
-            Text(pctText(agent.fitness)).font(NB.font(14, .black)).foregroundStyle(t.ink).monospacedDigit().lineLimit(1)
+            // under selection: its trading lead over just holding (what seasons and "outcompeted" read)
+            let lead = agent.edge ?? agent.fitness
+            Text(pctText(lead)).font(NB.font(14, .black)).foregroundStyle(t.ink).monospacedDigit().lineLimit(1)
                 .padding(.horizontal, 7)
                 .frame(height: 26)
-                .brutal(agent.fitness >= 0 ? t.good : t.bad, radius: t.radius - 3, shadow: false)
+                .brutal(lead >= 0 ? t.good : t.bad, radius: t.radius - 3, shadow: false)
         }
         .padding(.horizontal, 10)
         .frame(height: 54)
@@ -458,15 +461,15 @@ struct ColonyCardView: View {
         // the paper book: its trades at real prices, on $1,000 of paper money (colony/paper.ts)
         let paper = a.paper["usd"].map { "$" + String(format: "%.2f", $0) + ", " + pctText(a.paper["pnl"] ?? 0) } ?? "no trades yet"
         return FactCard(facts: [
-            ("Energy", "\(hbarText(a.energy)) HBAR"),
-            ("Fitness", pctText(a.fitness)),
-            ("Rent paid", "\(hbarText(a.book("rentPaid"))) HBAR"),
-            ("Thoughts", "\(Int(a.book("thoughts"))), \(hbarText(a.book("thinkPaid"))) HBAR"),
-            ("Trades", "\(Int(a.book("trades"))), fees \(hbarText(a.book("tradeFees")))"),
-            ("Paper book", paper),
-            ("vs holding", a.paper["vsHold"].map { pctText($0, digits: 2) } ?? "-"),
+            ("Book (real prices)", paper),
+            ("Trading vs holding", (a.edge ?? a.paper["vsHold"]).map { pctText($0, digits: 2) } ?? "-"),
+            ("Health", a.health.map { "\(Int(($0 * 100).rounded()))%" } ?? "-"),
+            ("Trades", "\(Int(a.book("trades")))"),
+            ("Thoughts", "\(Int(a.book("thoughts")))"),
             ("Signal sales", "\(hbarText(a.book("sales"))) HBAR"),
             ("Data bought", "\(hbarText(a.book("dataPaid"))) HBAR"),
+            ("Rent paid", "\(hbarText(a.book("rentPaid"))) HBAR"),
+            ("On-chain", "\(hbarText(a.energy)) HBAR"),
         ], height: 31)
     }
 

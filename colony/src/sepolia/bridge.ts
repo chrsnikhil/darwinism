@@ -86,6 +86,11 @@ export class SepoliaSide {
     const from = (c.laws as any)[key] as number;
     return this.serial(async () => {
       await this.ensureKnown(agentName);
+      // a newborn's key joins the AGENT role with its birth record; make sure it has before it asks
+      if (!(await this.gov.isAgent(who.address))) {
+        const r = await this.gov.addAgent(who.address);
+        if (!r.ok) throw new Error(`could not add ${agentName} to the AGENT role: ${r.error ?? r.inner}`);
+      }
       await this.fundAgent(who);
       const r = await this.gov.proposeLaw(who, key, BigInt(Math.round(to * 1e6)));
       if (!r.ok || r.txId === undefined) throw new Error(`the account did not hold it: ${r.error ?? r.inner}`);
