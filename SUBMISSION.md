@@ -12,6 +12,7 @@ Web page: _(link added at deploy)_. Video: _(link added at upload)_.
 | "README covering setup, architecture and how the agent makes its decisions" | `README.md` (How it works, A decision) |
 | "Demo video ... the agent making a decision and acting on it" | video, first minute |
 | Bonus: reacts to live data | live HBAR price (SaucerSwap pool, Kraken), live headlines scored by News Reader (`colony/src/market/*`) |
+| Is the trading any good? | testnet's pool price is made up, so every swap is also filled on the agent's paper book: $1,000 at the real (mainnet SaucerSwap) price its decision saw, less the real pool fee and gas; scored against just holding (`colony/src/colony/paper.ts`, `trade` events carry the paper fill, `books` events the score) |
 | Bonus: guardrails like spending limits or human approval for large moves | rent under a capped allowance (`lifecycle.ts` `metabolize`), big buys need quorum + stake + the owner's signature on a scheduled transfer (`tick.ts` `askForCapital`, `approve`, `deny`); code clamps every LLM decision |
 | Bonus: useful decision audit trail on HCS | every decision with its reason, the gene proposal and who decided (LLM or genes) on topic `0.0.11729817` |
 | Bonus: multiple agents coordinating or competing | a colony under selection: agents compete to survive, vote on each other's big moves, share lessons (immune topic `0.0.11729818`) |

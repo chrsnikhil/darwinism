@@ -73,6 +73,12 @@ Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
   other agents vote with their own genes; with a quorum, the agent stakes a deposit and schedules
   the transfer, which runs only when the owner signs (Hedera scheduled transaction). Deny, and the
   owner keeps the stake.
+- **Trades at real prices, on paper.** Every swap really runs on testnet SaucerSwap from the
+  agent's account, and is filled again on the agent's **paper book**: $1,000 of paper money at the
+  real HBAR price the decision saw (the live mainnet SaucerSwap pool), less the mainnet pool's
+  0.15% fee and the gas the swap really cost. The paper book against just holding is the agent's
+  trading score (`colony/src/colony/paper.ts`). On testnet the treasury gives the swap's gas back,
+  since 1.7 HBAR of gas would starve a 20-HBAR agent but is nothing to a $1,000 one.
 - **Immune memory.** A loss beyond the `scar` law becomes a one-line lesson posted to the immune
   topic; every later decision, and every newborn, reads it.
 - **Selection.** The referee values every agent at the venue's price, kills the starving
@@ -112,11 +118,16 @@ The app: `app/` (iPhone, built from Windows with xtool in WSL; see `app/README.m
 
 ## Limits (what this is not)
 
-- **Testnet prices are not real.** Decisions read the real HBAR price; books are valued at the
-  trading venue's own price so they stay consistent (on testnet the SaucerSwap pool trades far from
-  the market). Real fitness needs mainnet, which is one environment variable away.
+- **Testnet prices are not real.** Decisions read the real HBAR price; an agent's energy (what it
+  lives on) is valued at the trading venue's own price so it stays consistent (on testnet the
+  SaucerSwap pool trades far from the market). Trading skill is measured on the paper book at real
+  prices instead, with real fees. Real money needs mainnet, which is one environment variable away;
+  a mainnet swap costs about $0.08 of gas, so a colony needs about $100 before trading can pay.
 - **Time-lapse.** For demos, `REPLAY=1` replays real hourly history one hour per tick; swaps stay
-  real on testnet. The log says when it is on.
+  real on testnet, and the paper book fills at the replayed (real, historical) price. The log says
+  when it is on.
+- **Demo pace keeps one active trader** (acts on a 0.8% move, thinks often) so trades happen within
+  minutes; the nursery's champions are patient, because trading costs fees and holding usually wins.
 - **Custody.** The engine holds the agents' and the treasury's keys; the owner's approval in the app
   reaches the engine, which signs the schedule. A hackathon shortcut.
 - **Bloxchain cannot run on Hedera.** Creating a governed account needs ~16.5M gas and Hedera caps a
