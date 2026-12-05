@@ -186,12 +186,12 @@ export class Engine {
   }
 
   /** the owner changes a law (recorded; mirrored to ColonyLaws on Sepolia when governance is set up) */
-  async setLaw(key: string, value: number, by = "owner") {
+  async setLaw(key: string, value: number, by = "owner", proof: { tx?: string; link?: string; chain?: string } = {}) {
     if (!this.c || !(key in this.c.laws)) throw new Error(`no law called ${key}`);
     const before = (this.c.laws as any)[key];
     (this.c.laws as any)[key] = value;
     this.save();
-    await this.events.record("law", { key, from: before, to: value, by, status: "set" });
+    await this.events.record("law", { key, from: before, to: value, by, status: "set", ...proof });
   }
 
   /** an agent or the app proposes a law change: it waits for the owner */
@@ -241,7 +241,7 @@ export class Engine {
   private async decideLaw(id: string, ok: boolean) {
     if (!this.lawmaker) throw new Error("no such law proposal: sepolia governance is not set up");
     const p = await this.lawmaker.decide(id, ok);
-    if (ok) await this.setLaw(p.key, p.to, `${p.by}'s proposal, approved by the owner on Sepolia`);
+    if (ok) await this.setLaw(p.key, p.to, `${p.by}'s proposal, approved by the owner on Sepolia`, { tx: p.decideTx, link: `https://sepolia.etherscan.io/tx/${p.decideTx}`, chain: "sepolia" });
     this.save();
     return p;
   }

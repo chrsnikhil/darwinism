@@ -10,16 +10,15 @@ decision). In order of urgency.
   `0x07fdf5`) may be this event.
 - **Ask the organisers for a written OK** that the pre-event AR shell counts as disclosed
   boilerplate (draft message in the chat log; `PRE-EVENT.md` is the disclosure).
-- **Sepolia ETH for the colony's deployer:** `0x06fC33Fd76D4297b0648848EdF4EE2CeAc837EbC`. 0.02 is
-  plenty (gas is ~0.0004 gwei). Google Cloud's Web3 faucet or Alchemy's (it checks for a little
-  mainnet ETH; your Ledger has ~0.003). Then:
+- **Sepolia: done (5 Dec).** The Bloxchain account, ColonyLaws and the ENS names are live; the
+  engine records every birth, death and fitness score, names every newborn, and runs the law flow.
+  Checks and upkeep:
   ```bash
   cd colony
-  npx tsx scripts/sepolia-setup.ts --demo     # Bloxchain account + ColonyLaws + allowed/held/rejected links
-  npx tsx scripts/ens-setup.ts                # the colony's ENS name and the founders' subnames (see colony/src/sepolia/ens.ts)
+  npx tsx scripts/register.ts            # every life ColonyLaws holds
+  npx tsx scripts/sepolia-balances.ts    # ETH left on the owner, relayer and referee keys
+  npx tsx scripts/fund-relayer.ts 0.01   # top up the relayer (it pays gas for every relayed call)
   ```
-  Restart the engine afterwards; it picks up `data/sepolia.json` and records every birth, death and
-  fitness score on Sepolia from then on.
 - **An LLM for the agents' brains.** Your Anthropic key works but the account has no credit. Either
   add a few dollars of credit (the colony uses about $1-2 a day at low effort), or make a free Groq
   key and put `BRAIN=openai`, `LLM_BASE_URL=https://api.groq.com/openai/v1`, `LLM_API_KEY=...`,
@@ -33,7 +32,13 @@ decision). In order of urgency.
   Tailscale IP `100.71.192.6` with Tailscale on the phone), and the owner token (`OWNER_TOKEN` in
   `colony/.env`). iOS asks for Local Network permission the first time; allow it.
 - **Check every window once:** `python app/tools/design_review.py out/` with the app open (it pulls a
-  picture of each colony window over USB); the windows have never been drawn on a device yet.
+  picture of each colony window over USB).
+- **Moments to film on demand** (the app's debug port over USB, and the engine with the owner token):
+  `python -c "import sys; sys.path.insert(0,'app/tools'); import design_review as d; print(d.get('/fx?die=reader')[1])"`
+  plays a death and the rebirth out of its gravestone (on screen only);
+  `curl -X POST -H "Authorization: Bearer $OWNER_TOKEN" localhost:8790/demo/law/reader-da98` makes an
+  agent propose a rent cut on Sepolia (the "Change a law?" window opens; Approve or Deny);
+  "Make It Cheat" on an agent's card sends the two rejected attempts.
 - **Run the colony at demo pace** while recording:
   `REPLAY=1 DEMO_LAWS=1 TICK_SECONDS=60 node --import tsx src/main.ts`
 - **Make the public link** for outsiders and the web page: a Cloudflare quick tunnel
@@ -55,7 +60,7 @@ and run genesis again (a separate colony).
 
 Suggested order: boot -> the dish and the founders -> a decision bubble -> News Reader selling its
 signal (x402) -> an approval window, pinch Approve -> a birth -> a starving agent dies ->
-`POST /demo/rogue/<agent>`: two red "blocked" pills with Etherscan links -> the web page showing the
+"Make It Cheat": two red "blocked" pills with Etherscan links -> an agent proposes lower rent, pinch Approve on "Change a law?" -> the web page showing the
 same family tree live -> HashScan topic. Keep a separate 2-4 min cut for Bloxchain (allowed / held /
 rejected) and a 5-min cut for Hedera.
 
