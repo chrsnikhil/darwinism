@@ -109,15 +109,17 @@ private struct ColonyAgentRow: View {
     var body: some View {
         HStack(spacing: 10) {
             NBAvatar(code: agent.code, color: agent.tint, size: 36)
+            // the name and the book get their room first; the bar shrinks before they do
             VStack(alignment: .leading, spacing: 5) {
-                Text(agent.name).font(NB.font(16, .heavy)).foregroundStyle(t.ink).lineLimit(1)
+                Text(agent.name).font(NB.font(16, .heavy)).foregroundStyle(t.ink).lineLimit(1).minimumScaleFactor(0.8)
                 HStack(spacing: 6) {
-                    NBProgress(value: agent.health ?? energy, color: agent.tint, height: 10).frame(width: 66)
+                    NBProgress(value: agent.health ?? energy, color: agent.tint, height: 10).frame(minWidth: 24, maxWidth: 52)
                     Text(agent.wealth.map { "$\(Int($0.rounded()))" } ?? "\(hbarText(agent.energy)) HBAR")
-                        .font(NB.font(13, .bold)).foregroundStyle(t.ink).monospacedDigit().lineLimit(1)
+                        .font(NB.font(13, .bold)).foregroundStyle(t.ink).monospacedDigit().lineLimit(1).fixedSize()
                 }
             }
-            Spacer(minLength: 4)
+            .layoutPriority(1)
+            Spacer(minLength: 2)
             // under selection: its trading lead over just holding (what seasons and "outcompeted" read)
             let lead = agent.edge ?? agent.fitness
             Text(pctText(lead)).font(NB.font(14, .black)).foregroundStyle(t.ink).monospacedDigit().lineLimit(1)
