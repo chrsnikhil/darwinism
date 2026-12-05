@@ -17,7 +17,7 @@ import { dnaHash, dnaString, type Genes, type Species } from "./genome.ts";
 import { Keystore, Store, alive, newColony, type Agent, type Colony, type LawProposal } from "./colony/state.ts";
 import { birth } from "./colony/lifecycle.ts";
 import { tick, approve, deny, toUsd, type News, type TickReport } from "./colony/tick.ts";
-import type { Laws } from "./colony/laws.ts";
+import { DEFAULT_LAWS, type Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
 import { creditPaper, paperScore } from "./colony/paper.ts";
 import { quote, SAUCER } from "./hedera/saucer.ts";
@@ -60,6 +60,8 @@ export class Engine {
     this.store = new Store(dataDir);
     this.keys = new Keystore(path.join(dataDir, "keys.json"));
     this.c = this.store.load();
+    // a colony saved before a law existed gets that law's default
+    if (this.c) this.c.laws = { ...DEFAULT_LAWS, ...this.c.laws };
   }
 
   async init() {
