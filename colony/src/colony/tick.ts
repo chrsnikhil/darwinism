@@ -5,6 +5,7 @@ import type { LLM } from "../llm.ts";
 import type { Candle } from "../market/prices.ts";
 import { alive, type Agent, type Approval, type Colony } from "./state.ts";
 import { birth, death, energyOf, metabolize, type LifeDeps } from "./lifecycle.ts";
+import { fillPaper, openPaper, paperScore } from "./paper.ts";
 
 export type News = { score: number; why: string };
 
@@ -19,6 +20,10 @@ export type TickDeps = LifeDeps & {
   news: News;
   /** ticks that make one "colony day" for thinkRate (demo time runs faster than real time) */
   dayTicks?: number;
+  /** testnet: the treasury gives an agent its swap gas back (the paper book charges the real cost) */
+  refundGas?: boolean;
+  /** demo pace: the colony keeps one active trader (it acts on a 0.8% move) */
+  activeTrader?: boolean;
   /** pay News Reader for its signal over x402; returns whether the payment settled */
   buySignal?: (buyer: Agent) => Promise<{ paid: boolean; from?: string; tx?: string; price?: number }>;
 };
@@ -52,6 +57,7 @@ export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
 /** one agent's turn: forage, pay rent, maybe think, maybe trade */
 async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starving: Set<string>, r: TickReport) {
   {
+    if (d.price > 0) a.paper ??= openPaper(d.price);
     await forage(c, d, a);
     const thinks = d.rng() < Math.min(1, a.genes.thinkRate / (d.dayTicks ?? 30));
     if (!(await metabolize(c, d, a, thinks ? 1 : 0))) {
@@ -88,8 +94,9 @@ async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starvin
         return;
       }
       const res = await d.chain.swap(a.id, "USDC", usdc);
-      await recordTrade(c, d, a, "USDC", usdc, res);
+      await recordTrade(c, d, a, "USDC", usdc, res, res.ok ? paperFill(d, a, "USDC", dec.size, res.fee) : undefined);
       if (res.ok) {
+        await gasBack(c, d, a, res.fee);
         const got = res.out;
         a.entryPrice = a.entryPrice && b.hbar > RESERVE ? (a.entryPrice * (b.hbar - RESERVE) + d.price * got) / (b.hbar - RESERVE + got) : d.price;
         a.entryAt ??= Math.floor(Date.now() / 1000);
@@ -100,8 +107,9 @@ async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starvin
       const hbar = Math.min(b.hbar - RESERVE, b.hbar * dec.size);
       if (hbar <= 0.1) return;
       const res = await d.chain.swap(a.id, "HBAR", hbar);
-      await recordTrade(c, d, a, "HBAR", hbar, res);
+      await recordTrade(c, d, a, "HBAR", hbar, res, res.ok ? paperFill(d, a, "HBAR", hbar / b.hbar, res.fee) : undefined);
       if (res.ok) {
+        await gasBack(c, d, a, res.fee);
         r.traded.push(a.name);
         if (a.entryPrice) {
           const pnl = (d.price / a.entryPrice - 1) * 100;
@@ -145,10 +153,23 @@ async function forage(c: Colony, d: TickDeps, a: Agent) {
   await recordTrade(c, d, a, "USDC", usdc, { ...res, via: "colony bank" } as any);
 }
 
-async function recordTrade(c: Colony, d: TickDeps, a: Agent, from: "HBAR" | "USDC", amount: number, res: { ok: boolean; out: number; tx?: string; fee?: number; error?: string }) {
+async function recordTrade(c: Colony, d: TickDeps, a: Agent, from: "HBAR" | "USDC", amount: number, res: { ok: boolean; out: number; tx?: string; fee?: number; error?: string }, paper?: object) {
   a.books.trades += res.ok ? 1 : 0;
   a.books.tradeFees += res.fee ?? 0;
-  await d.events.record("trade", { agent: a.name, account: a.id, from, to: from === "HBAR" ? "USDC" : "HBAR", amount: +amount.toFixed(6), out: +res.out.toFixed(6), ok: res.ok, tx: res.tx, fee: res.fee, error: res.error, price: d.price, via: (res as any).via ?? "SaucerSwap" });
+  await d.events.record("trade", { agent: a.name, account: a.id, from, to: from === "HBAR" ? "USDC" : "HBAR", amount: +amount.toFixed(6), out: +res.out.toFixed(6), ok: res.ok, tx: res.tx, fee: res.fee, error: res.error, price: d.price, via: (res as any).via ?? "SaucerSwap", paper });
+}
+
+/** the same trade on the agent's paper book, at the real price its decision saw (colony/paper.ts) */
+function paperFill(d: TickDeps, a: Agent, from: "HBAR" | "USDC", fraction: number, gasHbar = 0) {
+  if (!a.paper || !(d.price > 0)) return undefined;
+  const f = fillPaper(a.paper, from, fraction, d.price, gasHbar);
+  return { in: +f.spent.toFixed(4), out: +f.got.toFixed(4), gas: +f.gas.toFixed(4), ...paperScore(a.paper, d.price) };
+}
+
+/** testnet: the treasury gives the swap's gas back, so a 20-HBAR testnet agent doesn't starve on gas a $1,000 one would not notice */
+async function gasBack(c: Colony, d: TickDeps, a: Agent, fee?: number) {
+  if (!d.refundGas || !fee || fee <= 0) return;
+  await d.chain.send(c.treasury.id, a.id, +fee.toFixed(8), `gas back ${a.name}`).catch(() => {});
 }
 
 /** a painful loss becomes a lesson every agent reads from now on */
@@ -277,10 +298,18 @@ export async function referee(c: Colony, d: TickDeps, starving: Set<string>, r: 
     if (!child) break;
     r.born.push(child.name);
   }
+  // demo pace: one agent that trades often (it acts on a 0.8% move and thinks often), so trades
+  // happen within minutes; the rest keep the nursery's patient genes
+  if (d.activeTrader && c.nursery && alive(c).length < c.laws.maxPop && !alive(c).some((a) => a.genes.trigger <= 1)) {
+    const g = c.nursery.champion;
+    const genes = { ...g, trigger: 0.8, size: Math.max(g.size, 0.3), thinkRate: Math.max(g.thinkRate, 10) };
+    const child = await birth(c, d, { genes, species: "swapper", reason: "an active trader from the nursery (demo pace)" });
+    if (child) r.born.push(child.name);
+  }
   if (c.tick % 5 === 0) {
     await d.events.record("books", {
       price: d.price,
-      agents: alive(c).map((a) => ({ agent: a.name, account: a.id, energy: a.energy, fitness: a.fitness, rent: +a.books.rentPaid.toFixed(4), thoughts: a.books.thoughts, trades: a.books.trades, sales: a.books.sales, dna: dnaString(a.genes) })),
+      agents: alive(c).map((a) => ({ agent: a.name, account: a.id, energy: a.energy, fitness: a.fitness, rent: +a.books.rentPaid.toFixed(4), thoughts: a.books.thoughts, trades: a.books.trades, sales: a.books.sales, dna: dnaString(a.genes), paper: a.paper && d.price > 0 ? paperScore(a.paper, d.price) : undefined })),
     });
   }
 }

@@ -449,16 +449,19 @@ struct ColonyCardView: View {
 
     // Books: what it has, and where its energy went
     private func booksPane(_ a: ColonyAgent, _ s: ColonyState) -> some View {
-        FactCard(facts: [
+        // the paper book: its trades at real prices, on $1,000 of paper money (colony/paper.ts)
+        let paper = a.paper["usd"].map { "$" + String(format: "%.2f", $0) + ", " + pctText(a.paper["pnl"] ?? 0) } ?? "no trades yet"
+        return FactCard(facts: [
             ("Energy", "\(hbarText(a.energy)) HBAR"),
             ("Fitness", pctText(a.fitness)),
-            ("Born with", "\(hbarText(a.book("born"))) HBAR"),
             ("Rent paid", "\(hbarText(a.book("rentPaid"))) HBAR"),
             ("Thoughts", "\(Int(a.book("thoughts"))), \(hbarText(a.book("thinkPaid"))) HBAR"),
             ("Trades", "\(Int(a.book("trades"))), fees \(hbarText(a.book("tradeFees")))"),
+            ("Paper book", paper),
+            ("vs holding", a.paper["vsHold"].map { pctText($0, digits: 2) } ?? "-"),
             ("Signal sales", "\(hbarText(a.book("sales"))) HBAR"),
             ("Data bought", "\(hbarText(a.book("dataPaid"))) HBAR"),
-        ], height: 35)
+        ], height: 31)
     }
 
     // Thinking: its last decision, who made it (the LLM or the genes alone), and why

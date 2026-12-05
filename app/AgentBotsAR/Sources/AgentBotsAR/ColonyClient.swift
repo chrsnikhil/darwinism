@@ -145,6 +145,8 @@ struct ColonyAgent: Decodable, Equatable, Identifiable {
     var books: [String: Double]
     var last: ColonyDecision?
     var ens: String?
+    /// its trading at real prices: the paper book's worth in USD, its growth, and its lead over just holding
+    var paper: [String: Double]
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: AnyKey.self)
@@ -168,6 +170,7 @@ struct ColonyAgent: Decodable, Equatable, Identifiable {
         fitness = c.num("fitness") ?? 0
         last = try? c.decodeIfPresent(ColonyDecision.self, forKey: AnyKey("last"))
         ens = c.str("ens")
+        paper = c.numbers("paperScore")
     }
 
     func book(_ k: String) -> Double { books[k] ?? 0 }

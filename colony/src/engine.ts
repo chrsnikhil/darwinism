@@ -19,6 +19,7 @@ import { birth } from "./colony/lifecycle.ts";
 import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
 import type { Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
+import { paperScore } from "./colony/paper.ts";
 import { quote, SAUCER } from "./hedera/saucer.ts";
 
 export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
@@ -126,6 +127,7 @@ export class Engine {
     return {
       chain: this.chain, events: this.events, rng: this.r, llm: this.llm,
       candles: this.candles, price: this.price, venue: this.venue || this.price, news: this.news, dayTicks: 30,
+      refundGas: cfg.NETWORK === "testnet", activeTrader: process.env.DEMO_LAWS === "1" && process.env.ACTIVE_TRADER !== "0",
       buySignal: (a: Agent) => this.buySignal(a),
     };
   }
@@ -290,7 +292,7 @@ export class Engine {
       venue: this.venue,
       news: this.news,
       brain: this.llm?.name ?? "genes",
-      agents: c.agents.map((a) => ({ ...a, ...this.ensSummary()[a.name], alive: !a.died })),
+      agents: c.agents.map((a) => ({ ...a, ...this.ensSummary()[a.name], alive: !a.died, paperScore: a.paper && this.price > 0 ? paperScore(a.paper, this.price) : undefined })),
       // a law change waits for the owner like a capital request does (the app shows both in one window)
       approvals: [...c.approvals.slice(-30), ...(c.lawProposals ?? []).slice(-10).map((p) => ({
         id: p.id, agent: p.by, action: "law", hbarValue: 0, stake: 0, yes: [], no: [], status: p.status, createdAt: p.createdAt,

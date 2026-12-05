@@ -151,3 +151,37 @@ test("an agent with no HBAR for fees eats through the colony bank instead of dea
   assert.ok(chain.hbar.get(a.id)! > 1, "it can pay fees again");
   assert.ok(!a.died);
 });
+
+test("a trade is also filled on the agent's paper book at the real price, and testnet gas comes back", async () => {
+  const { chain, c, d } = await setup({ usdc: 0.2 });
+  d.refundGas = true;
+  const a = alive(c)[0];
+  const sends: [string, string, number, string?][] = [];
+  const send = chain.send.bind(chain);
+  chain.send = async (from, to, v, memo) => { sends.push([from, to, v, memo]); return send(from, to, v, memo); };
+  await tick(c, d);
+  const t = chain.messages.find((m) => m.msg.kind === "trade")!.msg;
+  assert.equal(t.ok, true);
+  // the paper book opened at the decision's price and bought HBAR with its paper dollars
+  assert.ok(a.paper, "a paper book");
+  assert.equal(a.paper!.startPrice, 0.05);
+  assert.equal(a.paper!.trades, 1);
+  assert.ok(a.paper!.hbar > a.paper!.holdHbar, "it bought HBAR on paper");
+  assert.equal(t.paper.trades, 1);
+  assert.equal(t.paper.gas, 0.01);
+  // the treasury paid the swap's gas back
+  assert.deepEqual(sends.filter((x) => x[3]?.startsWith("gas back")), [["0.0.1", a.id, 0.01, `gas back ${a.name}`]]);
+});
+
+test("at demo pace the colony keeps one active trader", async () => {
+  const { c, d } = await setup({ genes: [eager({ trigger: 3 }), eager({ trigger: 3 }), eager({ trigger: 3 })] });
+  c.nursery = { ranAt: "t", champion: eager({ trigger: 2.5, size: 0.1, thinkRate: 6 }), dna: "abcd", unseenFitness: 0, curve: [] };
+  d.activeTrader = true;
+  await tick(c, d);
+  const traders = alive(c).filter((a) => a.genes.trigger <= 1);
+  assert.equal(traders.length, 1);
+  assert.equal(traders[0].genes.trigger, 0.8);
+  assert.ok(traders[0].genes.size >= 0.3 && traders[0].genes.thinkRate >= 10);
+  await tick(c, d);
+  assert.equal(alive(c).filter((a) => a.genes.trigger <= 1).length, 1, "only one");
+});

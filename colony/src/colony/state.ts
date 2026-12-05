@@ -36,6 +36,8 @@ export type Agent = {
   entryPrice?: number;
   entryAt?: number;
   books: Books;
+  /** its trading at real prices (colony/paper.ts) */
+  paper?: import("./paper.ts").PaperBook;
   energy?: number;
   fitness?: number;
   last?: { action: string; reason: string; by: string; at: string };
