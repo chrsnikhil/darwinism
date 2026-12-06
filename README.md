@@ -325,8 +325,3 @@ npx tsx scripts/receipts.ts                  # every receipt from the colony's o
   side; Hedera's own allowances and schedules guard the money.
 - **Bloxchain's guard does not see amounts.** Amount limits come from the Hedera allowance.
 
-## Disclosure
-
-Built with Claude Code (Anthropic) as a pair-programmer, under Chris's direction; Claude is also one of the brains an agent can use.
-
-The AR app shell in `app/` was prototyped just before the event (30 Nov - 1 Dec 2026); the agents, the evolution, every sponsor integration and the colony windows were built during it.
