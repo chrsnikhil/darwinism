@@ -23,6 +23,7 @@ FILM_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__
 # a light denoise (afftdn at nf=-45, nr=8 keeps quiet harmonics and word tails), gentle compression
 FILTERS = "highpass=f=80,afftdn=nr=8:nf=-45,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80"
 FADE = 0.05
+MAX_LEAD = 0.15   # speech that starts this much before the picture is kept (the reader came in a hair early)
 LIMIT = 240.0
 
 
@@ -62,11 +63,27 @@ def clean(path):
     return np.concatenate([y[d:], np.zeros(d, np.float32)]) if d else y
 
 
+def onset_lead(y, o, sr=SR):
+    """seconds of speech just before sample `o` (the picture's start), up to MAX_LEAD: 10 ms frames walked back
+    while they stay 10 dB above the take's noise floor"""
+    frame = sr // 100
+    db = lambda a: 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-12)
+    frames = [db(y[k:k + frame]) for k in range(0, max(0, len(y) - frame), frame)]
+    if not frames:
+        return 0.0
+    threshold = max(float(np.percentile(frames, 10)) + 10, -60)
+    n = 0
+    while n < round(MAX_LEAD * 100) and o - (n + 1) * frame >= 0 and db(y[o - (n + 1) * frame:o - n * frame]) > threshold:
+        n += 1
+    return n * frame / sr
+
+
 def build_track(segments, kept, takes_dir, sr=SR, process=clean):
-    """(the voice track for the whole film, report) — report lists ids under missing, silent, clipped, moved"""
+    """(the voice track for the whole film, report) — report lists ids under missing, silent, clipped, moved,
+    and early (speech that began just before the picture, kept)"""
     end = max(s["start"] + s["secs"] for s in segments)
     track = np.zeros(math.ceil(end * sr) + sr, np.float32)
-    report = {"missing": [], "silent": [], "clipped": [], "moved": []}
+    report = {"missing": [], "silent": [], "clipped": [], "moved": [], "early": []}
     for s in segments:
         n = kept.get(s["id"])
         wav = os.path.join(takes_dir, s["id"], f"{n}.wav")
@@ -82,11 +99,19 @@ def build_track(segments, kept, takes_dir, sr=SR, process=clean):
             report["silent"].append(s["id"])
         elif peak >= 10 ** (-0.5 / 20):
             report["clipped"].append(s["id"])
-        x = process(wav)[round(meta["offset"] * sr):][:round(s["secs"] * sr)].copy()
+        y = process(wav)
+        o = round(meta["offset"] * sr)
+        lead = onset_lead(y, o, sr)
+        if lead:
+            report["early"].append(s["id"])
+        x = y[o - round(lead * sr):][:round((s["secs"] + lead) * sr)].copy()
         k = min(len(x), round(FADE * sr))
         if k:
             x[-k:] *= np.linspace(1, 0, k, dtype=np.float32)
-        at = round(s["start"] * sr)
+        if lead:
+            f = min(len(x), round(0.01 * sr))
+            x[:f] *= np.linspace(0, 1, f, dtype=np.float32)
+        at = round((s["start"] - lead) * sr)
         track[at:at + len(x)] += x
     return track, report
 
@@ -120,7 +145,8 @@ def main():
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", film, "-i", norm, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "192k", "-t", f"{dur:.3f}", "-movflags", "+faststart", out], check=True)
     final = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], capture_output=True, text=True, check=True).stdout)
-    for k, label in (("missing", "no kept take"), ("silent", "silent"), ("clipped", "clipped"), ("moved", "recorded on other timings (re-record)")):
+    for k, label in (("missing", "no kept take"), ("silent", "silent"), ("clipped", "clipped"), ("moved", "recorded on other timings (re-record)"),
+                     ("early", "started just before the picture (onset kept)")):
         if report[k]:
             print(f"{label}: {', '.join(report[k])}")
     print(f"{os.path.relpath(out, FILM_DIR)}: {int(final // 60)}:{final % 60:04.1f}, {len(segments) - len(report['missing'])} of {len(segments)} lines")

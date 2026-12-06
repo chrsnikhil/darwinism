@@ -103,3 +103,13 @@ def test_clean_keeps_the_length(tmp_path):
     out = vo_mix.clean(p)
     assert out.dtype == np.float32
     assert abs(len(out) - SR) < 100
+
+
+def test_speech_that_starts_just_before_the_picture_is_kept(tmp_path):
+    # the reader starts 60 ms before the picture: the word's onset must not be cut
+    take(tmp_path, "a", 1, tone(2.6, 0.3 - 0.06, 1.0), {"start": 1.0, "secs": 2.0, "offset": 0.3, "peak": -6})
+    track, report = build(tmp_path, {"a": 1})
+    assert np.abs(track[int(0.95 * SR):int(0.97 * SR)]).max() > 0.2
+    assert report["early"] == ["a"]
+    assert np.abs(track[:int(0.9 * SR)]).max() == 0
+
