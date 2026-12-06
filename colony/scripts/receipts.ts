@@ -30,7 +30,9 @@ for (;;) {
 const by = (k: string) => all.filter((m) => m.body.kind === k);
 const trades = by("trade"), sales = by("sale"), births = by("birth"), deaths = by("death"), approvals = by("approval"), antibodies = by("antibody"), decisions = by("decision");
 const okTrades = trades.filter((t) => t.body.ok);
-const bank = trades.filter((t) => t.body.via === "colony bank"), swaps = trades.filter((t) => t.body.via !== "colony bank");
+const bank = trades.filter((t) => t.body.via === "colony bank");
+const paperOnly = trades.filter((t) => t.body.via === "paper only");
+const swaps = trades.filter((t) => t.body.via !== "colony bank" && t.body.via !== "paper only");
 const laws = by("law"), blocked = by("blocked"), names = by("name");
 const etherscan = (h?: string) => (h ? `[${h.slice(0, 10)}...](https://sepolia.etherscan.io/tx/${h})` : "");
 // the names the setup script gave (before the engine named newborns itself) are in data/ens.json
@@ -48,6 +50,7 @@ lines.push(`Read from HCS topic [${topic}](${scan}/topic/${topic}) on ${network}
 lines.push(`| What | Count |`, `|---|---|`);
 lines.push(`| Decisions (by the LLM / by the genes) | ${decisions.length} (${decisions.filter((d) => d.body.by === "llm").length} / ${decisions.filter((d) => d.body.by === "genes").length}) |`);
 lines.push(`| Swaps on SaucerSwap (succeeded / attempted) | ${swaps.filter((t) => t.body.ok).length} / ${swaps.length} |`);
+lines.push(`| Paper-only trades (long evolution studies; no testnet swap sent) | ${paperOnly.length} |`);
 lines.push(`| Meals from the colony bank (USDC for HBAR, treasury pays the fee) | ${bank.filter((t) => t.body.ok).length} |`);
 lines.push(`| x402 signal sales (to outsiders) | ${sales.length} (${sales.filter((s) => s.body.outsider).length}) |`);
 lines.push(`| Births / deaths | ${births.length} / ${deaths.length} |`);

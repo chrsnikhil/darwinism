@@ -19,7 +19,7 @@ with open("data/race.jsonl", "a", encoding="utf-8") as out:
                 "dead": sum(1 for a in s["agents"] if not a.get("alive")),
                 "agents": [{
                     "name": a["name"], "gen": a.get("gen", 0), "parents": a.get("parents", []), "wealth": a.get("wealth"),
-                    "edge": a.get("edge"), "health": a.get("health"), "trades": (a.get("paper") or {}).get("trades", 0),
+                    "edge": a.get("edge"), "season": a.get("seasonEdge"), "health": a.get("health"), "trades": (a.get("paper") or {}).get("trades", 0),
                     "genes": {k: round(a["genes"][k], 3) for k in keep if k in a["genes"]},
                 } for a in living],
             }
