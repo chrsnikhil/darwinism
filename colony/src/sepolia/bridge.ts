@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createPublicClient, createWalletClient, http, parseEther, type Address, type Hex } from "viem";
+import { createPublicClient, createWalletClient, http, parseEther, parseEventLogs, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
 import official from "@bloxchain/contracts/official-deployed-addresses.json" with { type: "json" };
@@ -8,9 +8,11 @@ import { cfg } from "../config.ts";
 import { Governance, type Actor } from "./governance.ts";
 import type { Events, ColonyEvent } from "../events.ts";
 import type { Agent, Colony, LawProposal } from "../colony/state.ts";
+import type { Fitness, Gate, GateAnswer } from "../colony/lifecycle.ts";
 import type { Keystore } from "../colony/state.ts";
 
 const ETHERSCAN = "https://sepolia.etherscan.io";
+const V2_ABI = (JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../../contracts/ColonyLawsV2.json"), "utf8")) as { abi: any[] }).abi;
 
 /**
  * The colony's Sepolia side, driven by its own events: births and deaths go into ColonyLaws through
@@ -22,6 +24,8 @@ export class SepoliaSide {
   private queue: Promise<unknown> = Promise.resolve();
   /** names the register (ColonyLaws) is known to hold */
   private known = new Set<string>();
+  /** ColonyLaws v2 (LAWS_V2=1, after scripts/laws-v2.ts setup): the register that decides births and deaths */
+  v2?: Address;
   constructor(readonly gov: Governance, private events: Events, private keys: Keystore, private getColony: () => Colony | null) {}
 
   static load(events: Events, keys: Keystore, getColony: () => Colony | null): SepoliaSide | null {
@@ -39,6 +43,8 @@ export class SepoliaSide {
     const c = (official as any).catalog.contracts;
     const gov = new Governance(pc as any, sepolia, actor(cfg.SEPOLIA_KEY), actor(env("SEPOLIA_RELAYER_KEY")!), actor(env("SEPOLIA_REFEREE_KEY")!), { guard: c.GuardControllerDefinitions.address, rbac: c.RuntimeRBACDefinitions.address }, { account: s.colonyAccount, laws: s.laws });
     const side = new SepoliaSide(gov, events, keys, getColony);
+    const v2 = path.join(cfg.DATA_DIR, "laws-v2.json");
+    if (process.env.LAWS_V2 === "1" && fs.existsSync(v2)) side.v2 = JSON.parse(fs.readFileSync(v2, "utf8")).address;
     events.on("event", (e: ColonyEvent) => side.onEvent(e));
     return side;
   }
@@ -162,13 +168,52 @@ export class SepoliaSide {
     if (!r.ok) throw new Error(`its birth could not be recorded: ${r.error ?? r.inner}`);
   }
 
+  /**
+   * The engine's question to ColonyLaws v2, one call at a time with everything else the relayer sends.
+   * The referee reports the numbers the engine judged on, then asks; v2 answers by its own rules.
+   */
+  gate(): Gate {
+    const v2 = this.v2!;
+    const m6 = (x: number) => BigInt(Math.round(x * 1e6));
+    const answer = (r: Awaited<ReturnType<Governance["recordTo"]>>, rule?: string): GateAnswer => ({
+      ok: r.ok, rule,
+      error: r.ok ? undefined : r.failure ? `${r.failure.errorName}(${Object.values(r.failure.args ?? {}).map(String).join(", ")})` : (r.error ?? r.inner),
+      link: r.hash ? `${ETHERSCAN}/tx/${r.hash}` : undefined,
+    });
+    const report = (name: string, n: Fitness) => this.gov.recordTo(v2, V2_ABI, "recordFitness", [name, m6(n.edge), m6(n.book), m6(n.energy)]);
+    const unreachable = (e: unknown): GateAnswer => ({ ok: false, error: `Sepolia did not answer: ${(e as Error).message.slice(0, 120)}` });
+    return {
+      birth: (name, dna, parent) => this.serial(async () => {
+        if (parent) {
+          const f = await report(parent.name, parent.n);
+          if (!f.ok) return answer(f);
+        }
+        return answer(await this.gov.recordTo(v2, V2_ABI, "recordBirth", [name, dna, parent?.name ?? "", ""]));
+      }).catch(unreachable),
+      death: (name, cause, n, peers) => this.serial(async () => {
+        for (const p of peers ?? []) await report(p.name, p.n);
+        const f = await report(name, n);
+        if (!f.ok) return answer(f);
+        const r = await this.gov.recordTo(v2, V2_ABI, "recordDeath", [name, cause]);
+        const rule = r.ok ? (parseEventLogs({ abi: V2_ABI, logs: r.logs ?? [], eventName: "Death" })[0] as any)?.args?.rule : undefined;
+        return answer(r, rule);
+      }).catch(unreachable),
+    };
+  }
+
+  /** an agent born under v2: its life is in v2's register, not v1's */
+  private underV2(agent: string) {
+    return !!this.v2 && !!this.getColony()?.agents.find((x) => x.name === agent)?.v2;
+  }
+
   onEvent(e: ColonyEvent) {
     if (e.kind === "birth") {
       const agent = String(e.agent);
+      if (this.underV2(agent)) return;
       void this.run(`birth ${agent}`, () => this.born(agent, String(e.dna ?? ""), String((e.parents as string[] | undefined)?.[0] ?? ""), String(e.account ?? "")));
     } else if (e.kind === "death") {
       const agent = String(e.agent);
-      void this.run(`death ${agent}`, async () => {
+      if (!this.underV2(agent)) void this.run(`death ${agent}`, async () => {
         await this.ensureKnown(agent);
         return this.gov.record("recordDeath", [agent, String(e.cause ?? "")]);
       });
@@ -181,7 +226,7 @@ export class SepoliaSide {
       });
     } else if (e.kind === "books") {
       for (const a of (e.agents as { agent: string; fitness?: number }[]) ?? []) {
-        if (typeof a.fitness === "number") void this.run(`fitness ${a.agent}`, async () => {
+        if (typeof a.fitness === "number" && !this.underV2(a.agent)) void this.run(`fitness ${a.agent}`, async () => {
           await this.ensureKnown(a.agent);
           return this.gov.record("recordFitness", [a.agent, BigInt(Math.round(a.fitness! * 1e6))]);
         });

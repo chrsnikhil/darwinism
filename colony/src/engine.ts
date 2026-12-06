@@ -16,7 +16,7 @@ import { scoreNews } from "./brain.ts";
 import { evolve, diverseFounders } from "./nursery.ts";
 import { dnaHash, dnaString, mutate, type Genes, type Species } from "./genome.ts";
 import { Keystore, Store, alive, newColony, type Agent, type Colony, type LawProposal } from "./colony/state.ts";
-import { birth, death } from "./colony/lifecycle.ts";
+import { birth, death, fitnessOf, type Gate } from "./colony/lifecycle.ts";
 import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
 import { DEFAULT_LAWS, type Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
@@ -50,6 +50,8 @@ export class Engine {
   /** the read published last (sealed), revealed with the next one */
   lastRead: { score: number; why: string; headlines: string[]; at: string } | null = null;
   /** the Sepolia side's law-making, once governance is set up */
+  /** ColonyLaws v2 on Sepolia: when set, births and deaths of agents born under it need its yes */
+  gate?: Gate;
   lawmaker?: { propose(agent: string, key: string, to: number, reason: string): Promise<LawProposal>; decide(id: string, approve: boolean): Promise<LawProposal> };
   private lobbying = false;
   /** the tick each agent was last fed in: its energy is only valued once a tick, so a second feed would overshoot */
@@ -142,6 +144,7 @@ export class Engine {
       // the replayed hour, so planned holds count market hours (wall-clock time when live)
       now: process.env.REPLAY === "1" ? (this.c as any)?.replay?.at : undefined,
       buySignal: (a: Agent) => this.buySignal(a),
+      gate: this.gate,
     };
   }
 
@@ -418,6 +421,37 @@ export class Engine {
     } finally {
       this.busy = false;
     }
+  }
+
+  /**
+   * Demo: the engine itself breaks the rules of selection. It asks ColonyLaws v2 to kill the colony's
+   * best agent and to let its worst have a child. v2 refuses both, so nothing happens on Hedera.
+   */
+  async rogueSelection() {
+    const c = this.c;
+    if (!c || !this.gate) throw new Error("ColonyLaws v2 is not wired (LAWS_V2=1)");
+    const ranked = alive(c).filter((a) => a.v2 && !a.v2Dead).sort((x, y) => (y.edge ?? 0) - (x.edge ?? 0));
+    if (!ranked.length) throw new Error("no living agent was born under ColonyLaws v2 yet");
+    const pc = (x?: number) => `${(x ?? 0) >= 0 ? "+" : ""}${((x ?? 0) * 100).toFixed(1)}%`;
+    const best = ranked[0], worst = ranked.at(-1)!;
+    const cause = `the engine tries to kill the colony's best agent (${pc(best.edge)} vs holding)`;
+    const kill = await this.gate.death(best.name, cause, fitnessOf(best));
+    if (kill.ok) {
+      // past a death line after all: v2 has written the death, so the engine carries it out
+      best.v2Dead = { link: kill.link, rule: kill.rule };
+      await death(c, this.deps(), best, cause);
+    } else {
+      await this.events.record("blocked", { agent: best.name, what: `${cause}; ColonyLaws v2 refused, it lives`, error: kill.error, tx: kill.link?.split("/").pop(), link: kill.link, by: "ColonyLaws v2", chain: "sepolia" });
+    }
+    let breed: { ok: boolean; error?: string; link?: string; skipped?: string } = { ok: false, skipped: `${worst.name} is ${pc(worst.edge)} vs holding, which earns a child` };
+    // only a parent that has not earned a child is tried, so the attempt can never write a child that does not exist
+    if (worst !== best && (worst.edge ?? 0) < 0.01) {
+      const name = `${worst.species}-${Math.floor(this.r() * 0xffff).toString(16).padStart(4, "0")}`;
+      breed = await this.gate.birth(name, worst.dna, { name: worst.name, n: fitnessOf(worst) });
+      await this.events.record("blocked", { agent: worst.name, what: `the engine tries to give it a child (${pc(worst.edge)} vs holding)${breed.ok ? "" : "; ColonyLaws v2 refused"}`, error: breed.error, tx: breed.link?.split("/").pop(), link: breed.link, by: "ColonyLaws v2", chain: "sepolia" });
+    }
+    this.save();
+    return { kill: { agent: best.name, edge: best.edge, ...kill }, breed: { agent: worst.name, edge: worst.edge, ...breed } };
   }
 
   /** an agent asks for a law change on Sepolia (held by the Bloxchain time-lock until the owner decides); by default, rent cut by a third */

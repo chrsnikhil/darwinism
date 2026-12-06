@@ -1,0 +1,103 @@
+{
+  "topic": "0.0.11729817",
+  "since": "2026-12-06T15:40:00Z",
+  "rows": [
+    {
+      "seq": 10524,
+      "at": "2026-12-06T15:45:35.045Z",
+      "kind": "birth",
+      "agent": "reader-307d",
+      "what": "a new season: the champion of the nursery",
+      "answer": "allowed",
+      "sepolia": "https://sepolia.etherscan.io/tx/0x3773ac01ef4e3d2c62c95aa19b32df301f1f19c51cd1a26bb9857c36b4954ce6",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10524"
+    },
+    {
+      "seq": 10525,
+      "at": "2026-12-06T15:45:57.802Z",
+      "kind": "birth",
+      "agent": "watcher-82f2",
+      "what": "a new season: the contrarian of the nursery",
+      "answer": "allowed",
+      "sepolia": "https://sepolia.etherscan.io/tx/0xbb8919899f70f7aa5eee3de56cb8e791dae19140a1ee36256527fa6dd18c8dce",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10525"
+    },
+    {
+      "seq": 10526,
+      "at": "2026-12-06T15:46:32.646Z",
+      "kind": "birth",
+      "agent": "swapper-2bf5",
+      "what": "a new season: the bold one of the nursery",
+      "answer": "allowed",
+      "sepolia": "https://sepolia.etherscan.io/tx/0xa7c68a1c100b15b12bc7fae9163e01c46ade2ee582dd8e36c8b6d93f7d738330",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10526"
+    },
+    {
+      "seq": 10527,
+      "at": "2026-12-06T15:46:46.057Z",
+      "kind": "birth",
+      "agent": "reader-fa13",
+      "what": "a new season: the champion of the nursery, a quicker variation",
+      "answer": "allowed",
+      "sepolia": "https://sepolia.etherscan.io/tx/0x7a569a22e4f0fda4efebdcff920f9e8f4173ee3c9009d699c0e3b64038e7a051",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10527"
+    },
+    {
+      "seq": 10529,
+      "at": "2026-12-06T15:47:08.431Z",
+      "kind": "birth",
+      "agent": "watcher-d902",
+      "what": "a new season: the contrarian of the nursery, a quicker variation",
+      "answer": "allowed",
+      "sepolia": "https://sepolia.etherscan.io/tx/0x21a556d4848569d77e60f99b059a49f43ae0ce2fe632f05c2f9cc5b34419d889",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10529"
+    },
+    {
+      "seq": 10544,
+      "at": "2026-12-06T15:50:56.072Z",
+      "kind": "birth",
+      "agent": "swapper-0e77",
+      "what": "a new season: a fresh strategy from the nursery",
+      "answer": "allowed",
+      "sepolia": "https://sepolia.etherscan.io/tx/0x359989df4428dc5c3e7fd79c1e6934dabd6c72b29f09310f4bee17bb04126643",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10544"
+    },
+    {
+      "seq": 10545,
+      "at": "2026-12-06T15:50:57.938Z",
+      "kind": "season",
+      "what": "begins",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10545"
+    },
+    {
+      "seq": 10556,
+      "at": "2026-12-06T15:52:56.281Z",
+      "kind": "death",
+      "agent": "watcher-d902",
+      "what": "could not pay rent",
+      "answer": "allowed, rule starved",
+      "sepolia": "https://sepolia.etherscan.io/tx/0x01956caa86cc4cb048f86664fea05461476cb33f366b3dbb9c83b69533e84c89",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10556"
+    },
+    {
+      "seq": 10599,
+      "at": "2026-12-06T15:58:02.586Z",
+      "kind": "blocked",
+      "agent": "reader-307d",
+      "what": "the engine tries to kill the colony's best agent (+0.0% vs holding); ColonyLaws v2 refused, it lives",
+      "answer": "refused: NotDying(reader-307d, 0, 1003420, 975347)",
+      "sepolia": "https://sepolia.etherscan.io/tx/0x185718a11a66578f4209c41c63c593e7523ddad73bbdc6358e0dfdd9c739f3f8",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10599"
+    },
+    {
+      "seq": 10603,
+      "at": "2026-12-06T15:58:40.796Z",
+      "kind": "blocked",
+      "agent": "reader-fa13",
+      "what": "the engine tries to give it a child (-0.5% vs holding); ColonyLaws v2 refused",
+      "answer": "refused: ParentUnfit(reader-fa13, -5355, 998050)",
+      "sepolia": "https://sepolia.etherscan.io/tx/0x9c488b9810aa1ca76aa2017d4f69429fa3dcabff65faefb98deda9865725b094",
+      "hcs": "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10603"
+    }
+  ]
+}

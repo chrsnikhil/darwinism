@@ -12,6 +12,7 @@ export type EngineLike = {
   signalPreview(): object;
   signal(): Promise<object>;
   rogue?(agent: string): Promise<unknown>;
+  rogueSelection?(): Promise<unknown>;
   agentProposesLaw?(agent: string, key?: string, to?: number): Promise<unknown>;
   feed?(agent: string): Promise<unknown>;
   freshSeason?(o: { agents?: number; dramatic?: boolean; fresh?: boolean }): Promise<unknown>;
@@ -146,6 +147,13 @@ export function createServer(engine: EngineLike, o: { paywall?: Paywall; onSale?
           return json(res, 200, await engine.agentProposesLaw(law[1], b.key ? String(b.key) : undefined, b.to !== undefined ? Number(b.to) : undefined));
         } catch (e) {
           return json(res, /no such|no law/.test((e as Error).message) ? 404 : 409, { error: (e as Error).message });
+        }
+      }
+      if (req.method === "POST" && p === "/demo/rogue-selection" && engine.rogueSelection) {
+        try {
+          return json(res, 200, await engine.rogueSelection());
+        } catch (e) {
+          return json(res, 409, { error: (e as Error).message });
         }
       }
       const rogue = p.match(/^\/demo\/rogue\/([\w-]+)$/);

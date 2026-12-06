@@ -4,7 +4,7 @@ import { dnaString, mutate, type Species } from "../genome.ts";
 import type { LLM } from "../llm.ts";
 import type { Candle } from "../market/prices.ts";
 import { alive, type Agent, type Approval, type Colony } from "./state.ts";
-import { birth, death, energyOf, metabolize, type LifeDeps } from "./lifecycle.ts";
+import { birth, death, energyOf, fitnessOf, metabolize, type Fitness, type LifeDeps } from "./lifecycle.ts";
 import { chargePaper, fillPaper, markPaper, openPaper, paperScore, PAPER_USD, seasonEdge, splitPaper, vitality } from "./paper.ts";
 import { DEFAULT_COSTS } from "../nursery.ts";
 
@@ -428,14 +428,15 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
       : v.growth < c.laws.dieAt ? `went broke (${pct(v.growth - 1)})`
       : v.edge < -c.laws.dieEdge ? `outcompeted (${pct(v.edge)} vs holding)`
       : null;
-    if (cause && await death(c, d, a, cause)) r.died.push(a.name);
+    // an agent that cannot pay its rent has nothing left to live on: that is what v2's starve line reads
+    if (cause && await death(c, d, a, cause, starving.has(a.id) ? { report: { energy: 0 } } : {})) r.died.push(a.name);
   }
   const season = Math.max(1, c.laws.season);
-  const breed = async (a: Agent, reason: string, mate?: Agent) => {
+  const breed = async (a: Agent, reason: string, mate?: Agent, report?: Partial<Fitness>) => {
     if (alive(c).length >= c.laws.maxPop || c.tick - a.bornTick < c.laws.grace || !a.paper) return;
     if (c.tick - ((a as any).lastBirthTick ?? -Infinity) < season) return; // one child a season
     if (paperScore(a.paper, d.price).usd < MIN_SPLIT * PAPER_USD) return; // too small to split into two livings
-    const child = await birth(c, d, { parent: a, mate, reason, bodyFromTreasury: true }).catch(bornFailed);
+    const child = await birth(c, d, { parent: a, mate, reason, bodyFromTreasury: true, report }).catch(bornFailed);
     if (!child) return;
     child.paper = splitPaper(a.paper, d.price);
     child.seasonMark = markPaper(child.paper, d.price);
@@ -474,14 +475,16 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
           .filter(({ a }) => a !== best.a && c.tick - a.bornTick >= Math.max(c.laws.grace, season))
           .sort((x, y) => x.s - y.s || (x.a.edge ?? 0) - (y.a.edge ?? 0) || (x.a.paper?.trades ?? 0) - (y.a.paper?.trades ?? 0) || x.a.bornTick - y.a.bornTick)[0];
         const why = `outcompeted: last of the season (${pct(worst?.s ?? 0)} this season, ${worst?.a.paper?.trades ?? 0} trades)`;
-        if (worst && await death(c, d, worst.a, why)) r.died.push(worst.a.name);
+        // v2 reads "the worst" from the reported numbers, so this season's leads are reported for all
+        const peers = scored.filter(({ a }) => a !== worst?.a && a.v2).map(({ a, s }) => ({ name: a.name, n: fitnessOf(a, { edge: s }) }));
+        if (worst && await death(c, d, worst.a, why, { report: { edge: worst.s }, peers })) r.died.push(worst.a.name);
       }
       // a child is only as good as its parents on average, so breed from skill, not luck: the winner
       // must be ahead of holding over its whole life too, and its genes mix with the season's
       // runner-up when that one also beat holding this season
       if ((best.a.edge ?? 0) > 0) {
         const runner = ranked.find((x) => x.a !== best.a && x.s > 0)?.a;
-        await breed(best.a, `${best.a.name} won the season, ${pct(best.s)} over holding this season${runner ? `; crossed with ${runner.name}, the runner-up` : ""}`, runner);
+        await breed(best.a, `${best.a.name} won the season, ${pct(best.s)} over holding this season${runner ? `; crossed with ${runner.name}, the runner-up` : ""}`, runner, { edge: best.s });
       }
     }
     // a season nobody won passes without a birth or a death. (Newcomers used to join, a variation on

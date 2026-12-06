@@ -10,8 +10,11 @@ import { createServer } from "./server.ts";
 import { makePaywall } from "./x402.ts";
 import { closeClients } from "./hedera/net.ts";
 import { SepoliaSide, wireFamily } from "./sepolia/bridge.ts";
+import fs from "node:fs";
 import { FamilyTree } from "./sepolia/family.ts";
 import { wireHederaIdentity } from "./hedera/identity.ts";
+
+const V2_LAWS_ABI = JSON.parse(fs.readFileSync(new URL("../contracts/ColonyLawsV2.json", import.meta.url), "utf8")).abi;
 
 const flag = (f: string) => process.argv.includes(f);
 
@@ -50,6 +53,16 @@ if (sepoliaSide) engine.lawmaker = { propose: (a, k, to, why) => sepoliaSide.pro
 if (sepoliaSide) {
   const onChain = await sepoliaSide.lawsOnChain(Object.keys(engine.c!.laws)).catch(() => ({} as Record<string, number>));
   for (const [k, v] of Object.entries(onChain)) if ((engine.c!.laws as any)[k] !== v) await engine.setLaw(k, v, "ColonyLaws on Sepolia");
+}
+// ColonyLaws v2 decides births and deaths (LAWS_V2=1): the engine asks it first, and its lines are the colony's
+if (sepoliaSide?.v2) {
+  engine.gate = sepoliaSide.gate();
+  const read = (k: string) => sepoliaSide.gov.pc.readContract({ address: sepoliaSide.v2!, abi: V2_LAWS_ABI, functionName: "law", args: [("0x" + Buffer.from(k).toString("hex").padEnd(64, "0")) as `0x${string}`] }) as Promise<bigint>;
+  for (const [k, scale] of [["dieEdge", 1e6], ["dieAt", 1e6], ["maxPop", 1]] as const) {
+    const v = Number(await read(k).catch(() => -1n)) / scale;
+    if (v >= 0 && (engine.c!.laws as any)[k] !== v) await engine.setLaw(k, v, "ColonyLaws v2 on Sepolia");
+  }
+  console.log(`ColonyLaws v2 decides births and deaths: ${sepoliaSide.v2}`);
 }
 console.log(sepoliaSide ? `sepolia governance: account ${sepoliaSide.gov.account}, laws ${sepoliaSide.gov.laws}` : "sepolia governance: not set up yet (scripts/sepolia-setup.ts)");
 

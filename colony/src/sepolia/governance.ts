@@ -235,6 +235,23 @@ export class Governance {
   }
 
   /**
+   * The referee writes into another register the account whitelists (ColonyLaws v2), signed and
+   * relayed like `record`. A refusal by the register mines as a success of the account, with the
+   * register's error as the inner call's result: `failure` carries it, decoded with the register's ABI.
+   */
+  async recordTo(target: Address, abi: any[], fn: string, args: unknown[]): Promise<Outcome & { failure?: { errorName?: string; args?: Record<string, unknown> }; logs?: any[] }> {
+    const sel = toFunctionSelector(abi.find((x) => x.type === "function" && x.name === fn));
+    const opType = (await this.gc().getFunctionSchema(sel)).operationType as Hex;
+    const p = encodeFunctionData({ abi, functionName: fn, args }).replace(/^0x[0-9a-f]{8}/, "0x") as Hex;
+    const m = await this.signNew(this.referee, { handler: GC.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, target, opType, execSel: sel, params: p, gasLimit: 1_500_000n });
+    const res: any = await this.gc().requestAndApproveExecution(m, { from: this.relayer.address, gas: this.relayerGas, simulationMode: "skip" } as any);
+    const r = await res.wait();
+    const inner = this.gc().readInnerOutcomes(r, { abi: [...(ALL_ERROR_ABI as any[]), ...abi.filter((x) => x.type === "error")] } as any);
+    const failed: any = inner.find((o: any) => o.statusName === "FAILED");
+    return { ok: r.status === "success" && !failed, hash: r.transactionHash, gas: r.gasUsed, inner: inner.map((o: any) => o.statusName).join("; "), failure: failed?.failure, logs: r.logs };
+  }
+
+  /**
    * An agent tries to write its own fitness. The agent signs the request itself; the account
    * rejects it on-chain (the agent role holds no right on recordFitness). Sent past the SDK's
    * pre-flight so the rejection is a mined, linkable transaction.

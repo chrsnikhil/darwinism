@@ -20,6 +20,10 @@ export type Books = {
 };
 
 export type Agent = {
+  /** born under ColonyLaws v2: its births and deaths are the contract's to allow */
+  v2?: boolean;
+  v2Refused?: { cause: string; tick: number };
+  v2Dead?: { link?: string; rule?: string };
   name: string;
   species: Species;
   genes: Genes;

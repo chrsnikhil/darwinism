@@ -58,7 +58,7 @@ Darwinism).
 | Decisions on HCS, each with its reason and who made it | **5,813** (the LLM made 889: vetoed 22, shrank 82) | [a veto](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/8449) |
 | Records written through the Bloxchain account | **130 births, 126 deaths, 1,908 fitness** | [the account](https://sepolia.etherscan.io/address/0xA91e3d83118352692290db5926191fB8ef62eE18) |
 | Law requests held on-chain, time-locked, until the owner answers | **7** (5 approved, 2 denied) | [request](https://sepolia.etherscan.io/tx/0x840d6cbce06574e8bc493ce4744b24e88a6588f3a2ad50ef29ce1bca38ac0695), [yes](https://sepolia.etherscan.io/tx/0x1603709d8472796c6f8e68721af499556b113f33801e223c1a2168f6464b0344), [no](https://sepolia.etherscan.io/tx/0x4d97cb1cc32c008448db8dd61d8203c21570ffe75ae9b4f11818db484d8cd9d3) |
-| Unlawful births and deaths refused by ColonyLaws v2 and its account (live run, 6 Dec) | **8 of 8** refused; the **3** lawful ones allowed | [a death refused: `NotDying`](https://sepolia.etherscan.io/tx/0xea0f8b925ae45e47ee0133c852a7c597b9ecb38a2f78b5f794211f845fe18646) |
+| Unlawful births and deaths refused by ColonyLaws v2 and its account (the scripted run and race 9, 6 Dec) | **10 of 10** refused; the **10** lawful ones allowed | [race 9: the engine's kill refused](https://sepolia.etherscan.io/tx/0x185718a11a66578f4209c41c63c593e7523ddad73bbdc6358e0dfdd9c739f3f8), [the scripted `NotDying`](https://sepolia.etherscan.io/tx/0xea0f8b925ae45e47ee0133c852a7c597b9ecb38a2f78b5f794211f845fe18646) |
 | Cheats rejected on-chain | **14** | [one, decoded](https://eth-sepolia.blockscout.com/tx/0x224bba1268e3f3e87fe3d3836406a5fe3c7fb80df7d18e052dba474798691b0f) |
 | ENSv2 names, each nested under its parent's | **118** | [a child's name](https://sepolia.etherscan.io/tx/0xa79ebc4b91bc6a4c828ca7c01d2f92b60936b9c68e22edacb5a779a426aa4b1b) |
 | ERC-8004 identities | **16** on Hedera (self-registered, since 6 Dec), **117** on Sepolia | [#423 on Hedera](https://hashscan.io/testnet/transaction/0x3fe0909afa206dec831fa6e6a91213c4f334dfb487d0b2f87b9a3144d8d0c150) |
@@ -124,6 +124,29 @@ The live run on Sepolia, every request signed by the referee and relayed through
 Etherscan lists the refusals inside the account as "Success": the account catches the refused call
 and records it as `FAILED`, with v2's error as its result, in its own event. `npx tsx
 scripts/laws-v2.ts recheck` reads every step back from its receipt and decodes it.
+
+### In a live race: race 9
+
+With `LAWS_V2=1` the engine asks v2 before every birth and death of an agent born under it
+(`colony/src/colony/lifecycle.ts`), and acts only on a yes: no Hedera account is made or deleted
+without one. Race 9 (6 Dec) ran that way. Every answer is also on the colony's HCS log
+([`docs/race-v2.json`](docs/race-v2.json), from `npx tsx scripts/race-v2.ts`):
+
+| In the race | v2's answer | HCS |
+|---|---|---|
+| Six founders are born | allowed: [reader-307d](https://sepolia.etherscan.io/tx/0x3773ac01ef4e3d2c62c95aa19b32df301f1f19c51cd1a26bb9857c36b4954ce6), [watcher-82f2](https://sepolia.etherscan.io/tx/0xbb8919899f70f7aa5eee3de56cb8e791dae19140a1ee36256527fa6dd18c8dce), [swapper-2bf5](https://sepolia.etherscan.io/tx/0xa7c68a1c100b15b12bc7fae9163e01c46ade2ee582dd8e36c8b6d93f7d738330), [reader-fa13](https://sepolia.etherscan.io/tx/0x7a569a22e4f0fda4efebdcff920f9e8f4173ee3c9009d699c0e3b64038e7a051), [watcher-d902](https://sepolia.etherscan.io/tx/0x21a556d4848569d77e60f99b059a49f43ae0ce2fe632f05c2f9cc5b34419d889), [swapper-0e77](https://sepolia.etherscan.io/tx/0x359989df4428dc5c3e7fd79c1e6934dabd6c72b29f09310f4bee17bb04126643) | [#10524](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10524) to [#10544](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10544) |
+| watcher-d902 cannot pay its rent | [allowed, rule `starved`](https://sepolia.etherscan.io/tx/0x01956caa86cc4cb048f86664fea05461476cb33f366b3dbb9c83b69533e84c89) | [#10556](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10556) |
+| **The engine tries to kill the colony's top agent, reader-307d** (level with holding, book +0.3%) | **[refused: `NotDying`](https://sepolia.etherscan.io/tx/0x185718a11a66578f4209c41c63c593e7523ddad73bbdc6358e0dfdd9c739f3f8)**; it lives on | [#10599](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10599) |
+| **The engine tries to give reader-fa13 a child** (0.5% behind holding) | **[refused: `ParentUnfit`](https://sepolia.etherscan.io/tx/0x9c488b9810aa1ca76aa2017d4f69429fa3dcabff65faefb98deda9865725b094)** | [#10603](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/10603) |
+
+A short race, stopped once these were in, to spare testnet HBAR. Its agents got 3-HBAR bodies
+(`BODY_HBAR=3`; selection reads the $1,000 paper books, so scores are unchanged), so watcher-d902
+starved of its small body, not of its trading. The engine's two rule-breaking asks are staged
+(`POST /demo/rogue-selection`). One more founder was written to v2 just before the treasury ran out
+of HBAR for its account; that record was closed as `starved` with 0 HBAR
+([report](https://sepolia.etherscan.io/tx/0x4a4f1945ace88a6322bd1b7379d0c45cecdaebabb70d0c3b879bc0c87a8fbef7),
+[death](https://sepolia.etherscan.io/tx/0x388c950275343e63f8caf969e6a12704d830b71ccb12dbef12ad75ae63fec7e4)),
+and a birth now checks the treasury before it asks.
 
 ## How it works
 
@@ -297,7 +320,7 @@ are over holding: its raw return was +18.4%, its child's +2.5%.
 |---|---|---|
 | **Hedera** | Account per agent (ECDSA with alias), `AccountAllowanceApprove` (rent mandate) and approved transfers, `ScheduleCreate`/`ScheduleSign` (owner approval), HCS topics (colony log, immune memory), `AccountDelete` (death), ERC-8004 identity on Hedera's own IdentityRegistry registered by each agent born since 6 Dec (16) from its own account, with an HCS-14 UAID, SaucerSwap V2 (QuoterV2, `multicall(exactInput, refundETH / unwrapWHBAR)`), x402 `exact` on `hedera:testnet` with x402.org and Blocky402 | `colony/src/hedera/*`, `colony/src/chain.ts`, `colony/src/x402.ts` |
 | **ENS** | ENSv2 on Sepolia: the colony name through `ETHRegistrar`, a `UserRegistry` per parent so children are subnames of their parents, one `PermissionedResolver` per agent with record rights delegated to that agent's own key (Enhanced Access Control), ENSIP-26 `agent-context` (all 118) and `agent-endpoint[web]`/`[a2a]` pointing at each agent's live card (the 10 the site serves, e.g. [swapper-427a](https://darwinism.vercel.app/agents/swapper-427a/card.json)), ENSIP-25 link to ERC-8004 (Sepolia on 108 names, Hedera on 15), ENSIP-28 accounts with signed consent and ENSIP-31 payment preferences (all 118 names) | `colony/src/sepolia/ens.ts`, `colony/src/sepolia/erc8004.ts` |
-| **Bloxchain (ParticleCS)** | The official `BasicFactory -> BasicAccount` catalog on Sepolia; guard config (register ColonyLaws' functions, whitelist it), roles (owner, broadcaster, referee, agents), meta-transactions for instant owner approval, time-locked requests for law changes (7: 5 approved, 2 denied); rejections on-chain (14 blocked attempts); ColonyLaws v2, the rules of selection enforced behind the account (8 of 8 unlawful requests refused in the live run) | `colony/src/sepolia/governance.ts`, `colony/contracts/ColonyLaws.sol`, `colony/contracts/ColonyLawsV2.sol`, `colony/scripts/sepolia-setup.ts`, `colony/scripts/laws-v2.ts` |
+| **Bloxchain (ParticleCS)** | The official `BasicFactory -> BasicAccount` catalog on Sepolia; guard config (register ColonyLaws' functions, whitelist it), roles (owner, broadcaster, referee, agents), meta-transactions for instant owner approval, time-locked requests for law changes (7: 5 approved, 2 denied); rejections on-chain (14 blocked attempts); ColonyLaws v2, the rules of selection enforced behind the account: the engine asks it before every birth and death (`LAWS_V2=1`), 10 of 10 unlawful requests refused | `colony/src/sepolia/governance.ts`, `colony/src/sepolia/bridge.ts`, `colony/src/colony/lifecycle.ts`, `colony/contracts/ColonyLaws.sol`, `colony/contracts/ColonyLawsV2.sol`, `colony/scripts/sepolia-setup.ts`, `colony/scripts/laws-v2.ts` |
 
 ## Run it
 
@@ -311,6 +334,8 @@ node --import tsx src/main.ts --genesis      # create the colony and run it (API
 REPLAY=1 DEMO_LAWS=1 TICK_SECONDS=60 node --import tsx src/main.ts   # time-lapse demo pace
 npx tsx scripts/sepolia-setup.ts --demo      # Bloxchain + ColonyLaws on Sepolia (needs Sepolia ETH)
 npx tsx scripts/laws-v2.ts deploy|setup|proof # ColonyLaws v2 behind the account, then the live rules run
+LAWS_V2=1 node --import tsx src/main.ts       # the engine asks v2 before every birth and death
+npx tsx scripts/race-v2.ts <since>            # every answer v2 gave in a race, from the HCS log
 npx tsx scripts/ens-setup.ts                 # the colony's ENS name and every agent's subname + ERC-8004 identity
 npx tsx scripts/ens-check.ts                 # the whole ENS flow, dry-run against live Sepolia (no ETH needed)
 npx tsx scripts/simulate.ts                  # a fast offline colony on real prices (tune the laws)
@@ -356,9 +381,9 @@ npx tsx scripts/receipts.ts                  # every receipt from the colony's o
   paper trade moves none; the owner's approval for big moves applies when swaps are on-chain.
 - **The owner's approval of big moves was never exercised in a race.** It is built and proven in the
   live test; the 15 big moves the agents asked for expired with their agents or are still pending.
-- **v2 came after the races.** The races' 130 births and 126 deaths were written to v1, which records
-  what the engine decided. v2, which enforces the rules, was deployed on 6 Dec and is proven by the
-  scripted run above; the engine itself is not yet switched to it.
+- **v2 came late.** Races 1-8 (130 births, 126 deaths) were written to v1, which records what the
+  engine decided. Only race 9, short and on small bodies, ran with the engine asking v2 first; the
+  engine still defaults to v1 unless `LAWS_V2=1`.
 - **Laws on-chain.** Only `rent` has been changed through ColonyLaws (5 agent requests approved, 2
   denied). The faster demo-pace laws were set by the owner on the engine directly and logged on HCS.
 - **The cheats are staged.** The demo's "ask an agent to cheat" button and the setup script make an
