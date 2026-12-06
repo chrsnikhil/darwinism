@@ -14,7 +14,7 @@ prompts and plans of spec-driven work. This is that record.
 
 Chris decided the product and its direction in conversation before and during the event:
 - the idea (an AR "Agent OS" where agents live on your desk), the visionOS-style and then
-  neobrutalist look, and the 3D characters (the AR shell, started just before the event; see the README's Disclosure);
+  neobrutalist look, and the 3D characters;
 - the twist: an evolutionary, biology-inspired colony that improves itself;
 - the tracks (Hedera as the deep core, ENS, Bloxchain) and asking for the fit with each sponsor's
   brief to be checked and strengthened;

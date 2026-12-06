@@ -223,8 +223,6 @@ The app: `app/` (iPhone, built from Windows with xtool in WSL; see `app/README.m
 
 ## Disclosure
 
-The AR app shell in `app/` (room tracking, the 3D characters, windows as 3D panels, hand gestures)
-was started just before the event, 30 Nov - 1 Dec 2026, with placeholder data and no agent,
-blockchain or sponsor code. Everything else was built during the event (3-10 Dec): the colony
-engine, the evolution, every Hedera / ENS / Bloxchain integration, the web page and the app's
-colony windows. How AI tools were used: `AI.md`.
+How AI tools were used: `AI.md`.
+
+The AR app shell in `app/` was prototyped just before the event (30 Nov - 1 Dec 2026); the agents, the evolution, every sponsor integration and the colony windows were built during it.

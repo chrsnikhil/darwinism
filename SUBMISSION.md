@@ -5,8 +5,6 @@ Treasury [`0.0.11729816`](https://hashscan.io/testnet/account/0.0.11729816).
 Web page: _(link added at deploy)_. Video: _(link added at upload)_.
 Check the ENS side live: `npx tsx colony/scripts/ens-live.ts` resolves every living agent's name and records through the Universal Resolver.
 
-Pre-existing code (for the submission form): the AR app shell in `app/` (room tracking, the 3D characters, windows as 3D panels, hand gestures) was started just before the event, 30 Nov - 1 Dec 2026, with placeholder data and no agent, blockchain or sponsor code. Everything else was built during the event (README, Disclosure).
-
 ## Hedera: Smartest DeFi Agent
 
 | The brief asks | Agent OS |
