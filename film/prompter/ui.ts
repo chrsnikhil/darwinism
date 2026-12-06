@@ -76,7 +76,7 @@ async function main() {
 
   const results: [string, string | null][] = [];
   /** each case: a fresh vo/ folder and a fresh page, set up before the page's own scripts run */
-  async function scenario(name: string, run: (p: Page, voDir: string, origin: string) => Promise<void>, setup?: (send: (m: string, p?: object) => Promise<any>, origin: string) => Promise<void>) {
+  async function scenario(name: string, run: (p: Page, voDir: string, origin: string, send: (m: string, p?: object) => Promise<any>) => Promise<void>, setup?: (send: (m: string, p?: object) => Promise<any>, origin: string) => Promise<void>, opts: { waitForLine?: boolean } = {}) {
     const voDir = path.join(tmp, `vo-${results.length}`);
     const server = await startServer({ port: 0, film, voDir });
     const origin = `http://localhost:${(server.address() as AddressInfo).port}`;
@@ -89,8 +89,8 @@ async function main() {
       if (setup) await setup(send, origin);
       await send("Page.navigate", { url: origin + "/" });
       const page = new Page(cdp, sessionId);
-      await page.until(`typeof state !== "undefined" && document.getElementById("where").textContent.startsWith("Line")`);
-      await run(page, voDir, origin);
+      await page.until(opts.waitForLine === false ? `typeof state !== "undefined" && segs.length > 0` : `typeof state !== "undefined" && document.getElementById("where").textContent.startsWith("Line")`);
+      await run(page, voDir, origin, send);
       results.push([name, null]);
     } catch (e) {
       results.push([name, (e as Error).message]);
@@ -145,6 +145,40 @@ async function main() {
     await p.until(`state === "count"`, 3000);
   });
 
+  await scenario("keys still work after the mic picker was clicked without a change", async (p) => {
+    await p.until(`document.getElementById("mic").options.length > 0`);
+    await p.eval(`document.getElementById("mic").focus()`);
+    await p.press("Space");
+    await p.until(`state === "count"`, 3000);
+  });
+
+  await scenario("a film that never loads does not freeze the page", async (p) => {
+    await p.press("Space");
+    await sleep(500);
+    await p.press("Escape");
+    await p.until(`state === "idle" && /film/i.test(document.getElementById("note").textContent + document.getElementById("pill").textContent)`, 12000);
+  }, async (send) => {
+    await send("Network.enable");
+    await send("Network.setBlockedURLs", { urls: ["*film.mp4*"] });
+  }, { waitForLine: false });
+
+  await scenario("a film that stalls on its first load is loaded again", async (p, voDir, origin, send) => {
+    await sleep(2500);
+    await send("Network.setBlockedURLs", { urls: [] });
+    await p.until(`document.getElementById("where").textContent.startsWith("Line") && video.readyState >= 1`, 20000);
+  }, async (send) => {
+    await send("Network.enable");
+    await send("Network.setBlockedURLs", { urls: ["*film.mp4*"] });
+  }, { waitForLine: false });
+
+  await scenario("a mic plugged in after the page opened shows up in the picker", async (p) => {
+    await p.until(`document.getElementById("mic").options.length > 0`);
+    await p.eval(`window.__brio = true; navigator.mediaDevices.dispatchEvent(new Event("devicechange"))`);
+    await p.until(`[...document.getElementById("mic").options].some((o) => /brio/i.test(o.textContent))`, 4000);
+  }, async (send) => {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: `const e = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices); navigator.mediaDevices.enumerateDevices = async () => { const d = await e(); return window.__brio ? [...d, { deviceId: "brio-test", groupId: "b", kind: "audioinput", label: "Microphone (Brio 100)" }] : d; };` });
+  });
+
   await scenario("with mic permission already given, the first open asks for a specific device", async (p) => {
     await p.until(`window.__gum.length > 0`);
     const first = await p.eval(`JSON.stringify(window.__gum[0])`);
@@ -166,8 +200,8 @@ async function main() {
 
   cdp.close();
   if (process.platform === "win32") { try { execFileSync("taskkill", ["/pid", String(chrome.pid), "/T", "/F"], { stdio: "ignore" }); } catch {} } else chrome.kill();
-  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   for (const [name, err] of results) console.log(`${err ? "FAIL" : "ok  "} ${name}${err ? `\n     ${err}` : ""}`);
+  try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch {}
   const failed = results.filter(([, e]) => e).length;
   console.log(`${results.length - failed}/${results.length} passed`);
   process.exit(failed ? 1 : 0);

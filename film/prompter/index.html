@@ -105,10 +105,33 @@ function pill(text, cls = "") { $("pill").textContent = text; $("pill").classNam
 function note(text) { $("note").textContent = text || ""; }
 function bar(frac) { $("bar").style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; }
 
-async function seek(t) {
-  if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) return;
-  await new Promise((resolve) => { video.addEventListener("seeked", resolve, { once: true }); video.currentTime = t; });
+// waits on the film, never forever: true once it is at `t`, false if it has not loaded or seeked within `ms`
+function videoEvent(ev, ready, ms) {
+  return new Promise((resolve) => {
+    if (ready()) return resolve(true);
+    const done = (v) => { clearTimeout(timer); video.removeEventListener(ev, on); resolve(v); };
+    const on = () => done(true);
+    const timer = setTimeout(() => done(false), ms);
+    video.addEventListener(ev, on);
+  });
 }
+async function seek(t, ms = 6000) {
+  if (!(await videoEvent("loadedmetadata", () => video.readyState >= 1, ms))) return false;
+  if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) return true;
+  const seeked = videoEvent("seeked", () => false, ms);
+  video.currentTime = t;
+  return seeked;
+}
+// Chrome's hardware video decoder sometimes stalls while starting the film (it then never reports
+// its size): load it again, up to three more times, before giving up with a message
+async function loadFilm() {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    if (await videoEvent("loadedmetadata", () => video.readyState >= 1, 6000)) return true;
+    if (attempt < 4) { pill(`Loading the film (try ${attempt + 1})`); video.load(); }
+  }
+  return false;
+}
+const FILM_SLOW = "The film has not loaded yet, or stopped answering. Give it a moment; if this stays, check the prompter server is still running and reload the page.";
 
 async function select(i) {
   cur = Math.max(0, Math.min(segs.length - 1, i));
@@ -117,13 +140,14 @@ async function select(i) {
   drawList(); drawLine(); bar(1); note("");
   const t = takes[s.id];
   pill(t && t.kept ? `Kept take ${t.kept}` : "Ready: Space to record", t && t.kept ? "kept" : "");
-  await seek(s.start + 0.02);
+  if (!(await seek(s.start + 0.02))) note(FILM_SLOW);
 }
 
 // ---- the mic: processing off, a worklet hands every block (with its frame number) to the page
 async function openMic(deviceId) {
+  const next = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
   if (stream) stream.getTracks().forEach((t) => t.stop());
-  stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  stream = next;
   if (!ctx) {
     ctx = new AudioContext({ sampleRate: SR });
     const code = `class Rec extends AudioWorkletProcessor { process(inputs) { const c = inputs[0] && inputs[0][0]; if (c) this.port.postMessage({ frame: currentFrame, data: c.slice(0) }); return true; } } registerProcessor("rec", Rec);`;
@@ -140,7 +164,7 @@ async function openMic(deviceId) {
     };
   }
   ctx.createMediaStreamSource(stream).connect(node);
-  await ctx.resume();
+  await Promise.race([ctx.resume(), sleep(2000)]);
 }
 async function listMics() {
   const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
@@ -150,7 +174,16 @@ async function listMics() {
   if (pick && !/brio/i.test(pick.label) && !auto) note(`Using "${pick.label}". Pick the Brio if it is plugged in.`);
   return pick && pick.deviceId;
 }
-$("mic").addEventListener("change", async () => { $("mic").blur(); try { localStorage.setItem("mic", $("mic").value); } catch {} await openMic($("mic").value); note(""); });
+async function useMic(id) {
+  try { await openMic(id); note(""); } catch (err) { note(`That mic could not be opened (${err.name}). Pick another in the mic menu.`); }
+}
+$("mic").addEventListener("change", async () => { $("mic").blur(); try { localStorage.setItem("mic", $("mic").value); } catch {} await useMic($("mic").value); });
+// a mic plugged in (or out) while the page is open: refresh the menu, and switch if the pick changed (the Brio, when it appears)
+navigator.mediaDevices.addEventListener("devicechange", async () => {
+  const before = $("mic").value;
+  const id = await listMics();
+  if (id && id !== before) await useMic(id);
+});
 
 // ---- one take: countdown, pre-roll, picture, stop at the segment's end
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -158,7 +191,7 @@ async function record() {
   if (state !== "idle") return;
   const s = segs[cur];
   state = "count"; note(""); drawLine(); bar(1);
-  await seek(s.start);
+  if (!(await seek(s.start))) { state = "idle"; $("count").style.display = "none"; pill("Waiting for the film", "rec"); return note(FILM_SLOW); }
   const stopped = () => { $("count").style.display = "none"; state = "idle"; pill("Stopped: Space to record"); drawLine(); bar(1); };
   if (state !== "count") return stopped();
   const cd = $("count"); cd.style.display = "flex";
@@ -168,7 +201,7 @@ async function record() {
   state = "rec"; pill("Recording", "rec");
   // Chrome keeps an audio context made before any key press suspended: start it, and wait until the
   // mic's audio is actually arriving before the pre-roll and the picture
-  if (ctx) await ctx.resume();
+  if (ctx) await Promise.race([ctx.resume(), sleep(2000)]);
   for (const t0 = performance.now(); rec.startFrame == null && performance.now() - t0 < 2000;) await sleep(10);
   if (rec.startFrame == null) {
     rec = null; state = "idle"; pill("Not recording: no mic audio", "rec");
@@ -244,8 +277,15 @@ async function playBack() {
   if (!take) return note("No take yet: Space to record.");
   state = "play"; pill(`Playing take ${take.n}: K keep, R redo`, "play");
   player = new Audio(`/take/${s.id}/${take.n}.wav`);
-  await new Promise((r) => { player.addEventListener("canplaythrough", r, { once: true }); player.load(); });
-  await seek(s.start);
+  const loaded = await new Promise((r) => {
+    const timer = setTimeout(() => r(false), 6000);
+    player.addEventListener("canplaythrough", () => { clearTimeout(timer); r(true); }, { once: true });
+    player.load();
+  });
+  if (!loaded || !(await seek(s.start))) {
+    player = null; state = "idle"; pill(`Take ${take.n}: K keep, R redo, P again`);
+    return note(loaded ? FILM_SLOW : "The take did not load in time. P to play it again.");
+  }
   player.currentTime = take.meta.offset;
   const end = s.start + s.secs;
   let timer;
@@ -276,12 +316,26 @@ async function keep() {
   else { await select(cur); pill(segs.every((x) => takes[x.id] && takes[x.id].kept) ? "Every line kept. Tell Claude to mix." : `Kept take ${take.n}`, "kept"); }
 }
 
+function guarded(fn) {
+  return async (...args) => {
+    try { return await fn(...args); } catch (err) {
+      console.error(err);
+      rec = null; if (player) player.pause(); player = null; video.pause(); $("count").style.display = "none";
+      state = "idle"; pill("Ready: Space to record"); note(`Something went wrong (${err.message || err}). Space to try again.`);
+    }
+  };
+}
+record = guarded(record); playBack = guarded(playBack); keep = guarded(keep);
+
 async function refreshTakes() { takes = await (await fetch("/takes.json")).json(); drawList(); }
 
 // any key or click lets a suspended audio context start, so the level meter shows the mic
 for (const ev of ["keydown", "pointerdown"]) document.addEventListener(ev, () => ctx && ctx.state !== "running" && ctx.resume());
 document.addEventListener("keydown", (e) => {
-  if (e.target.tagName === "SELECT") return;
+  if (e.target.tagName === "SELECT") {
+    if (![" ", "r", "R", "p", "P", "k", "K", "Escape", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.target.blur(); e.preventDefault();
+  }
   if (e.code === "Space") { e.preventDefault(); record(); }
   else if ((e.key === "r" || e.key === "R" || e.key === "k" || e.key === "K") && state === "play") { afterPlay = /k/i.test(e.key) ? "keep" : "record"; state = "stopping"; }
   else if (e.key === "r" || e.key === "R") record();
@@ -297,7 +351,7 @@ document.addEventListener("keydown", (e) => {
   await refreshTakes();
   const first = segs.findIndex((s) => !(takes[s.id] && takes[s.id].kept));
   const shown = (async () => {
-    await new Promise((r) => (video.readyState >= 1 ? r() : video.addEventListener("loadedmetadata", r, { once: true })));
+    if (!(await loadFilm())) { pill("Waiting for the film", "rec"); return note(FILM_SLOW); }
     await select(auto ? segs.findIndex((s) => s.id === auto) : first >= 0 ? first : 0);
   })();
   let micOk = true;
