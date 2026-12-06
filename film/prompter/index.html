@@ -58,7 +58,7 @@ const SR = 48000, PREROLL = 0.3, TAIL = 0.25;
 const $ = (id) => document.getElementById(id);
 const video = $("video");
 const auto = new URLSearchParams(location.search).get("auto");
-let segs = [], takes = {}, cur = 0, state = "idle", ctx, node, stream, rec = null, player = null, lastTake = {};
+let segs = [], takes = {}, cur = 0, state = "idle", ctx, node, stream, rec = null, player = null, lastTake = {}, afterPlay = null;
 
 // ---- the line, split the way the film's captions split it (src/script.ts captions()), stress kept
 function chunks(vo) {
@@ -150,7 +150,7 @@ async function listMics() {
   if (pick && !/brio/i.test(pick.label) && !auto) note(`Using "${pick.label}". Pick the Brio if it is plugged in.`);
   return pick && pick.deviceId;
 }
-$("mic").addEventListener("change", async () => { try { localStorage.setItem("mic", $("mic").value); } catch {} await openMic($("mic").value); note(""); });
+$("mic").addEventListener("change", async () => { $("mic").blur(); try { localStorage.setItem("mic", $("mic").value); } catch {} await openMic($("mic").value); note(""); });
 
 // ---- one take: countdown, pre-roll, picture, stop at the segment's end
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -159,13 +159,24 @@ async function record() {
   const s = segs[cur];
   state = "count"; note(""); drawLine(); bar(1);
   await seek(s.start);
+  const stopped = () => { $("count").style.display = "none"; state = "idle"; pill("Stopped: Space to record"); drawLine(); bar(1); };
+  if (state !== "count") return stopped();
   const cd = $("count"); cd.style.display = "flex";
-  for (const n of auto ? ["1"] : ["3", "2", "1"]) { cd.textContent = n; pill(`Get ready ${n}`, "rec"); await sleep(auto ? 300 : 1000); if (state !== "count") { cd.style.display = "none"; return; } }
+  for (const n of auto ? ["1"] : ["3", "2", "1"]) { cd.textContent = n; pill(`Get ready ${n}`, "rec"); await sleep(auto ? 300 : 1000); if (state !== "count") return stopped(); }
   cd.style.display = "none";
   rec = { blocks: [], startFrame: null, stopped: false, offset: null };
   state = "rec"; pill("Recording", "rec");
+  // Chrome keeps an audio context made before any key press suspended: start it, and wait until the
+  // mic's audio is actually arriving before the pre-roll and the picture
+  if (ctx) await ctx.resume();
+  for (const t0 = performance.now(); rec.startFrame == null && performance.now() - t0 < 2000;) await sleep(10);
+  if (rec.startFrame == null) {
+    rec = null; state = "idle"; pill("Not recording: no mic audio", "rec");
+    return note("The mic is not sending any audio. Check the mic picker, then Space to try again.");
+  }
   await sleep(PREROLL * 1000);
   const end = s.start + s.secs;
+  let timer;
   await new Promise((resolve) => {
     const onFrame = (now, meta) => {
       if (rec.offset == null && rec.startFrame != null) {
@@ -180,14 +191,19 @@ async function record() {
     };
     video.requestVideoFrameCallback(onFrame);
     video.play();
-    setTimeout(() => { video.pause(); resolve(); }, (s.secs + 3) * 1000);
+    timer = setTimeout(() => { video.pause(); resolve(); }, (s.secs + 3) * 1000);
   });
+  clearTimeout(timer);
   const cancelled = state !== "rec";
   await sleep(TAIL * 1000);
   rec.stopped = true;
   if (cancelled) { rec = null; state = "idle"; pill("Stopped: Space to record"); return; }
+  if (rec.offset == null) {
+    rec = null; state = "idle"; pill("Not saved: Space to record");
+    return note("The picture did not play, so the take could not be lined up and was not saved. Space to try again.");
+  }
   const { wav, peak } = encode(rec.blocks);
-  const meta = { start: s.start, secs: s.secs, offset: rec.offset ?? PREROLL, peak };
+  const meta = { start: s.start, secs: s.secs, offset: rec.offset, peak };
   rec = null;
   const r = await fetch(`/take/${s.id}`, { method: "POST", body: wav, headers: { "x-take-meta": JSON.stringify(meta) } });
   const { n } = await r.json();
@@ -232,6 +248,7 @@ async function playBack() {
   await seek(s.start);
   player.currentTime = take.meta.offset;
   const end = s.start + s.secs;
+  let timer;
   await new Promise((resolve) => {
     const onFrame = (now, meta) => {
       const t = meta.mediaTime - s.start; bar(1 - t / s.secs); drawLine(t);
@@ -239,10 +256,13 @@ async function playBack() {
     };
     video.requestVideoFrameCallback(onFrame);
     video.play(); player.play();
-    setTimeout(resolve, (s.secs + 3) * 1000);
+    timer = setTimeout(resolve, (s.secs + 3) * 1000);
   });
+  clearTimeout(timer);
   video.pause(); player.pause(); player = null;
   state = "idle"; pill(`Take ${take.n}: K keep, R redo, P again`);
+  const next = afterPlay; afterPlay = null;
+  if (next === "keep") await keep(); else if (next === "record") await record();
 }
 
 async function keep() {
@@ -258,9 +278,12 @@ async function keep() {
 
 async function refreshTakes() { takes = await (await fetch("/takes.json")).json(); drawList(); }
 
+// any key or click lets a suspended audio context start, so the level meter shows the mic
+for (const ev of ["keydown", "pointerdown"]) document.addEventListener(ev, () => ctx && ctx.state !== "running" && ctx.resume());
 document.addEventListener("keydown", (e) => {
   if (e.target.tagName === "SELECT") return;
   if (e.code === "Space") { e.preventDefault(); record(); }
+  else if ((e.key === "r" || e.key === "R" || e.key === "k" || e.key === "K") && state === "play") { afterPlay = /k/i.test(e.key) ? "keep" : "record"; state = "stopping"; }
   else if (e.key === "r" || e.key === "R") record();
   else if (e.key === "p" || e.key === "P") playBack();
   else if (e.key === "k" || e.key === "K") keep();
@@ -279,9 +302,12 @@ document.addEventListener("keydown", (e) => {
   })();
   let micOk = true;
   try {
-    await openMic();                 // asks for permission, so the device labels are known
+    // with permission already given the labels are visible, so open the chosen mic (the Brio) straight away;
+    // only a first visit opens the default device once to get permission (and the labels)
+    const labelled = (await navigator.mediaDevices.enumerateDevices()).some((d) => d.kind === "audioinput" && d.label);
+    if (!labelled) await openMic();
     const id = await listMics();
-    if (id) await openMic(id);
+    if (id || !labelled) await openMic(id);
   } catch (err) {
     micOk = false;
     await shown;

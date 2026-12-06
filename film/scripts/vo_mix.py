@@ -13,13 +13,15 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 
 import numpy as np
 import soundfile as sf
 
 SR = 48000
 FILM_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-FILTERS = "highpass=f=80,afftdn=nf=-25,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80"
+# a light denoise (afftdn at nf=-45, nr=8 keeps quiet harmonics and word tails), gentle compression
+FILTERS = "highpass=f=80,afftdn=nr=8:nf=-45,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80"
 FADE = 0.05
 LIMIT = 240.0
 
@@ -30,11 +32,34 @@ def load_segments():
     return json.loads(out.stdout)
 
 
-def clean(path):
-    """the take through the cleaning chain, as float32 mono at 48 kHz"""
-    out = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-af", FILTERS, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+def _filter(src):
+    out = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(src), "-af", FILTERS, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                          capture_output=True, check=True)
     return np.frombuffer(out.stdout, np.float32).copy()
+
+
+_delay = None
+
+
+def chain_delay():
+    """the cleaning chain's latency in samples (afftdn's FFT window), measured once with a burst"""
+    global _delay
+    if _delay is None:
+        x = np.zeros(SR, np.float32)
+        x[int(0.3 * SR):int(0.6 * SR)] = 0.5 * np.sin(2 * np.pi * 1000 * np.arange(int(0.3 * SR)) / SR)
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "burst.wav")
+            sf.write(src, x, SR, subtype="PCM_16")
+            y = _filter(src)
+        _delay = max(0, int(np.argmax(np.abs(y) > 0.1)) - int(np.argmax(np.abs(x) > 0.1)))
+    return _delay
+
+
+def clean(path):
+    """the take through the cleaning chain, as float32 mono at 48 kHz, with the chain's latency taken out"""
+    y = _filter(path)
+    d = chain_delay()
+    return np.concatenate([y[d:], np.zeros(d, np.float32)]) if d else y
 
 
 def build_track(segments, kept, takes_dir, sr=SR, process=clean):

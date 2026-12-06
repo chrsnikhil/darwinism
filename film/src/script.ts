@@ -98,9 +98,9 @@ export const SEGMENTS: Seg[] = [
   { id: "ch3", secs: 2, label: "", vo: "" },
   { id: "names", secs: 5.5, label: "§ 3 · A NAME, NOT A NUMBER", vo: "Every newborn / gets a name. // Not a number. // A *name*." },
   {
-    id: "chart", secs: 7.5, label: "§ 3 · THE FAMILY TREE", sponsor: "ens",
+    id: "chart", secs: 7, label: "§ 3 · THE FAMILY TREE", sponsor: "ens",
     vo: "On *ENS*, / a child is named under its parent, // so the family tree / *is* the namespace.",
-    live: { id: "L8", what: "The family chart standing in the room: agentoscolony.eth on top, parents and children, the dead greyed out", secs: 7.5 },
+    live: { id: "L8", what: "The family chart standing in the room: agentoscolony.eth on top, parents and children, the dead greyed out", secs: 7 },
     plaque: "The family chart, in the room",
   },
   {

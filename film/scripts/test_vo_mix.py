@@ -73,6 +73,30 @@ def test_a_take_recorded_on_other_timings_is_reported(tmp_path):
     assert report["moved"] == ["a"]
 
 
+def test_clean_does_not_shift_a_take(tmp_path):
+    p = tmp_path / "t.wav"
+    sf.write(p, tone(1.0, 0.3, 0.3), SR, subtype="PCM_16")
+    assert abs(onset(vo_mix.clean(p)) - 0.3) < 0.001
+
+
+def band_level(x, f):
+    """the level (dB) of the component at f Hz, over the middle of the clip"""
+    mid = x[int(0.3 * SR):int(0.8 * SR)]
+    return 20 * np.log10(np.abs(np.fft.rfft(mid * np.hanning(len(mid))))[round(f * len(mid) / SR)] + 1e-12)
+
+
+def test_clean_keeps_quiet_speech_detail(tmp_path):
+    # a voiced fundamental at -12 dBFS with a quiet upper harmonic at -38 dBFS (the detail a heavy denoise eats)
+    t = np.arange(SR) / SR
+    x = (0.25 * np.sin(2 * np.pi * 220 * t) + 0.0125 * np.sin(2 * np.pi * 3300 * t)).astype(np.float32)
+    p = tmp_path / "v.wav"
+    sf.write(p, x, SR, subtype="PCM_16")
+    y = vo_mix.clean(p)
+    # against the fundamental: the compressor lowers both alike (loudnorm restores it); a heavy denoise lowers only the harmonic
+    balance = lambda z: band_level(z, 220) - band_level(z, 3300)
+    assert balance(y) - balance(x) < 1
+
+
 def test_clean_keeps_the_length(tmp_path):
     p = tmp_path / "t.wav"
     sf.write(p, tone(1.0, 0.1, 0.5), SR, subtype="PCM_16")
