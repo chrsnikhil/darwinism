@@ -1,0 +1,10 @@
+{
+  "name": "agent-os-web",
+  "private": true,
+  "type": "module",
+  "description": "The colony's live page (static) plus two serverless functions that read the colony's HCS log: GET /signal (News Reader's read, sold over x402) and GET /agents/<name>/card.json (A2A cards the ENS names point to)",
+  "dependencies": {
+    "@x402/core": "2.30.0",
+    "@x402/hedera": "2.30.0"
+  }
+}

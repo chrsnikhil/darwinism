@@ -261,3 +261,15 @@ test("name events attach the ENS name and ERC-8004 id", async () => {
   assert.equal(a.ens, "watcher-1.agentoscolony.eth");
   assert.equal(a.erc8004, "11607");
 });
+
+test("identity events attach the Hedera ERC-8004 id and the HCS-14 UAID", async () => {
+  const { reconstruct } = await import("../colony.js");
+  const s = reconstruct([
+    { v: 1, kind: "birth", at: "t0", agent: "reader-1", species: "reader", gen: 0, parents: [], account: "0.0.7", genes: "size=0.2;trend=0.5;lookback=6;trigger=1;newsTrust=0.3;hold=10;stop=2;take=5;thinkRate=20;caution=0.5" },
+    { v: 1, kind: "identity", at: "t1", agent: "reader-1", agentId: "420", uaid: "uaid:aid:abc;uid=420;registry=erc-8004;proto=a2a;nativeId=hedera:testnet:0.0.7", tx: "0x409b" },
+  ]);
+  const a = s.agents.find((x) => x.name === "reader-1");
+  assert.equal(a.hederaId, "420");
+  assert.match(a.uaid, /^uaid:aid:abc;uid=420/);
+  assert.equal(a.identityTx, "0x409b");
+});

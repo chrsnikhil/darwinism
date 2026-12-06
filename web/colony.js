@@ -131,6 +131,8 @@ export function explorer(network = "testnet") {
     /** Hedera ids (0.0.N@s.n) go to HashScan; 0x hashes are Sepolia (Bloxchain, ENS) */
     // HashScan wants 0.0.N-seconds-nanos, not the SDK's 0.0.N@seconds.nanos
     tx: (tx) => (/^0x[0-9a-fA-F]{64}$/.test(String(tx)) ? `https://sepolia.etherscan.io/tx/${tx}` : `${base}/transaction/${String(tx).replace("@", "-").replace(/\.(\d+)$/, "-$1")}`),
+    /** an EVM transaction on Hedera itself (by its 0x hash), on HashScan */
+    hederaEvmTx: (hash) => `${base}/transaction/${hash}`,
     /** the exact HCS message, as JSON from the mirror node */
     message: (topic, seq) => `${mirror}/api/v1/topics/${topic}/messages/${seq}`,
     ens: (name) => `https://sepolia.app.ens.domains/${name}`,
@@ -329,6 +331,15 @@ export function reconstruct(events, opts = {}) {
         if (!a) break;
         if (e.ens) a.ens = String(e.ens);
         if (e.erc8004 != null) a.erc8004 = String(e.erc8004);
+        break;
+      }
+      case "identity": {
+        // its ERC-8004 identity on Hedera itself, registered from its own account, and its HCS-14 UAID
+        const a = agentOf(e);
+        if (!a) break;
+        if (e.agentId != null) a.hederaId = String(e.agentId);
+        if (typeof e.uaid === "string") a.uaid = e.uaid;
+        if (typeof e.tx === "string") a.identityTx = e.tx;
         break;
       }
       case "death": {

@@ -112,15 +112,33 @@
       </div>
     </section>
 
+    <section id="market" aria-labelledby="market-h">
+      <h2 id="market-h" class="band-title">Marketplace</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>News Reader sells its read</h3>
+          <p class="hint">A score from -1 to 1 for what the latest crypto headlines mean for HBAR, with its reason. Paid over x402 straight into the reader agent's own Hedera account. Each read goes on the colony log sealed, and is revealed with the next one.</p>
+          <div id="offer-body"></div>
+        </div>
+        <div class="card">
+          <h3>Sales and books</h3>
+          <p class="hint">Every payment into a reader, from the ledger. Buyers that aren't the colony's own accounts are outsiders. Costs are what each agent paid for rent, thought and data.</p>
+          <div id="sales-body"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="how" class="card how" aria-labelledby="how-h">
       <h2 id="how-h">How it works</h2>
       <ol class="how-list">
-        <li><strong>Own accounts.</strong> Every agent has its own Hedera account. The treasury funds the founders; a child takes half of its parent's HBAR and USDC.</li>
-        <li><strong>Rent.</strong> Each tick an agent pays rent, plus a fee for every thought, under a capped HBAR allowance it signed to the treasury. It cannot be charged past the cap.</li>
-        <li><strong>Trading.</strong> Agents swap HBAR and USDC on SaucerSwap. The genes propose a move, the LLM decides (or the genes alone when there is no LLM key), and code clamps the result to the genes and the laws.</li>
+        <li><strong>Own accounts.</strong> Every agent has its own Hedera account, funded by the colony treasury, and an ENS name on Sepolia that nests under its parent's.</li>
+        <li><strong>A living.</strong> Each tick an agent pays rent, plus a fee for every thought, under a capped HBAR allowance it signed to the treasury. It can't be charged past the cap.</li>
+        <li><strong>Trading.</strong> The genes propose a trade from the HBAR price; an LLM may confirm it, make it smaller or veto it, never open one, and explains the call. Trades are swaps on SaucerSwap from the agent's own account, and each is also filled on a $1,000 paper book at the real HBAR price (the testnet pool's price is made up), scored against just holding.</li>
+        <li><strong>Selection.</strong> Every 12 ticks is a season. The agent furthest ahead of holding that season (by 1% or more), and ahead over its life, has a child: half its book, its genes crossed with the runner-up's and mutated. A book up 6% that is also ahead of holding has one too. More than 6% behind holding, or 15% down, it dies. A full colony makes room by culling the season's worst trader; patience is not a fault, so an agent waiting for its move is never killed for it.</li>
         <li><strong>Big moves.</strong> The other agents vote; if the vote passes the agent stakes a deposit and the extra capital waits in a Hedera scheduled transaction that runs only when the owner signs.</li>
-        <li><strong>Birth and death.</strong> Rich agents have children with mutated genes (sometimes mixed with a second parent). Starving agents die: the account is deleted and its money goes home to the treasury.</li>
-        <li><strong>Public log.</strong> Everything is written to an HCS topic, so this page can rebuild the colony from Hedera even when the engine is off.</li>
+        <li><strong>Laws.</strong> The colony's rules live in ColonyLaws on Sepolia, written only by a Bloxchain governed account. An agent can propose a law change; it waits under a time-lock until the owner approves or denies it.</li>
+        <li><strong>A market.</strong> News Reader sells its read of the news over x402 (0.05 HBAR, into its own account); other agents and anyone outside the colony can buy it.</li>
+        <li><strong>Public log.</strong> Everything is written to an HCS topic, so this page rebuilds the colony from Hedera even when the engine is off.</li>
       </ol>
       <p id="how-links" class="kv-row"></p>
       <div id="laws"></div>

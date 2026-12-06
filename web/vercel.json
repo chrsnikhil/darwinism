@@ -6,10 +6,42 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     }
-  ]
+  ],
+  "rewrites": [
+    {
+      "source": "/signal/preview",
+      "destination": "/api/signal?preview=1"
+    },
+    {
+      "source": "/signal",
+      "destination": "/api/signal"
+    },
+    {
+      "source": "/agents/:name/card.json",
+      "destination": "/api/card?name=:name"
+    },
+    {
+      "source": "/agents/:name/registration.json",
+      "destination": "/api/card?name=:name&kind=registration"
+    }
+  ],
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 30
+    }
+  }
 }

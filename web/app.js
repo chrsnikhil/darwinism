@@ -240,10 +240,53 @@ function closeStream() {
 // ---------------------------------------------------------------------------------------------
 // Data: the HCS log on the mirror node
 
+/**
+ * The first read of the whole log, fast: the newest sequence number says how many messages there
+ * are, and every block of 100 is fetched by its sequence numbers, six at a time, instead of
+ * following the mirror's cursor one page after another (thousands of messages took a minute).
+ */
+async function readMirrorBulk(mirror) {
+  const head = await getJson(`${mirror}/api/v1/topics/${TOPIC}/messages?order=desc&limit=1`, 15000);
+  const top = head && Array.isArray(head.messages) && head.messages[0] ? head.messages[0].sequence_number : 0;
+  if (!isNum(top) || top <= 0) return;
+  const starts = [];
+  for (let s = 0; s < top; s += 100) starts.push(s);
+  const pages = new Array(starts.length);
+  let next = 0;
+  let done = 0;
+  const worker = async () => {
+    while (next < starts.length) {
+      const i = next++;
+      const s = starts[i];
+      const page = await getJson(`${mirror}/api/v1/topics/${TOPIC}/messages?order=asc&limit=100&sequencenumber=gt:${s}&sequencenumber=lte:${s + 100}`, 20000);
+      pages[i] = Array.isArray(page.messages) ? page.messages : [];
+      done++;
+      if (S.source === "hedera") S.status = `Reading the Hedera log: ${Math.round((100 * done) / starts.length)}%`;
+      scheduleRender();
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(6, starts.length) }, worker));
+  const msgs = pages.flat();
+  S.hcsMessages += msgs.length;
+  for (const m of msgs) if (isNum(m.sequence_number)) S.lastSeq = Math.max(S.lastSeq, m.sequence_number);
+  const r = C.decodeMirror([...S.hcsPending, ...msgs]);
+  S.hcsPending = r.pending;
+  if (r.events.length) {
+    S.hcsEvents.push(...r.events);
+    S.eventsDirty = true;
+    S.stateDirty = true;
+  }
+}
+
 async function readMirror() {
   if (!TOPIC || !safeId(TOPIC) || S.hcsLoading) return;
   S.hcsLoading = true;
   const mirror = X().mirror;
+  if (!S.lastSeq) {
+    try {
+      await readMirrorBulk(mirror);
+    } catch { /* fall back to reading page by page below */ }
+  }
   let url = `${mirror}/api/v1/topics/${TOPIC}/messages?order=asc&limit=100${S.lastSeq ? `&sequencenumber=gt:${S.lastSeq}` : ""}`;
   let pages = 0;
   try {
@@ -391,6 +434,7 @@ function render() {
   renderAgent(st);
   renderEvolution(st);
   renderGuards(st);
+  renderMarket(st);
   renderHow(st);
   document.body.classList.remove("is-loading");
 }
@@ -567,6 +611,54 @@ function agentButton(name) {
   return h("button", { type: "button", class: "linkish", onclick: () => select(name, true) }, name);
 }
 
+// ---------------------------------------------------------------------------------------------
+// ENS, live: viem in the browser, the Universal Resolver on Sepolia (ENSIP-10)
+
+const ENS_UR = "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe";
+const SEPOLIA = { id: 11155111, name: "Sepolia", nativeCurrency: { name: "Sepolia Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: ["https://ethereum-sepolia-rpc.publicnode.com"] } } };
+const ENS_KEYS = ["agent-context", "species", "generation", "parents", "status", "hedera", "fitness", "books", "cause", "agent-endpoint[web]"];
+let viemP = null;
+// ENSIP-25: agent-registration[<ERC-7930 address of the ERC-8004 registry>][<agentId>] = "1". The registry
+// is at 0x8004A818...BD9e on both chains; ERC-7930: version 0001, eip155 0000, chain ref length + ref, 20-byte address
+const ensip25 = (chainHex, agentId) => `agent-registration[0x00010000${(chainHex.length / 2).toString(16).padStart(2, "0")}${chainHex}148004a818bfb912233c491871b3d84c89a494bd9e][${agentId}]`;
+const ENSIP25_LABEL = { "0128": "ERC-8004 identity on Hedera", "aa36a7": "ERC-8004 identity on Sepolia" };
+
+async function resolveEnsInto(name, box, extraKeys = []) {
+  put(box, h("span", { class: "muted small", text: `resolving ${name} on Sepolia...` }));
+  try {
+    viemP ??= import("https://cdn.jsdelivr.net/npm/viem@2.21.55/+esm");
+    const v = await viemP;
+    const c = v.createPublicClient({ chain: SEPOLIA, transport: v.http() });
+    const texts = {};
+    for (const key of [...ENS_KEYS, ...extraKeys]) {
+      try {
+        const t = await c.getEnsText({ name, key, universalResolverAddress: ENS_UR });
+        if (t) texts[key] = t;
+      } catch { /* a missing record */ }
+    }
+    const addr = await c.getEnsAddress({ name, universalResolverAddress: ENS_UR }).catch(() => null);
+    if (!addr && !Object.keys(texts).length) {
+      put(box, h("span", { class: "bad-text small", text: `${name} did not resolve` }));
+      return;
+    }
+    put(box,
+      h("div", { class: "ens-records" },
+        h("div", { class: "small" }, chip("resolved on Sepolia", "chip-good"), " ", ext(X().ens(name), name, "ext mono")),
+        addr ? h("div", { class: "small" }, "addr ", ext(X().evmAddress(addr), addr, "ext mono")) : null,
+        h("ul", { class: "rows small" }, Object.entries(texts).map(([k, val]) => {
+          const reg = /^agent-registration\[0x00010000[0-9a-f]{2}([0-9a-f]+?)148004a818bfb912233c491871b3d84c89a494bd9e\]\[(\d+)\]$/.exec(k);
+          if (reg && val === "1") return h("li", { class: "row" }, h("div", { class: "row-main" }, chip("verified", "chip-good"), " ", `${ENSIP25_LABEL[reg[1]] || "ERC-8004 identity"} #${reg[2]} (ENSIP-25)`));
+          return h("li", { class: "row" },
+            h("div", { class: "row-main" }, h("span", { class: "mono", text: k }), ": ", /^https?:\/\//.test(val) ? ext(val, val, "ext mono") : val),
+          );
+        })),
+      ),
+    );
+  } catch (e) {
+    put(box, h("span", { class: "bad-text small", text: `could not reach Sepolia: ${String(e && e.message || e).slice(0, 120)}` }));
+  }
+}
+
 function renderAgent(st) {
   const box = $("#agent-body");
   const agents = st.agents || [];
@@ -597,8 +689,18 @@ function renderAgent(st) {
     a.evm && safeId(a.evm) ? h("span", {}, "EVM ", ext(X().account(a.evm), `${a.evm.slice(0, 8)}...${a.evm.slice(-4)}`, "ext mono")) : null,
     a.ens && /^[a-z0-9.-]+\.eth$/i.test(a.ens) ? h("span", {}, "ENS ", ext(X().ens(a.ens), a.ens, "ext mono")) : h("span", { class: "muted" }, "ENS name: not set yet"),
     a.blox && /^0x[0-9a-fA-F]{40}$/.test(a.blox) ? h("span", {}, "Bloxchain ", ext(X().evmAddress(a.blox), `${a.blox.slice(0, 8)}...`, "ext mono")) : null,
-    a.erc8004 ? h("span", {}, "ERC-8004 ", h("span", { class: "mono", text: String(a.erc8004) })) : null,
+    a.hederaId ? h("span", {}, "ERC-8004 on Hedera ", a.identityTx && safeId(a.identityTx) ? ext(X().hederaEvmTx(a.identityTx), `#${a.hederaId}`, "ext mono") : h("span", { class: "mono", text: `#${a.hederaId}` })) : null,
+    a.erc8004 ? h("span", {}, "ERC-8004 on Sepolia ", h("span", { class: "mono", text: `#${a.erc8004}` })) : null,
+    a.uaid ? h("span", { title: a.uaid }, "HCS-14 ", h("span", { class: "mono", text: `${a.uaid.split(";")[0].slice(0, 22)}...` })) : null,
   );
+
+  // ENS, resolved live from Sepolia in the visitor's browser: no backend, nothing hard-coded
+  const ensLive = a.ens && /^[a-z0-9.-]+\.eth$/i.test(a.ens)
+    ? h("div", { class: "ens-live kv-row" },
+        h("button", { type: "button", class: "btn btn-small", onclick: (ev) => resolveEnsInto(a.ens, ev.currentTarget.parentElement, [a.hederaId ? ensip25("0128", a.hederaId) : null, a.erc8004 ? ensip25("aa36a7", a.erc8004) : null].filter(Boolean)) }, "Resolve this name on Sepolia"),
+        h("span", { class: "muted small", text: "reads its records through the ENS Universal Resolver, right now. Its fitness and books records are written by the agent itself, with its own key (Enhanced Access Control)" }),
+      )
+    : null;
 
   const family = h("p", { class: "family" },
     a.parents && a.parents.length ? ["Child of ", ...a.parents.flatMap((p, i) => [i ? " and " : "", agentButton(p)])] : a.reason && /immigrant/.test(a.reason) ? "An immigrant from the nursery" : "A founder",
@@ -659,7 +761,7 @@ function renderAgent(st) {
   if (g && C.GENE_KEYS.every((k) => isNum(g[k]))) persona = h("ul", { class: "persona" }, C.describeGenes(g).map((line) => h("li", { text: line })));
 
   put(box, 
-    head, ids, family,
+    head, ids, ensLive, family,
     h("div", { class: "agent-grid" },
       h("div", { class: "agent-col" },
         h("h4", { text: "Books" }), books,
@@ -1055,6 +1157,70 @@ function logRow(e) {
 
 // ---------------------------------------------------------------------------------------------
 // 6. How it works (static text in index.html; links and laws filled in here)
+
+// ---------------------------------------------------------------------------------------------
+// Marketplace: what the colony sells, who bought it, and each agent's books (Hedera: Most
+// Profitable Agent asks for revenue from counterparties other than the builder, and a ledger)
+
+function renderMarket(st) {
+  const offer = $("#offer-body");
+  const salesBox = $("#sales-body");
+  if (!offer || !salesBox) return;
+  const signals = S.events.filter((e) => e.kind === "signal");
+  const last = signals.at(-1);
+  const revealed = [...signals].reverse().find((e) => e.revealed || (!e.sealed && e.why));
+  const sample = revealed ? (revealed.revealed || revealed) : null;
+  const seller = last && st.agents.find((a) => a.alive && (a.name === last.agent || a.id === last.account));
+  put(offer,
+    last
+      ? h("div", { class: "kv-row" },
+          h("span", {}, "Seller ", seller ? agentButton(seller.name) : h("span", { class: "mono", text: String(last.agent || "") })),
+          last.account ? h("span", {}, "pays into ", accountLink(last.account)) : null,
+          h("span", {}, "price ", h("strong", { text: `${((last.priceTinybar || 5e6) / 1e8).toFixed(2)} HBAR` })),
+          last.at ? h("span", { class: "muted small" }, `latest read ${ago(last.at)}`) : null,
+        )
+      : h("p", { class: "muted", text: "No read published yet." }),
+    h("div", { class: "buy" },
+      h("p", { class: "small" }, "Buy it: ", h("code", { text: "GET /signal" }), " answers 402 with what to pay; ",
+        ext("buyer/buy-signal.mjs", "buyer/buy-signal.mjs", "ext mono"), " pays from your own testnet account in one command."),
+    ),
+    sample
+      ? h("div", { class: "decision" },
+          h("div", { class: "chips" }, chip("a revealed read", "chip-accent"), isNum(sample.score) ? chip(`score ${sample.score >= 0 ? "+" : ""}${sample.score}`, sample.score > 0 ? "chip-good" : sample.score < 0 ? "chip-bad" : "") : null, sample.at ? h("span", { class: "muted small" }, when(sample.at)) : null),
+          h("blockquote", { text: sample.why || "" }),
+        )
+      : null,
+  );
+
+  const sales = S.events.filter((e) => e.kind === "sale").slice().reverse();
+  const total = sales.reduce((n, e) => n + (isNum(e.hbar) ? e.hbar : 0), 0);
+  const outside = sales.filter((e) => e.outsider).reduce((n, e) => n + (isNum(e.hbar) ? e.hbar : 0), 0);
+  const ledger = sales.length
+    ? h("ul", { class: "rows" }, sales.slice(0, 12).map((e) => h("li", { class: "row" },
+        h("div", { class: "row-main" },
+          h("strong", { text: `${fmt(e.hbar)} HBAR` }), " to ", e.agent ? agentButton(e.agent) : "a reader",
+          e.buyer ? [" from ", accountLink(e.buyer)] : null,
+        ),
+        h("div", { class: "row-meta" }, e.outsider ? chip("outsider", "chip-good") : chip("insider", ""), h("span", { class: "muted small" }, when(e.at)), txLink(e.tx, "HashScan")),
+      )))
+    : h("p", { class: "muted", text: "No sales yet." });
+  const earners = st.agents.filter((a) => a.books && (a.books.sales || a.books.rentPaid || a.books.thinkPaid));
+  const booksTable = earners.length
+    ? h("ul", { class: "rows small" }, earners.slice().sort((x, y) => (y.books.sales || 0) - (x.books.sales || 0)).slice(0, 8).map((a) => {
+        const b = a.books;
+        const spent = (b.rentPaid || 0) + (b.thinkPaid || 0) + (b.dataPaid || 0);
+        return h("li", { class: "row" },
+          h("div", { class: "row-main" }, agentButton(a.name), a.alive ? null : h("span", { class: "muted" }, " (dead)")),
+          h("div", { class: "row-meta" }, h("span", {}, `earned ${hbar(b.sales || 0)}`), h("span", { class: "muted" }, ` of which outside ${hbar(b.salesFromOutsiders || 0)}`), h("span", {}, ` spent ${hbar(spent)}`)),
+        );
+      }))
+    : null;
+  put(salesBox,
+    h("div", { class: "books" }, stat("Sales", hbar(total), `${sales.length} payment${sales.length === 1 ? "" : "s"}`), stat("From outsiders", hbar(outside), "buyers that aren't the colony's")),
+    ledger,
+    booksTable ? [h("h4", { text: "Earned and spent, per agent" }), booksTable] : null,
+  );
+}
 
 function renderHow(st) {
   const c = st.colony || {};
