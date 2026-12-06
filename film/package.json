@@ -1,8 +1,8 @@
 {
-  "name": "agent-os-film",
+  "name": "darwinism-film",
   "private": true,
   "version": "1.0.0",
-  "description": "Agent OS demo film: a 1960s training film (TVA style), drawn procedurally, with gaps for the live recordings",
+  "description": "Darwinism demo film: a 1960s training film (TVA style), drawn procedurally, with gaps for the live recordings",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "still": "remotion still src/index.ts Film out/still.png",
