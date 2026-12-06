@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darwinism narration prompter</title>
+<style>
+  :root { --bg: #111214; --panel: #1b1d21; --ink: #f2efe6; --dim: #7d7a72; --past: #4a4842; --rec: #e5484d; --ok: #46a758; --warn: #f0b429; --accent: #f08c3a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, "Segoe UI", sans-serif; height: 100vh; display: grid; grid-template-columns: 260px 1fr; overflow: hidden; }
+  aside { background: var(--panel); overflow-y: auto; border-right: 1px solid #2a2d33; }
+  aside h1 { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin: 14px 16px 8px; }
+  .seg { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; padding: 7px 12px 7px 14px; cursor: pointer; border-left: 3px solid transparent; }
+  .seg:hover { background: #22252a; }
+  .seg.on { background: #262a30; border-left-color: var(--accent); }
+  .seg .n { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .seg .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  .seg .s { font-size: 11px; padding: 1px 6px; border-radius: 8px; color: var(--bg); }
+  .s.kept { background: var(--ok); } .s.rec { background: var(--warn); } .s.none { background: transparent; color: var(--past); border: 1px solid var(--past); }
+  main { display: flex; flex-direction: column; min-width: 0; }
+  header { display: flex; gap: 14px; align-items: center; padding: 10px 18px; border-bottom: 1px solid #2a2d33; flex-wrap: wrap; }
+  header .where { font-weight: 600; }
+  header select { background: #22252a; color: var(--ink); border: 1px solid #3a3d44; border-radius: 6px; padding: 4px 6px; max-width: 280px; }
+  .meter { width: 160px; height: 10px; background: #22252a; border-radius: 5px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--ok); transition: width 60ms linear; }
+  .pill { margin-left: auto; padding: 4px 12px; border-radius: 14px; background: #2a2d33; font-weight: 600; }
+  .pill.rec { background: var(--rec); } .pill.play { background: #3b6fd8; } .pill.kept { background: var(--ok); color: var(--bg); }
+  .stage { position: relative; flex: 1 1 auto; min-height: 0; max-height: 56vh; display: flex; align-items: center; justify-content: center; background: #000; }
+  video { max-width: 100%; max-height: 100%; display: block; }
+  .count { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 220px; font-weight: 800; color: var(--ink); text-shadow: 0 6px 30px #000; }
+  .bar { height: 8px; background: #22252a; } .bar i { display: block; height: 100%; width: 100%; background: var(--accent); }
+  .line { padding: 18px 28px 10px; min-height: 230px; }
+  .chunk { font-size: 40px; line-height: 1.25; font-weight: 600; color: var(--dim); margin: 2px 0; }
+  .chunk.now, .line.idle .chunk { color: var(--ink); } .chunk.done { color: var(--past); }
+  .chunk b { color: var(--accent); font-weight: 800; } .chunk.done b { color: inherit; }
+  .chunk .gap { display: inline-block; width: 0.6em; }
+  .note { padding: 0 28px; min-height: 26px; color: var(--warn); font-weight: 600; }
+  footer { padding: 8px 18px 12px; color: var(--dim); font-size: 14px; }
+  kbd { background: #2a2d33; border-radius: 4px; padding: 1px 6px; color: var(--ink); font: 13px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<aside><h1>The narration</h1><div id="list"></div></aside>
+<main>
+  <header>
+    <span class="where" id="where"></span>
+    <label>Mic <select id="mic"></select></label>
+    <div class="meter"><i id="level"></i></div>
+    <span class="pill" id="pill">Loading</span>
+  </header>
+  <div class="stage"><video id="video" muted playsinline preload="auto" src="/film.mp4"></video><div class="count" id="count"></div></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="line" id="line"></div>
+  <div class="note" id="note"></div>
+  <footer><kbd>Space</kbd> record &nbsp; <kbd>P</kbd> play back &nbsp; <kbd>K</kbd> keep &nbsp; <kbd>R</kbd> redo &nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next line &nbsp; <kbd>Esc</kbd> stop</footer>
+</main>
+<script>
+const SR = 48000, PREROLL = 0.3, TAIL = 0.25;
+const $ = (id) => document.getElementById(id);
+const video = $("video");
+const auto = new URLSearchParams(location.search).get("auto");
+let segs = [], takes = {}, cur = 0, state = "idle", ctx, node, stream, rec = null, player = null, lastTake = {};
+
+// ---- the line, split the way the film's captions split it (src/script.ts captions()), stress kept
+function chunks(vo) {
+  const out = [];
+  for (const beat of vo.split("//")) {
+    const parts = beat.split("/").map((p) => p.trim()).filter(Boolean);
+    let c = [];
+    for (const p of parts) {
+      if (c.length && [...c, p].join(" ").split(/\s+/).length > 9) { out.push(c); c = []; }
+      c.push(p);
+    }
+    if (c.length) out.push(c);
+  }
+  return out;
+}
+const esc = (s) => s.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+const stress = (s) => esc(s).replace(/\*([^*]+)\*/g, "<b>$1</b>");
+
+function drawLine(t = -1) {
+  const s = segs[cur];
+  $("line").className = t < 0 ? "line idle" : "line";
+  $("line").innerHTML = chunks(s.vo).map((parts, i) => {
+    const cue = s.cues[i];
+    const cls = t < 0 || !cue ? "" : t >= cue.to ? "done" : t >= cue.from ? "now" : "";
+    return `<div class="chunk ${cls}">${parts.map(stress).join('<span class="gap"></span>')}</div>`;
+  }).join("");
+}
+
+function status(id) {
+  const t = takes[id] || { takes: [], kept: null };
+  return t.kept ? ["kept", `take ${t.kept}`] : t.takes.length ? ["rec", `${t.takes.length} take${t.takes.length > 1 ? "s" : ""}`] : ["none", "to do"];
+}
+function drawList() {
+  $("list").innerHTML = segs.map((s, i) => {
+    const [cls, label] = status(s.id);
+    const words = s.vo.replace(/[*/]/g, " ").replace(/\s+/g, " ").trim();
+    return `<div class="seg ${i === cur ? "on" : ""}" data-i="${i}"><span class="n">${i + 1}</span><span class="t" title="${esc(words)}">${esc(words)}</span><span class="s ${cls}">${label}</span></div>`;
+  }).join("");
+  document.querySelector(".seg.on")?.scrollIntoView({ block: "nearest" });
+}
+$("list").addEventListener("click", (e) => { const el = e.target.closest(".seg"); if (el && state === "idle") select(Number(el.dataset.i)); });
+
+function pill(text, cls = "") { $("pill").textContent = text; $("pill").className = "pill " + cls; }
+function note(text) { $("note").textContent = text || ""; }
+function bar(frac) { $("bar").style.width = `${Math.max(0, Math.min(1, frac)) * 100}%`; }
+
+async function seek(t) {
+  if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) return;
+  await new Promise((resolve) => { video.addEventListener("seeked", resolve, { once: true }); video.currentTime = t; });
+}
+
+async function select(i) {
+  cur = Math.max(0, Math.min(segs.length - 1, i));
+  const s = segs[cur];
+  $("where").textContent = `Line ${cur + 1} of ${segs.length} · ${s.id} · ${s.secs.toFixed(1)} s`;
+  drawList(); drawLine(); bar(1); note("");
+  const t = takes[s.id];
+  pill(t && t.kept ? `Kept take ${t.kept}` : "Ready: Space to record", t && t.kept ? "kept" : "");
+  await seek(s.start + 0.02);
+}
+
+// ---- the mic: processing off, a worklet hands every block (with its frame number) to the page
+async function openMic(deviceId) {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  if (!ctx) {
+    ctx = new AudioContext({ sampleRate: SR });
+    const code = `class Rec extends AudioWorkletProcessor { process(inputs) { const c = inputs[0] && inputs[0][0]; if (c) this.port.postMessage({ frame: currentFrame, data: c.slice(0) }); return true; } } registerProcessor("rec", Rec);`;
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: "application/javascript" })));
+    node = new AudioWorkletNode(ctx, "rec");
+    const silent = ctx.createGain(); silent.gain.value = 0; node.connect(silent).connect(ctx.destination);
+    let shown = 0;
+    node.port.onmessage = ({ data: { frame, data } }) => {
+      let peak = 0; for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+      shown = Math.max(peak, shown * 0.92);
+      $("level").style.width = `${Math.min(100, shown * 100)}%`;
+      $("level").style.background = shown >= 0.94 ? "var(--rec)" : shown > 0.5 ? "var(--warn)" : "var(--ok)";
+      if (rec && !rec.stopped) { if (rec.startFrame == null) rec.startFrame = frame; rec.blocks.push(data); }
+    };
+  }
+  ctx.createMediaStreamSource(stream).connect(node);
+  await ctx.resume();
+}
+async function listMics() {
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+  let saved = null; try { saved = localStorage.getItem("mic"); } catch {}
+  const pick = devs.find((d) => d.deviceId === saved) || devs.find((d) => /brio/i.test(d.label)) || devs[0];
+  $("mic").innerHTML = devs.map((d) => `<option value="${d.deviceId}" ${d === pick ? "selected" : ""}>${esc(d.label || "Microphone")}</option>`).join("");
+  if (pick && !/brio/i.test(pick.label) && !auto) note(`Using "${pick.label}". Pick the Brio if it is plugged in.`);
+  return pick && pick.deviceId;
+}
+$("mic").addEventListener("change", async () => { try { localStorage.setItem("mic", $("mic").value); } catch {} await openMic($("mic").value); note(""); });
+
+// ---- one take: countdown, pre-roll, picture, stop at the segment's end
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function record() {
+  if (state !== "idle") return;
+  const s = segs[cur];
+  state = "count"; note(""); drawLine(); bar(1);
+  await seek(s.start);
+  const cd = $("count"); cd.style.display = "flex";
+  for (const n of auto ? ["1"] : ["3", "2", "1"]) { cd.textContent = n; pill(`Get ready ${n}`, "rec"); await sleep(auto ? 300 : 1000); if (state !== "count") { cd.style.display = "none"; return; } }
+  cd.style.display = "none";
+  rec = { blocks: [], startFrame: null, stopped: false, offset: null };
+  state = "rec"; pill("Recording", "rec");
+  await sleep(PREROLL * 1000);
+  const end = s.start + s.secs;
+  await new Promise((resolve) => {
+    const onFrame = (now, meta) => {
+      if (rec.offset == null && rec.startFrame != null) {
+        // when this frame was shown, on the audio clock, less how far into the segment it already was
+        const ts = ctx.getOutputTimestamp();
+        const atFrame = ts.contextTime + (meta.expectedDisplayTime - ts.performanceTime) / 1000;
+        rec.offset = atFrame - rec.startFrame / SR - (meta.mediaTime - s.start);
+      }
+      const t = meta.mediaTime - s.start;
+      bar(1 - t / s.secs); drawLine(t);
+      if (meta.mediaTime >= end - 0.5 / 24 || state !== "rec") { video.pause(); resolve(); } else video.requestVideoFrameCallback(onFrame);
+    };
+    video.requestVideoFrameCallback(onFrame);
+    video.play();
+    setTimeout(() => { video.pause(); resolve(); }, (s.secs + 3) * 1000);
+  });
+  const cancelled = state !== "rec";
+  await sleep(TAIL * 1000);
+  rec.stopped = true;
+  if (cancelled) { rec = null; state = "idle"; pill("Stopped: Space to record"); return; }
+  const { wav, peak } = encode(rec.blocks);
+  const meta = { start: s.start, secs: s.secs, offset: rec.offset ?? PREROLL, peak };
+  rec = null;
+  const r = await fetch(`/take/${s.id}`, { method: "POST", body: wav, headers: { "x-take-meta": JSON.stringify(meta) } });
+  const { n } = await r.json();
+  lastTake[s.id] = { n, meta };
+  await refreshTakes();
+  if (peak < -40) note(`Take ${n} is nearly silent (peak ${peak.toFixed(0)} dBFS). Check the mic, then R to redo.`);
+  else if (peak >= -0.5) note(`Take ${n} clipped (peak ${peak.toFixed(1)} dBFS). Back off the mic a little, then R to redo.`);
+  state = "idle";
+  if (auto) { await keep(); document.title = `done ${s.id} ${n}`; return; }
+  await playBack();
+}
+
+function encode(blocks) {
+  const len = blocks.reduce((n, b) => n + b.length, 0);
+  const buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + len * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, SR, true);
+  v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, len * 2, true);
+  let o = 44, peak = 0;
+  for (const b of blocks) for (let i = 0; i < b.length; i++, o += 2) {
+    const x = Math.max(-1, Math.min(1, b[i])); peak = Math.max(peak, Math.abs(x));
+    v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+  }
+  return { wav: new Blob([buf], { type: "audio/wav" }), peak: peak > 0 ? 20 * Math.log10(peak) : -120 };
+}
+
+// ---- hear the latest take (or the kept one) against the picture
+async function latest(id) {
+  if (lastTake[id]) return lastTake[id];
+  const t = takes[id]; if (!t || !t.takes.length) return null;
+  const n = t.kept ?? t.takes.at(-1);
+  return { n, meta: await (await fetch(`/take/${id}/${n}.json`)).json() };
+}
+async function playBack() {
+  if (state !== "idle") return;
+  const s = segs[cur], take = await latest(s.id);
+  if (!take) return note("No take yet: Space to record.");
+  state = "play"; pill(`Playing take ${take.n}: K keep, R redo`, "play");
+  player = new Audio(`/take/${s.id}/${take.n}.wav`);
+  await new Promise((r) => { player.addEventListener("canplaythrough", r, { once: true }); player.load(); });
+  await seek(s.start);
+  player.currentTime = take.meta.offset;
+  const end = s.start + s.secs;
+  await new Promise((resolve) => {
+    const onFrame = (now, meta) => {
+      const t = meta.mediaTime - s.start; bar(1 - t / s.secs); drawLine(t);
+      if (meta.mediaTime >= end - 0.5 / 24 || state !== "play") resolve(); else video.requestVideoFrameCallback(onFrame);
+    };
+    video.requestVideoFrameCallback(onFrame);
+    video.play(); player.play();
+    setTimeout(resolve, (s.secs + 3) * 1000);
+  });
+  video.pause(); player.pause(); player = null;
+  state = "idle"; pill(`Take ${take.n}: K keep, R redo, P again`);
+}
+
+async function keep() {
+  const s = segs[cur], take = await latest(s.id);
+  if (!take || state !== "idle") return;
+  await fetch(`/keep/${s.id}/${take.n}`, { method: "POST" });
+  await refreshTakes();
+  if (auto) return;
+  const next = segs.findIndex((x, i) => i > cur && !(takes[x.id] && takes[x.id].kept));
+  if (next >= 0) await select(next);
+  else { await select(cur); pill(segs.every((x) => takes[x.id] && takes[x.id].kept) ? "Every line kept. Tell Claude to mix." : `Kept take ${take.n}`, "kept"); }
+}
+
+async function refreshTakes() { takes = await (await fetch("/takes.json")).json(); drawList(); }
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.code === "Space") { e.preventDefault(); record(); }
+  else if (e.key === "r" || e.key === "R") record();
+  else if (e.key === "p" || e.key === "P") playBack();
+  else if (e.key === "k" || e.key === "K") keep();
+  else if (e.key === "Escape") { if (state === "count" || state === "rec" || state === "play") state = "stopping"; }
+  else if (e.key === "ArrowRight" && state === "idle") select(cur + 1);
+  else if (e.key === "ArrowLeft" && state === "idle") select(cur - 1);
+});
+
+(async () => {
+  segs = await (await fetch("/segments.json")).json();
+  await refreshTakes();
+  const first = segs.findIndex((s) => !(takes[s.id] && takes[s.id].kept));
+  const shown = (async () => {
+    await new Promise((r) => (video.readyState >= 1 ? r() : video.addEventListener("loadedmetadata", r, { once: true })));
+    await select(auto ? segs.findIndex((s) => s.id === auto) : first >= 0 ? first : 0);
+  })();
+  let micOk = true;
+  try {
+    await openMic();                 // asks for permission, so the device labels are known
+    const id = await listMics();
+    if (id) await openMic(id);
+  } catch (err) {
+    micOk = false;
+    await shown;
+    pill("No microphone", "rec");
+    note(`The mic could not be opened (${err.name}). Allow the microphone for this page, then reload.`);
+  }
+  await shown;
+  if (auto && micOk) record();
+})();
+</script>
+</body>
+</html>

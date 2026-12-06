@@ -84,7 +84,9 @@ export function startServer(opts: { port: number; film: string; voDir: string })
           const k = kept();
           return json(res, 200, Object.fromEntries([...ids].map((id) => [id, { takes: takeNumbers(id), kept: k[id] ?? null }])));
         }
-        if (parts[0] === "take" && known(parts[1]) && /^\d+\.wav$/.test(parts[2] ?? "")) return sendFile(req, res, path.join(takesDir(parts[1]), parts[2]), "audio/wav");
+        if (parts[0] === "take" && known(parts[1]) && /^\d+\.(wav|json)$/.test(parts[2] ?? "")) {
+          return sendFile(req, res, path.join(takesDir(parts[1]), parts[2]), parts[2].endsWith(".wav") ? "audio/wav" : "application/json");
+        }
       }
       if (req.method === "POST" && parts[0] === "take") {
         if (!known(parts[1]) || parts.length !== 2) return json(res, 400, { error: "unknown segment" });

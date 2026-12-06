@@ -56,6 +56,12 @@ test("takes are numbered and saved with their timing", async () => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(voDir, "takes", "cold", "1.json"), "utf8")).offset, 0.3);
 });
 
+test("a take's timing can be read back", async () => {
+  const r = await fetch(`${base}/take/cold/1.json`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { start: 0, secs: 9, offset: 0.3, peak: -6 });
+});
+
 test("keeping a take records it", async () => {
   const r = await fetch(`${base}/keep/cold/2`, { method: "POST" });
   assert.equal(r.status, 200);
