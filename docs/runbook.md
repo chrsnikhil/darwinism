@@ -8,8 +8,9 @@ decision). In order of urgency.
 - **Confirm you are registered for Agentic Markets.** A listings site said registration closed on
   3 Dec at 10:30 IST. The second ETHGlobal stake you signed on 14 Oct (0.01 ETH on Base, ref
   `0x07fdf5`) may be this event.
-- **Ask the organisers for a written OK** that the pre-event AR shell counts as disclosed
-  boilerplate (draft message in the chat log; `PRE-EVENT.md` is the disclosure).
+- **Ask the organisers for a written OK** that the AR shell (started 30 Nov - 1 Dec, before the
+  event) counts as disclosed boilerplate; the README's Disclosure section is the disclosure, and
+  declare it in the submission form's pre-existing code field.
 - **Sepolia: done (5 Dec).** The Bloxchain account, ColonyLaws and the ENS names are live; the
   engine records every birth, death and fitness score, names every newborn, and runs the law flow.
   Checks and upkeep:
@@ -33,6 +34,9 @@ decision). In order of urgency.
   `colony/.env`). iOS asks for Local Network permission the first time; allow it.
 - **Check every window once:** `python app/tools/design_review.py out/` with the app open (it pulls a
   picture of each colony window over USB).
+- **The Bloxchain sequence in one take:** `bash colony/scripts/demo-moments.sh [agent]` walks through
+  it one Enter press at a time: ask, deny, ask, approve, cheats rejected, the order Bloxchain asked
+  for. You pinch Deny and Approve in the app; `--api` decides from the script instead.
 - **Moments to film on demand** (the app's debug port over USB, and the engine with the owner token):
   `python -c "import sys; sys.path.insert(0,'app/tools'); import design_review as d; print(d.get('/fx?die=reader')[1])"`
   plays a death and the rebirth out of its gravestone (on screen only);

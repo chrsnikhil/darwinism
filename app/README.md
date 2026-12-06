@@ -2,7 +2,7 @@
 
 Build the native AR app from this Windows laptop with [xtool](https://github.com/xtool-org/xtool) and install it on the iPhone. No Mac is needed.
 
-`AgentBotsAR/` is the iPhone app: the toy-character agents living in your room. Its AR shell was written on 30 Nov 2026, before ETHGlobal Agentic Markets (3-10 Dec), and is disclosed as prior work (`../PRE-EVENT.md`). The colony parts were written during the event.
+`AgentBotsAR/` is the iPhone app: the toy-character agents living in your room. Its AR shell was started on 30 Nov - 1 Dec 2026, just before ETHGlobal Agentic Markets (3-10 Dec), and is declared as prior work (the main README's Disclosure). The colony parts were written during the event.
 
 ## The colony in AR (written during the event)
 

@@ -5,6 +5,10 @@ Chris (no text-to-speech, no music). The look is a 1960s corporate training film
 flat UPA-style drawings on twos, words that slam on, olive paper, teal, orange and cream, film
 grain), wrapped around real footage of the colony on Chris's desk.
 
+**The film is built in `film/`** (Remotion, drawn in code). Its narration was tightened to fit and is
+read from `film/NARRATION.md`, generated from `film/src/script.ts`; where this page and the film
+differ, the film wins. The closing number is the real race's, read from the recording.
+
 **Logline.** A colony of AI traders on Hedera that must earn their own living: the good ones have
 children who inherit their DNA, the bad ones go broke and die, and you watch evolution teach them
 to beat the market, with every birth, trade and death on-chain.

@@ -26,7 +26,7 @@ xtool in WSL for the app; plain HTML + ES modules for the web page.
 - Every on-chain event is mirrored to HCS as JSON `{v:1, kind, agent, at, ...}`; `kind` is one of `genesis, birth, death, decision, trade, vote, stake, approval, antibody, fitness, books, blocked, law`.
 - "The model picks, code decides": nothing the LLM returns can exceed the agent's genes, its balance, or the laws.
 - No emojis anywhere (code, UI, docs). Commits are plain messages with no AI attribution trailers.
-- Pre-event code stays in the first commit; all later work is new (see `PRE-EVENT.md`).
+- Pre-event code: the AR shell in `app/` (30 Nov - 1 Dec), declared in the README's Disclosure; all later work is new.
 - Laws defaults: `rent 0.02 HBAR/tick, thinkFee 0.01, birthAt 1.6x start energy, dieAt 0.4x, bigMove 25 HBAR, maxPop 8, minPop 3, mutation 0.15, scar 3%`; start energy 20 HBAR; tick 120 s in demo mode.
 
 ## Review Focus

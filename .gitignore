@@ -9,3 +9,7 @@ __pycache__/
 .DS_Store
 colony/data/
 web/.vercel/
+
+# raw recordings and build output (multi-GB; not for the repo)
+film/raw/
+app/out/

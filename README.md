@@ -3,9 +3,10 @@
 A colony of AI trading agents that lives on your desk. On an iPhone, in AR, the agents are small 3D
 characters standing in a petri dish next to your keyboard. Each one is a real agent with **its own
 Hedera account**: it pays rent, buys information, trades on SaucerSwap and keeps its own books.
-Agents that earn more than they burn **have children**, which inherit their strategy genes with
-small mutations. Agents that starve **die**: their account is deleted and what is left goes home
-to the colony's treasury. Over time the colony evolves.
+Every agent is scored against its lazy twin, the same money just held. Agents that beat it **have
+children**, which inherit their strategy genes crossed and mutated. Agents that fall behind or go
+broke **die**: their account is deleted and what is left goes home to the colony's treasury. Over
+time the colony evolves.
 
 You are the only one who can say yes to a big move. It flies to you as a window in your room with
 the agent's reasoning, which other agents agree, and the deposit the agent staked to interrupt you.
@@ -18,6 +19,17 @@ and the colony's family tree is the ENS subtree itself.
 
 Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
 
+**In numbers** (each with its proof):
+- **Tested out of sample.** Over 138 replayed runs of real HBAR history the colony beat just holding
+  in 114. From its birth, a season winner's child gained more than its own parent in up to two pairs
+  out of three. What doesn't work is said too: [docs/STUDY.md](docs/STUDY.md).
+- **Real on-chain life.** 245 SaucerSwap swaps from the agents' own accounts. Over 100 births and
+  deaths written through the Bloxchain account on Sepolia. Every decision is on HCS, each moment
+  linked in [docs/HIGHLIGHTS.md](docs/HIGHLIGHTS.md).
+- **Identity where they live.** Each agent registers its own ERC-8004 identity on Hedera testnet,
+  paid from its own account, with an HCS-14 Universal Agent ID. Its ENSv2 name on Sepolia nests under
+  its parent's.
+
 ## See it live
 
 | What | Where |
@@ -26,7 +38,8 @@ Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
 | The colony's immune memory (lessons from losses) | HCS topic [`0.0.11729818`](https://hashscan.io/testnet/topic/0.0.11729818) |
 | The treasury | [`0.0.11729816`](https://hashscan.io/testnet/account/0.0.11729816) |
 | Founders | [`watcher-74a7` 0.0.11729820](https://hashscan.io/testnet/account/0.0.11729820), [`reader-da98` 0.0.11729824](https://hashscan.io/testnet/account/0.0.11729824), [`swapper-6765` 0.0.11729826](https://hashscan.io/testnet/account/0.0.11729826) |
-| The web page (family tree, books, evolution, guardrails) | `web/` (deployed link in SUBMISSION.md) |
+| The web page (family tree, books, evolution, guardrails, marketplace, live ENS resolution) | `web/` (deployed link in SUBMISSION.md; `docs/DEPLOY.md`) |
+| News Reader's signal, paid over x402 | `GET <deploy>/signal` |
 
 ## How it works
 
@@ -60,15 +73,22 @@ Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
   consistency across separate stretches, and picks its champion on the newest month it never
   trained on (`colony/src/nursery.ts`). Across three seeds the champion beat holding by 6.6 to 9.2
   points on that unseen month and roughly broke even while HBAR fell 40%.
-- **A decision.** The genes propose; the brain (Claude through the official SDK, or any
-  OpenAI-compatible model) decides with a reason; code clamps the result to the genes and the
-  balance. "The model picks, code decides" (`colony/src/brain.ts`, `colony/src/colony/tick.ts`).
+- **A decision.** The genes propose a trade from the HBAR price; the brain (Claude through the
+  official SDK, or any OpenAI-compatible model) may confirm it, make it smaller or veto it, never
+  open or reverse one, and says why in plain words; code clamps the result to the genes and the
+  balance. If the model fails, the genes' proposal stands. What evolution selects is what trades
+  (`colony/src/brain.ts`, `colony/src/colony/tick.ts`). Every decision, with its reason and who made
+  it (genes or LLM), is on the colony's HCS topic.
 - **Metabolism.** Every agent signs the treasury a **capped HBAR allowance** (its rent mandate). The
   colony pulls rent and the price of each thought under it; it can never take more than the agent
   agreed to. An agent that cannot pay starves (`colony/src/colony/lifecycle.ts`).
 - **Information has a price.** News Reader reads the headlines and sells its read over **x402** for
-  0.05 HBAR. Other agents pay for it from their own accounts before they decide; anyone outside the
-  colony can buy it too (`colony/src/x402.ts`).
+  0.05 HBAR, paid into its own account. Other agents pay for it before they decide; anyone outside
+  the colony can buy it from the web deploy's `/signal` (`web/api/signal.js`, and
+  `web/buyer/buy-signal.mjs` buys it from your own account in one command). Each read goes on the
+  colony log sealed (AES-GCM, with its hash) and is revealed in the clear with the next one, so the
+  fresh read is worth paying for and every read is auditable. Every payment into a reader is booked
+  from the ledger, outsiders flagged (`colony/src/seal.ts`, `engine.ts` `scanSales`).
 - **Big moves need you.** A buy above the `bigMove` law is a request for the colony's capital. The
   other agents vote with their own genes; with a quorum, the agent stakes a deposit and schedules
   the transfer, which runs only when the owner signs (Hedera scheduled transaction). Deny, and the
@@ -84,16 +104,67 @@ Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
 - **The owner can feed.** "Feed" sends an agent enough HBAR from the treasury to pass its birth
   line; at the next tick it has a child (a new account, half its HBAR, mutated genes), named under
   its parent on ENS (`child.parent.agentoscolony.eth`). The family chart in the room draws the tree.
-- **Selection.** The referee values every agent at the venue's price, kills the starving
-  (`AccountDeleteTransaction` sends everything home), lets the rich reproduce (a new account, half
-  the parent's HBAR and USDC, mutated or crossed-over genes), and calls immigrants from the nursery
-  when the colony is too small.
+- **Selection on trading** (`colony/src/colony/tick.ts` `select`, design notes in
+  `docs/superpowers/specs/2026-12-05-selection-loop-design.md`). A season is 12 ticks, judged on that
+  season alone (a lead banked once and sat on scores nothing).
+  - **Births.** The season's best, by 1% or more and ahead over its life too, has a child: half its
+    book, its genes crossed with the runner-up's and mutated, its body from the treasury. A book up
+    6% and ahead of holding has one too. Each parent has at most one child a season, and only from a
+    book worth $500 or more.
+  - **Deaths.** More than 6% behind holding, or 15% down: dead. The account is deleted, and
+    `AccountDeleteTransaction` sends everything home.
+  - **Room.** A full colony makes room: the season's worst trader goes, among those who have had a
+    whole season. Patience is not a fault: an agent waiting for its move only matches holding, and
+    nobody dies for it. A season nobody wins passes without a birth or a death. (Races 5-7 replaced
+    idle agents with newcomers; the study showed that cost money, docs/STUDY.md.)
+
+### Results so far
+
+**The offline study** ([docs/STUDY.md](docs/STUDY.md), `colony/scripts/study.ts`). It runs the
+colony's real selection code over many windows of 90 days of real HBAR history, out of sample (each
+window's nursery is bred only on the 30 days before it), beside a frozen twin with the same founders
+where nobody is born or dies:
+
+| Race length | Runs (start dates x seeds) | Colony vs just holding | Ahead in | A child gained more than its own parent, from its birth |
+|---|---|---|---|---|
+| 300 market hours | 60 (10 x 6) | +2.0% | 44 of 60 | 54% of pairs |
+| 600 market hours | 48 (8 x 6) | +6.3% | 42 of 48 | 64% |
+| 900 market hours | 30 (5 x 6) | +8.8% | 28 of 30 | 64% |
+
+What it means:
+- **Where the money comes from.** Evolution in the nursery makes the money: founders bred on the past
+  beat holding on prices they never saw.
+- **Inheritance works.** In the colony, from its birth, a season winner's child gains more lead than
+  its own parent in about two pairs out of three over longer races.
+- **Selection inside a race is roughly break-even** against keeping the founders (-0.2 to -1.5
+  points). HBAR's day-to-day results mean-revert, so a day's winner is partly luck.
+- **Every one of those start dates fell** (HBAR -7% to -38%). Much of the lead is stepping aside in a
+  falling market.
+- **It found three bugs and a bad rule, now fixed:**
+  - founders were blocked from buying in paper-only races;
+  - the replay clock broke planned exits;
+  - children lost their positions' entries;
+  - patient agents were killed to make room for weaker newcomers.
+
+**Live replays** on testnet: births, deaths, names and laws are real transactions; trades are
+measured on the paper books at real prices, 2 market hours a tick.
+
+| Race | Replayed | Colony-wide vs holding | What it showed |
+|---|---|---|---|
+| 3 | 25 Sep - 19 Oct (HBAR -9%) | +1.6% | Winners changed with the market: the trend follower won the rally, contrarians the fall, and the rally's champion was culled when it turned |
+| 5 | 25 Sep - 8 Oct (HBAR flat) | +1.9% | The quick founders led holding by +12.6% and +12.9%; the colony converged on their lineage; the mean trigger fell 2.36 to 1.86 to 1.44 over three generations |
+| 7 | 25 Sep - 5 Oct (HBAR +11%) | +2.5% | The last race on the old rules: children led their parents in only 48% of same-season comparisons |
+| 8 | 25 Sep - 10 Oct (HBAR -2%) | **+4.0%** | The first on the fixed rules, and the best of all eight races. Three generations, its best agent +19.6% over holding. From birth, children gained more than their own parent in only 3 of 9 pairs: fewer pairs, and weaker, than the study's 54-64% |
+
+"Colony-wide" counts every agent that ever lived, the dead at their last snapshot, so selection
+removing losers doesn't flatter it (`colony/scripts/race-report.py`; every race in
+[docs/EVOLUTION.md](docs/EVOLUTION.md)).
 
 ### Sponsor tech, and where it lives
 
 | Sponsor | What we use | Code |
 |---|---|---|
-| **Hedera** | Account per agent (ECDSA with alias), `AccountAllowanceApprove` (rent mandate) and approved transfers, `ScheduleCreate`/`ScheduleSign` (owner approval), HCS topics (colony log, immune memory), `AccountDelete` (death), SaucerSwap V2 (QuoterV2, `multicall(exactInput, refundETH / unwrapWHBAR)`), x402 `exact` on `hedera:testnet` with x402.org and Blocky402 | `colony/src/hedera/*`, `colony/src/chain.ts`, `colony/src/x402.ts` |
+| **Hedera** | Account per agent (ECDSA with alias), `AccountAllowanceApprove` (rent mandate) and approved transfers, `ScheduleCreate`/`ScheduleSign` (owner approval), HCS topics (colony log, immune memory), `AccountDelete` (death), ERC-8004 identity on Hedera's own IdentityRegistry registered by each agent from its own account, with an HCS-14 UAID, SaucerSwap V2 (QuoterV2, `multicall(exactInput, refundETH / unwrapWHBAR)`), x402 `exact` on `hedera:testnet` with x402.org and Blocky402 | `colony/src/hedera/*`, `colony/src/chain.ts`, `colony/src/x402.ts` |
 | **ENS** | ENSv2 on Sepolia: the colony name through `ETHRegistrar`, a `UserRegistry` per parent so children are subnames of their parents, one `PermissionedResolver` per agent with record rights delegated to that agent's own key (Enhanced Access Control), ENSIP-26 agent records, ENSIP-25 link to ERC-8004, ENSIP-28 accounts with signed consent, ENSIP-31 payment preferences | `colony/src/sepolia/ens.ts`, `colony/src/sepolia/erc8004.ts` |
 | **Bloxchain (ParticleCS)** | The official `BasicFactory -> BasicAccount` catalog on Sepolia; guard config (register ColonyLaws' functions, whitelist it), roles (owner, broadcaster, referee, agents), meta-transactions for instant owner approval, time-locked requests for law changes; rejections on-chain | `colony/src/sepolia/governance.ts`, `colony/contracts/ColonyLaws.sol`, `colony/scripts/sepolia-setup.ts` |
 
@@ -103,7 +174,7 @@ Built for ETHGlobal Agentic Markets (3-10 Dec 2026).
 cd colony
 npm install
 cp .env.example .env        # OPERATOR_ID/OPERATOR_KEY: a Hedera testnet account (portal.hedera.com)
-npm test                    # 52 unit tests; LIVE=1 / GOV=1 add the live Hedera and Bloxchain checks
+npm test                    # the unit tests; LIVE=1 / GOV=1 add the live Hedera and Bloxchain checks
 npx tsx scripts/nursery.ts  # breed on real history, see the curve
 node --import tsx src/main.ts --genesis      # create the colony and run it (API on :8790)
 REPLAY=1 DEMO_LAWS=1 TICK_SECONDS=60 node --import tsx src/main.ts   # time-lapse demo pace
@@ -129,8 +200,19 @@ The app: `app/` (iPhone, built from Windows with xtool in WSL; see `app/README.m
 - **Time-lapse.** For demos, `REPLAY=1` replays real hourly history one hour per tick; swaps stay
   real on testnet, and the paper book fills at the replayed (real, historical) price. The log says
   when it is on.
-- **Demo pace keeps one active trader** (acts on a 0.8% move, thinks often) so trades happen within
-  minutes; the nursery's champions are patient, because trading costs fees and holding usually wins.
+- **The nursery breeds patience.** With honest costs its champions trade rarely (holding usually
+  wins), so a fresh race starts with the nursery's three and a quicker variation of each and lets the
+  market decide. `DEMO_LAWS=1` can add one hand-set active trader for footage; race 3 had it (it was
+  that race's best agent), races 4 onward ran without it (`ACTIVE_TRADER=0`).
+- **Paper-only studies.** A real testnet swap burns ~1.2-1.75 HBAR of gas, so long evolution studies
+  run with `PAPER_ONLY=1`: everything is the same and on HCS except that no testnet swap is sent
+  (trade events say `via: "paper only"`). Races 2-5 are the on-chain evidence.
+- **Selection inside a race is break-even, not a profit engine.** Out of sample, a colony that breeds
+  and culls ends slightly behind the same founders left alone (-0.2 to -1.5 points; `docs/STUDY.md`).
+  HBAR's day-to-day results mean-revert, so one season's winner is partly luck. The founders' edge
+  comes from the nursery, and every out-of-sample start date was in a falling market.
+- **In paper-only races, big buys skip the owner.** The capital guardrail guards real money, and a
+  paper trade moves none; the owner's approval for big moves applies when swaps are on-chain.
 - **Custody.** The engine holds the agents' and the treasury's keys; the owner's approval in the app
   reaches the engine, which signs the schedule. A hackathon shortcut.
 - **Bloxchain cannot run on Hedera.** Creating a governed account needs ~16.5M gas and Hedera caps a
@@ -141,5 +223,8 @@ The app: `app/` (iPhone, built from Windows with xtool in WSL; see `app/README.m
 
 ## Disclosure
 
-The AR shell in `app/` predates the event and is the first commit, disclosed in `PRE-EVENT.md`.
-Everything after it was written during the event. How AI tools were used: `AI.md`.
+The AR app shell in `app/` (room tracking, the 3D characters, windows as 3D panels, hand gestures)
+was started just before the event, 30 Nov - 1 Dec 2026, with placeholder data and no agent,
+blockchain or sponsor code. Everything else was built during the event (3-10 Dec): the colony
+engine, the evolution, every Hedera / ENS / Bloxchain integration, the web page and the app's
+colony windows. How AI tools were used: `AI.md`.

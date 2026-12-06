@@ -1,21 +1,22 @@
 # Receipts: the colony's own log
 
-Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.11729817) on testnet, 2735 messages, generated 2026-12-05T10:33:48.971Z.
+Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.11729817) on testnet, 9133 messages, generated 2026-12-06T01:10:11.484Z.
 
 | What | Count |
 |---|---|
-| Decisions (by the LLM / by the genes) | 492 (220 / 272) |
-| Swaps on SaucerSwap (succeeded / attempted) | 42 / 1592 |
-| Meals from the colony bank (USDC for HBAR, treasury pays the fee) | 21 |
-| x402 signal sales (to outsiders) | 293 (0) |
-| Births / deaths | 21 / 13 |
-| Capital requests: pending (approved / denied) | 0 (0 / 0) |
-| Lessons (immune memory) | 3 |
+| Decisions (by the LLM / by the genes) | 5395 (798 / 4597) |
+| Swaps on SaucerSwap (succeeded / attempted) | 162 / 1713 |
+| Paper-only trades (long evolution studies; no testnet swap sent) | 284 |
+| Meals from the colony bank (USDC for HBAR, treasury pays the fee) | 83 |
+| x402 signal sales (to outsiders) | 297 (0) |
+| Births / deaths | 126 / 119 |
+| Capital requests: pending (approved / denied) | 15 (0 / 0) |
+| Lessons (immune memory) | 61 |
 | Sepolia: law changes proposed / set / cancelled | 4 / 3 / 1 |
 | Sepolia: actions the Bloxchain account rejected | 2 |
-| ENS names given | 14 |
+| ENS names given | 114 |
 
-1549 of the failed swaps are one bug: agents that had spent all their HBAR could not pay a swap's fee, and tried again every tick. The colony bank (USDC for HBAR, the treasury paying the fee) fixed it on 5 Dec 2026.
+1550 of the failed swaps are one bug: agents that had spent all their HBAR could not pay a swap's fee, and tried again every tick. The colony bank (USDC for HBAR, the treasury paying the fee) fixed it on 5 Dec 2026.
 
 ## Trades
 
@@ -1635,6 +1636,494 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 | 2026-12-05T10:27:12 | reader-a7f2 | 0.723393 HBAR -> 1.342242 USDC | SaucerSwap | ok | [0.0.11742792@1796466425.369786469](https://hashscan.io/testnet/transaction/0.0.11742792-1796466425-369786469) |
 | 2026-12-05T10:32:41 | reader-a7f2 | 3.338022 USDC -> 0 HBAR | SaucerSwap | failed: INSUFFICIENT_PAYER_BALANCE |  |
 | 2026-12-05T10:33:41 | reader-a7f2 | 7.060743 USDC -> 3.805961 HBAR | colony bank | ok | [0.0.11729816@1796466813.644965374](https://hashscan.io/testnet/transaction/0.0.11729816-1796466813-644965374) |
+| 2026-12-05T10:33:54 | reader-a7f2 | 2.137696 USDC -> 1.145149 HBAR | SaucerSwap | ok | [0.0.11742792@1796466828.468968557](https://hashscan.io/testnet/transaction/0.0.11742792-1796466828-468968557) |
+| 2026-12-05T10:44:19 | swapper-b326 | 2.81942 HBAR -> 5.149986 USDC | SaucerSwap | ok | [0.0.11744027@1796467448.743025501](https://hashscan.io/testnet/transaction/0.0.11744027-1796467448-743025501) |
+| 2026-12-05T10:48:41 | swapper-b326 | 1.930331 HBAR -> 3.524494 USDC | SaucerSwap | ok | [0.0.11744027@1796467714.881764214](https://hashscan.io/testnet/transaction/0.0.11744027-1796467714-881764214) |
+| 2026-12-05T10:54:49 | swapper-b326 | 1.304968 HBAR -> 2.381999 USDC | SaucerSwap | ok | [0.0.11744027@1796468079.157725923](https://hashscan.io/testnet/transaction/0.0.11744027-1796468079-157725923) |
+| 2026-12-05T10:56:36 | swapper-b326 | 5.500951 USDC -> 3.014284 HBAR | colony bank | ok | [0.0.11729816@1796468188.055909514](https://hashscan.io/testnet/transaction/0.0.11729816-1796468188-055909514) |
+| 2026-12-05T11:00:46 | swapper-b326 | 1.7604 HBAR -> 3.212448 USDC | SaucerSwap | ok | [0.0.11744027@1796468438.901100302](https://hashscan.io/testnet/transaction/0.0.11744027-1796468438-901100302) |
+| 2026-12-05T11:01:58 | swapper-8f16 | 4.484579 HBAR -> 8.179154 USDC | SaucerSwap | ok | [0.0.11744007@1796468511.790260903](https://hashscan.io/testnet/transaction/0.0.11744007-1796468511-790260903) |
+| 2026-12-05T11:02:17 | swapper-b326 | 1.067358 HBAR -> 1.945742 USDC | SaucerSwap | ok | [0.0.11744027@1796468533.163946870](https://hashscan.io/testnet/transaction/0.0.11744027-1796468533-163946870) |
+| 2026-12-05T11:02:57 | watcher-b359 | 2.94635 USDC -> 1.606491 HBAR | SaucerSwap | ok | [0.0.11744004@1796468572.035781347](https://hashscan.io/testnet/transaction/0.0.11744004-1796468572-035781347) |
+| 2026-12-05T11:03:21 | swapper-614d | 4.139586 HBAR -> 7.54497 USDC | SaucerSwap | ok | [0.0.11744019@1796468593.764377424](https://hashscan.io/testnet/transaction/0.0.11744019-1796468593-764377424) |
+| 2026-12-05T11:04:01 | swapper-8f16 | 1.473337 HBAR -> 2.684064 USDC | SaucerSwap | ok | [0.0.11744007@1796468634.672012764](https://hashscan.io/testnet/transaction/0.0.11744007-1796468634-672012764) |
+| 2026-12-05T11:04:53 | swapper-8f16 | 5.502803 USDC -> 3.021242 HBAR | colony bank | ok | [0.0.11729816@1796468686.178890337](https://hashscan.io/testnet/transaction/0.0.11729816-1796468686-178890337) |
+| 2026-12-05T11:05:29 | swapper-8f16 | 2.981 HBAR -> 5.428585 USDC | SaucerSwap | ok | [0.0.11744007@1796468723.557829892](https://hashscan.io/testnet/transaction/0.0.11744007-1796468723-557829892) |
+| 2026-12-05T11:05:50 | swapper-614d | 1.829272 HBAR -> 3.329841 USDC | SaucerSwap | ok | [0.0.11744019@1796468744.353689520](https://hashscan.io/testnet/transaction/0.0.11744019-1796468744-353689520) |
+| 2026-12-05T11:06:20 | swapper-8f16 | 5.498257 USDC -> 3.021241 HBAR | colony bank | ok | [0.0.11729816@1796468774.612582239](https://hashscan.io/testnet/transaction/0.0.11729816-1796468774-612582239) |
+| 2026-12-05T11:06:37 | watcher-5c7f | 2.151579 HBAR -> 3.915201 USDC | SaucerSwap | ok | [0.0.11744016@1796468792.520948748](https://hashscan.io/testnet/transaction/0.0.11744016-1796468792-520948748) |
+| 2026-12-05T11:06:43 | swapper-614d | 5.498259 USDC -> 3.021242 HBAR | colony bank | ok | [0.0.11729816@1796468796.796598682](https://hashscan.io/testnet/transaction/0.0.11729816-1796468796-796598682) |
+| 2026-12-05T11:07:37 | watcher-5c7f | 1.61406 HBAR -> 2.936135 USDC | SaucerSwap | ok | [0.0.11744016@1796468848.095448404](https://hashscan.io/testnet/transaction/0.0.11744016-1796468848-095448404) |
+| 2026-12-05T11:08:33 | swapper-614d | 2.75172 HBAR -> 5.003776 USDC | SaucerSwap | ok | [0.0.11744019@1796468908.348335096](https://hashscan.io/testnet/transaction/0.0.11744019-1796468908-348335096) |
+| 2026-12-05T11:10:02 | watcher-5c7f | 1.200114 HBAR -> 2.181568 USDC | SaucerSwap | ok | [0.0.11744016@1796468995.382856210](https://hashscan.io/testnet/transaction/0.0.11744016-1796468995-382856210) |
+| 2026-12-05T11:12:30 | watcher-5c7f | 0.563884 HBAR -> 1.024873 USDC | SaucerSwap | ok | [0.0.11744016@1796469140.712665968](https://hashscan.io/testnet/transaction/0.0.11744016-1796469140-712665968) |
+| 2026-12-05T11:12:59 | watcher-5c7f | 5.490447 USDC -> 3.021241 HBAR | colony bank | ok | [0.0.11729816@1796469173.463538654](https://hashscan.io/testnet/transaction/0.0.11729816-1796469173-463538654) |
+| 2026-12-05T11:13:08 | watcher-5c7f | 1.484298 HBAR -> 2.697275 USDC | SaucerSwap | ok | [0.0.11744016@1796469181.850122392](https://hashscan.io/testnet/transaction/0.0.11744016-1796469181-850122392) |
+| 2026-12-05T11:13:56 | watcher-b359 | 6.377669 HBAR -> 11.581729 USDC | SaucerSwap | ok | [0.0.11744004@1796469229.862352957](https://hashscan.io/testnet/transaction/0.0.11744004-1796469229-862352957) |
+| 2026-12-05T11:14:14 | swapper-8f16 | 5.000296 USDC -> 2.737851 HBAR | SaucerSwap | ok | [0.0.11744007@1796469248.012516118](https://hashscan.io/testnet/transaction/0.0.11744007-1796469248-012516118) |
+| 2026-12-05T11:14:26 | watcher-5c7f | 1.111853 HBAR -> 2.018758 USDC | SaucerSwap | ok | [0.0.11744016@1796469259.645550435](https://hashscan.io/testnet/transaction/0.0.11744016-1796469259-645550435) |
+| 2026-12-05T11:15:21 | watcher-b359 | 5.484584 USDC -> 3.021242 HBAR | colony bank | ok | [0.0.11729816@1796469315.082347174](https://hashscan.io/testnet/transaction/0.0.11729816-1796469315-082347174) |
+| 2026-12-05T11:15:41 | watcher-5c7f | 0.361366 HBAR -> 0.656038 USDC | SaucerSwap | ok | [0.0.11744016@1796469334.230228964](https://hashscan.io/testnet/transaction/0.0.11744016-1796469334-230228964) |
+| 2026-12-05T11:16:21 | watcher-5c7f | 5.484246 USDC -> 3.021242 HBAR | colony bank | ok | [0.0.11729816@1796469372.125655162](https://hashscan.io/testnet/transaction/0.0.11729816-1796469372-125655162) |
+| 2026-12-05T11:19:57 | swapper-614d | 5.476475 USDC -> 3.016961 HBAR | colony bank | ok | [0.0.11729816@1796469590.547352445](https://hashscan.io/testnet/transaction/0.0.11729816-1796469590-547352445) |
+| 2026-12-05T11:21:24 | swapper-8f16 | 3.677476 HBAR -> 6.673928 USDC | SaucerSwap | ok | [0.0.11744007@1796469676.647602986](https://hashscan.io/testnet/transaction/0.0.11744007-1796469676-647602986) |
+| 2026-12-05T11:25:59 | watcher-5c7f | 1.423194 HBAR -> 2.581774 USDC | SaucerSwap | ok | [0.0.11744016@1796469953.476898235](https://hashscan.io/testnet/transaction/0.0.11744016-1796469953-476898235) |
+| 2026-12-05T11:38:35 | watcher-5c7f | 0.909565 HBAR -> 1.649401 USDC | SaucerSwap | ok | [0.0.11744016@1796470707.576993738](https://hashscan.io/testnet/transaction/0.0.11744016-1796470707-576993738) |
+| 2026-12-05T11:39:25 | watcher-5c7f | 5.477814 USDC -> 3.021242 HBAR | colony bank | ok | [0.0.11729816@1796470758.862708540](https://hashscan.io/testnet/transaction/0.0.11729816-1796470758-862708540) |
+| 2026-12-05T11:47:48 | swapper-8f16 | 5.438039 USDC -> 3.000766 HBAR | colony bank | ok | [0.0.11729816@1796471262.377728155](https://hashscan.io/testnet/transaction/0.0.11729816-1796471262-377728155) |
+| 2026-12-05T12:09:59 | watcher-5c7f | 1.247058 HBAR -> 2.254442 USDC | SaucerSwap | ok | [0.0.11744016@1796472592.536635400](https://hashscan.io/testnet/transaction/0.0.11744016-1796472592-536635400) |
+| 2026-12-05T12:20:57 | watcher-5c7f | 0.459683 HBAR -> 0.830893 USDC | SaucerSwap | ok | [0.0.11744016@1796473248.864827454](https://hashscan.io/testnet/transaction/0.0.11744016-1796473248-864827454) |
+| 2026-12-05T12:21:14 | watcher-1d46 | 1.243937 HBAR -> 2.248121 USDC | SaucerSwap | ok | [0.0.11744281@1796473268.158377622](https://hashscan.io/testnet/transaction/0.0.11744281-1796473268-158377622) |
+| 2026-12-05T12:22:11 | watcher-5c7f | 5.459124 USDC -> 3.02126 HBAR | colony bank | ok | [0.0.11729816@1796473324.541866411](https://hashscan.io/testnet/transaction/0.0.11729816-1796473324-541866411) |
+| 2026-12-05T12:22:20 | watcher-5c7f | 1.484298 HBAR -> 2.681867 USDC | SaucerSwap | ok | [0.0.11744016@1796473333.790834678](https://hashscan.io/testnet/transaction/0.0.11744016-1796473333-790834678) |
+| 2026-12-05T12:43:25 | watcher-efe6 | 2.584528 USDC -> 1.43662 HBAR | SaucerSwap | ok | [0.0.11745402@1796474595.640754330](https://hashscan.io/testnet/transaction/0.0.11745402-1796474595-640754330) |
+| 2026-12-05T12:43:50 | watcher-efe6 | 2.119313 USDC -> 1.177726 HBAR | SaucerSwap | ok | [0.0.11745402@1796474621.113421330](https://hashscan.io/testnet/transaction/0.0.11745402-1796474621-113421330) |
+| 2026-12-05T12:44:05 | swapper-bb5c | 2.666139 HBAR -> 4.768267 USDC | SaucerSwap | ok | [0.0.11745427@1796474637.565135338](https://hashscan.io/testnet/transaction/0.0.11745427-1796474637-565135338) |
+| 2026-12-05T12:44:58 | swapper-63d1 | 4.45657 HBAR -> 7.964817 USDC | SaucerSwap | ok | [0.0.11745404@1796474692.674493979](https://hashscan.io/testnet/transaction/0.0.11745404-1796474692-674493979) |
+| 2026-12-05T12:45:51 | swapper-63d1 | 1.43531 HBAR -> 2.563719 USDC | SaucerSwap | ok | [0.0.11745404@1796474742.941510428](https://hashscan.io/testnet/transaction/0.0.11745404-1796474742-941510428) |
+| 2026-12-05T12:46:48 | swapper-63d1 | 5.395221 USDC -> 3.02126 HBAR | colony bank | ok | [0.0.11729816@1796474800.120757182](https://hashscan.io/testnet/transaction/0.0.11729816-1796474800-120757182) |
+| 2026-12-05T12:46:55 | swapper-63d1 | 3 HBAR -> 5.35621 USDC | SaucerSwap | ok | [0.0.11745404@1796474810.607749229](https://hashscan.io/testnet/transaction/0.0.11745404-1796474810-607749229) |
+| 2026-12-05T12:47:07 | swapper-bb5c | 1.854519 HBAR -> 3.309493 USDC | SaucerSwap | ok | [0.0.11745427@1796474820.774744253](https://hashscan.io/testnet/transaction/0.0.11745427-1796474820-774744253) |
+| 2026-12-05T12:48:16 | swapper-7b09 | 4.36252 HBAR -> 7.780432 USDC | SaucerSwap | ok | [0.0.11745395@1796474888.005950890](https://hashscan.io/testnet/transaction/0.0.11745395-1796474888-005950890) |
+| 2026-12-05T12:52:52 | watcher-efe6 | 1.635876 HBAR -> 2.915829 USDC | SaucerSwap | ok | [0.0.11745402@1796475164.914122368](https://hashscan.io/testnet/transaction/0.0.11745402-1796475164-914122368) |
+| 2026-12-05T12:53:05 | watcher-180c | 1.371846 HBAR -> 2.444497 USDC | SaucerSwap | ok | [0.0.11745619@1796475179.657897544](https://hashscan.io/testnet/transaction/0.0.11745619-1796475179-657897544) |
+| 2026-12-05T12:59:28 | swapper-bb5c | 1.092952 HBAR -> 1.947065 USDC | SaucerSwap | ok | [0.0.11745427@1796475560.322258663](https://hashscan.io/testnet/transaction/0.0.11745427-1796475560-322258663) |
+| 2026-12-05T12:59:46 | swapper-faa7 | 2.302911 HBAR -> 4.101214 USDC | SaucerSwap | ok | [0.0.11745729@1796475576.158836676](https://hashscan.io/testnet/transaction/0.0.11745729-1796475576-158836676) |
+| 2026-12-05T13:00:22 | swapper-bb5c | 6.051931 USDC -> 3.399373 HBAR | colony bank | ok | [0.0.11729816@1796475616.429547643](https://hashscan.io/testnet/transaction/0.0.11729816-1796475616-429547643) |
+| 2026-12-05T13:00:46 | swapper-7b09 | 5.341914 USDC -> 3.000556 HBAR | colony bank | ok | [0.0.11729816@1796475639.519093529](https://hashscan.io/testnet/transaction/0.0.11729816-1796475639-519093529) |
+| 2026-12-05T13:01:02 | swapper-bb5c | 1.7973 HBAR -> 3.1995 USDC | SaucerSwap | ok | [0.0.11745427@1796475657.015053673](https://hashscan.io/testnet/transaction/0.0.11745427-1796475657-015053673) |
+| 2026-12-05T13:03:08 | swapper-faa7 | 1.230364 USDC -> 0.687136 HBAR | SaucerSwap | ok | [0.0.11745729@1796475781.491580275](https://hashscan.io/testnet/transaction/0.0.11745729-1796475781-491580275) |
+| 2026-12-05T13:03:59 | swapper-bb5c | 0.753454 HBAR -> 1.341018 USDC | SaucerSwap | ok | [0.0.11745427@1796475831.354473352](https://hashscan.io/testnet/transaction/0.0.11745427-1796475831-354473352) |
+| 2026-12-05T13:04:08 | swapper-faa7 | 2.87085 USDC -> 1.613031 HBAR | colony bank | ok | [0.0.11729816@1796475843.493829159](https://hashscan.io/testnet/transaction/0.0.11729816-1796475843-493829159) |
+| 2026-12-05T13:04:15 | swapper-faa7 | 1.295447 HBAR -> 2.305206 USDC | SaucerSwap | ok | [0.0.11745729@1796475848.776532062](https://hashscan.io/testnet/transaction/0.0.11745729-1796475848-776532062) |
+| 2026-12-05T13:04:49 | swapper-bb5c | 6.051165 USDC -> 3.401333 HBAR | colony bank | ok | [0.0.11729816@1796475883.729852409](https://hashscan.io/testnet/transaction/0.0.11729816-1796475883-729852409) |
+| 2026-12-05T13:04:58 | swapper-faa7 | 2.305206 USDC -> 1.295746 HBAR | colony bank | ok | [0.0.11729816@1796475889.198588347](https://hashscan.io/testnet/transaction/0.0.11729816-1796475889-198588347) |
+| 2026-12-05T13:06:23 | swapper-bb5c | 1.7889 HBAR -> 3.182301 USDC | SaucerSwap | ok | [0.0.11745427@1796475974.848557882](https://hashscan.io/testnet/transaction/0.0.11745427-1796475974-848557882) |
+| 2026-12-05T13:06:41 | swapper-faa7 | 0.744789 HBAR -> 1.324576 USDC | SaucerSwap | ok | [0.0.11745729@1796475993.982810524](https://hashscan.io/testnet/transaction/0.0.11745729-1796475993-982810524) |
+| 2026-12-05T13:07:26 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:08:05 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:09:02 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:09:31 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:10:01 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:11:01 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:11:27 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:11:57 | swapper-faa7 | 1.324577 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T13:40:20 | swapper-bb5c | 5.316154 USDC -> 3.00615 HBAR | colony bank | ok | [0.0.11729816@1796478013.487595450](https://hashscan.io/testnet/transaction/0.0.11729816-1796478013-487595450) |
+| 2026-12-05T13:53:58 | reader-e89e | 1.869404 USDC -> 1.050543 HBAR | SaucerSwap | ok | [0.0.11745398@1796478832.854385675](https://hashscan.io/testnet/transaction/0.0.11745398-1796478832-854385675) |
+| 2026-12-05T13:54:56 | reader-e89e | 0.708734 HBAR -> 1.253654 USDC | SaucerSwap | ok | [0.0.11745398@1796478886.606681273](https://hashscan.io/testnet/transaction/0.0.11745398-1796478886-606681273) |
+| 2026-12-05T14:12:01 | swapper-bb5c | 1.5816 HBAR -> 2.796974 USDC | SaucerSwap | ok | [0.0.11745427@1796479913.456992948](https://hashscan.io/testnet/transaction/0.0.11745427-1796479913-456992948) |
+| 2026-12-05T14:23:25 | swapper-bb5c | 5.326597 USDC -> 3.012829 HBAR | colony bank | ok | [0.0.11729816@1796480596.903526567](https://hashscan.io/testnet/transaction/0.0.11729816-1796480596-903526567) |
+| 2026-12-05T14:23:36 | swapper-bb5c | 1.8 HBAR -> 3.182087 USDC | SaucerSwap | ok | [0.0.11745427@1796480609.188764010](https://hashscan.io/testnet/transaction/0.0.11745427-1796480609-188764010) |
+| 2026-12-05T14:36:26 | reader-e89e | 0.25274 HBAR -> 0.446705 USDC | SaucerSwap | ok | [0.0.11745398@1796481381.106106127](https://hashscan.io/testnet/transaction/0.0.11745398-1796481381-106106127) |
+| 2026-12-05T14:36:51 | reader-e89e | 5.990392 USDC -> 3.389726 HBAR | colony bank | ok | [0.0.11729816@1796481404.109607720](https://hashscan.io/testnet/transaction/0.0.11729816-1796481404-109607720) |
+| 2026-12-05T14:56:15 | swapper-7b09 | 5.315798 USDC -> 3.008 HBAR | colony bank | ok | [0.0.11729816@1796482569.720743306](https://hashscan.io/testnet/transaction/0.0.11729816-1796482569-720743306) |
+| 2026-12-05T14:56:22 | swapper-bb5c | 5.30389 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T14:56:55 | swapper-bb5c | 5.319795 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T14:57:24 | swapper-bb5c | 5.3357 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T14:57:51 | swapper-bb5c | 5.369277 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T14:58:27 | swapper-bb5c | 5.385182 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T14:58:53 | swapper-bb5c | 5.401087 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T14:59:25 | swapper-bb5c | 5.416992 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T14:59:53 | swapper-bb5c | 5.450569 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_ACCOUNT_BALANCE |  |
+| 2026-12-05T15:00:26 | swapper-bb5c | 5.484147 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_ACCOUNT_BALANCE |  |
+| 2026-12-05T15:00:56 | swapper-bb5c | 5.500052 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T15:01:22 | swapper-bb5c | 5.515957 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_ACCOUNT_BALANCE |  |
+| 2026-12-05T15:01:54 | swapper-bb5c | 5.531862 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_ACCOUNT_BALANCE |  |
+| 2026-12-05T16:01:59 | reader-5b3d | 10.275187 USDC -> 5.863046 HBAR | colony bank | ok | [0.0.11729816@1796486513.361454148](https://hashscan.io/testnet/transaction/0.0.11729816-1796486513-361454148) |
+| 2026-12-05T16:02:05 | watcher-4480 | 10.432919 USDC -> 5.953048 HBAR | colony bank | ok | [0.0.11729816@1796486520.380876284](https://hashscan.io/testnet/transaction/0.0.11729816-1796486520-380876284) |
+| 2026-12-05T16:02:10 | swapper-7b09 | 10.392641 USDC -> 5.930065 HBAR | colony bank | ok | [0.0.11729816@1796486524.849334912](https://hashscan.io/testnet/transaction/0.0.11729816-1796486524-849334912) |
+| 2026-12-05T16:02:17 | reader-e89e | 8.220595 USDC -> 4.690691 HBAR | colony bank | ok | [0.0.11729816@1796486531.211041185](https://hashscan.io/testnet/transaction/0.0.11729816-1796486531-211041185) |
+| 2026-12-05T16:02:21 | swapper-bb5c | 9.748302 USDC -> 5.562404 HBAR | colony bank | ok | [0.0.11729816@1796486533.595846354](https://hashscan.io/testnet/transaction/0.0.11729816-1796486533-595846354) |
+| 2026-12-05T16:37:12 | reader-bd64 | 2.882047 HBAR -> 4.946689 USDC | SaucerSwap | ok | [0.0.11748308@1796488622.184708747](https://hashscan.io/testnet/transaction/0.0.11748308-1796488622-184708747) |
+| 2026-12-05T16:38:00 | reader-bd64 | 1.802949 HBAR -> 3.093072 USDC | SaucerSwap | ok | [0.0.11748308@1796488673.304206745](https://hashscan.io/testnet/transaction/0.0.11748308-1796488673-304206745) |
+| 2026-12-05T16:38:26 | reader-32cc | 2.974786 HBAR -> 5.100954 USDC | SaucerSwap | ok | [0.0.11748566@1796488698.962848247](https://hashscan.io/testnet/transaction/0.0.11748566-1796488698-962848247) |
+| 2026-12-05T16:39:23 | reader-bd64 | 0.655146 HBAR -> 1.122982 USDC | SaucerSwap | ok | [0.0.11748308@1796488756.330019094](https://hashscan.io/testnet/transaction/0.0.11748308-1796488756-330019094) |
+| 2026-12-05T16:39:50 | reader-32cc | 2.016055 HBAR -> 3.454774 USDC | SaucerSwap | ok | [0.0.11748566@1796488784.072010934](https://hashscan.io/testnet/transaction/0.0.11748566-1796488784-072010934) |
+| 2026-12-05T16:40:14 | reader-bd64 | 5.175722 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796488806.560269792](https://hashscan.io/testnet/transaction/0.0.11729816-1796488806-560269792) |
+| 2026-12-05T16:40:23 | reader-bd64 | 1.974268 HBAR -> 3.381795 USDC | SaucerSwap | ok | [0.0.11748308@1796488817.647521914](https://hashscan.io/testnet/transaction/0.0.11748308-1796488817-647521914) |
+| 2026-12-05T16:40:40 | reader-32cc | 1.262867 HBAR -> 2.162499 USDC | SaucerSwap | ok | [0.0.11748566@1796488830.682900563](https://hashscan.io/testnet/transaction/0.0.11748566-1796488830-682900563) |
+| 2026-12-05T16:41:06 | reader-bd64 | 1.004483 HBAR -> 1.719653 USDC | SaucerSwap | ok | [0.0.11748308@1796488860.907305960](https://hashscan.io/testnet/transaction/0.0.11748308-1796488860-907305960) |
+| 2026-12-05T16:41:18 | reader-32cc | 5.172317 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796488870.439278645](https://hashscan.io/testnet/transaction/0.0.11729816-1796488870-439278645) |
+| 2026-12-05T16:41:25 | reader-32cc | 1.92 HBAR -> 3.286022 USDC | SaucerSwap | ok | [0.0.11748566@1796488878.541427236](https://hashscan.io/testnet/transaction/0.0.11748566-1796488878-541427236) |
+| 2026-12-05T16:41:56 | reader-bd64 | 5.169244 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796488908.399325777](https://hashscan.io/testnet/transaction/0.0.11729816-1796488908-399325777) |
+| 2026-12-05T16:42:07 | reader-bd64 | 1.974268 HBAR -> 3.377563 USDC | SaucerSwap | ok | [0.0.11748308@1796488920.285062101](https://hashscan.io/testnet/transaction/0.0.11748308-1796488920-285062101) |
+| 2026-12-05T16:42:44 | watcher-b7d3 | 4.193332 HBAR -> 7.16943 USDC | SaucerSwap | ok | [0.0.11748310@1796488957.915382167](https://hashscan.io/testnet/transaction/0.0.11748310-1796488957-915382167) |
+| 2026-12-05T16:42:58 | swapper-2076 | 4.027141 HBAR -> 6.879546 USDC | SaucerSwap | ok | [0.0.11748312@1796488971.703241278](https://hashscan.io/testnet/transaction/0.0.11748312-1796488971-703241278) |
+| 2026-12-05T16:43:40 | watcher-1fc2 | 3.965689 HBAR -> 6.76908 USDC | SaucerSwap | ok | [0.0.11748297@1796489011.507039679](https://hashscan.io/testnet/transaction/0.0.11748297-1796489011-507039679) |
+| 2026-12-05T16:44:00 | swapper-2076 | 1.369633 HBAR -> 2.336654 USDC | SaucerSwap | ok | [0.0.11748312@1796489031.388437610](https://hashscan.io/testnet/transaction/0.0.11748312-1796489031-388437610) |
+| 2026-12-05T16:44:47 | swapper-2076 | 5.153334 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796489080.002113603](https://hashscan.io/testnet/transaction/0.0.11729816-1796489080-002113603) |
+| 2026-12-05T16:46:04 | watcher-b7d3 | 1.325468 HBAR -> 2.257673 USDC | SaucerSwap | ok | [0.0.11748310@1796489159.287892638](https://hashscan.io/testnet/transaction/0.0.11748310-1796489159-287892638) |
+| 2026-12-05T16:46:16 | swapper-2076 | 2.861281 HBAR -> 4.871871 USDC | SaucerSwap | ok | [0.0.11748312@1796489165.319508084](https://hashscan.io/testnet/transaction/0.0.11748312-1796489165-319508084) |
+| 2026-12-05T16:47:41 | watcher-b7d3 | 5.142539 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796489255.330227864](https://hashscan.io/testnet/transaction/0.0.11729816-1796489255-330227864) |
+| 2026-12-05T16:47:50 | watcher-b7d3 | 2.93649 HBAR -> 4.997436 USDC | SaucerSwap | ok | [0.0.11748310@1796489265.363732735](https://hashscan.io/testnet/transaction/0.0.11748310-1796489265-363732735) |
+| 2026-12-05T16:50:56 | watcher-1fc2 | 0.982979 HBAR -> 1.672308 USDC | SaucerSwap | ok | [0.0.11748297@1796489449.299674664](https://hashscan.io/testnet/transaction/0.0.11748297-1796489449-299674664) |
+| 2026-12-05T16:51:38 | watcher-f0b1 | 3.846826 HBAR -> 6.54176 USDC | SaucerSwap | ok | [0.0.11748722@1796489491.058688261](https://hashscan.io/testnet/transaction/0.0.11748722-1796489491-058688261) |
+| 2026-12-05T16:51:51 | watcher-1fc2 | 5.135678 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796489502.680423730](https://hashscan.io/testnet/transaction/0.0.11729816-1796489502-680423730) |
+| 2026-12-05T16:51:59 | watcher-1fc2 | 2.93649 HBAR -> 4.990768 USDC | SaucerSwap | ok | [0.0.11748297@1796489512.068522905](https://hashscan.io/testnet/transaction/0.0.11748297-1796489512-068522905) |
+| 2026-12-05T16:52:11 | watcher-b7d3 | 5.105912 USDC -> 3.003739 HBAR | colony bank | ok | [0.0.11729816@1796489525.456190317](https://hashscan.io/testnet/transaction/0.0.11729816-1796489525-456190317) |
+| 2026-12-05T16:52:21 | watcher-b7d3 | 2.93649 HBAR -> 4.98825 USDC | SaucerSwap | ok | [0.0.11748310@1796489536.045868074](https://hashscan.io/testnet/transaction/0.0.11748310-1796489536-045868074) |
+| 2026-12-05T16:53:30 | swapper-2076 | 5.120783 USDC -> 3.01553 HBAR | colony bank | ok | [0.0.11729816@1796489601.679936934](https://hashscan.io/testnet/transaction/0.0.11729816-1796489601-679936934) |
+| 2026-12-05T16:53:39 | swapper-2076 | 2.87037 HBAR -> 4.8735 USDC | SaucerSwap | ok | [0.0.11748312@1796489612.129141007](https://hashscan.io/testnet/transaction/0.0.11748312-1796489612-129141007) |
+| 2026-12-05T16:54:35 | swapper-2076 | 0.10838 HBAR -> 0.183556 USDC | SaucerSwap | ok | [0.0.11748312@1796489665.710790934](https://hashscan.io/testnet/transaction/0.0.11748312-1796489665-710790934) |
+| 2026-12-05T16:55:03 | watcher-f0b1 | 0.807577 HBAR -> 1.367642 USDC | SaucerSwap | ok | [0.0.11748722@1796489696.049904200](https://hashscan.io/testnet/transaction/0.0.11748722-1796489696-049904200) |
+| 2026-12-05T16:55:41 | swapper-2076 | 5.115735 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796489736.979387050](https://hashscan.io/testnet/transaction/0.0.11729816-1796489736-979387050) |
+| 2026-12-05T16:56:06 | watcher-f0b1 | 5.115735 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796489761.813724137](https://hashscan.io/testnet/transaction/0.0.11729816-1796489761-813724137) |
+| 2026-12-05T16:56:31 | watcher-1fc2 | 5.087777 USDC -> 3.004739 HBAR | colony bank | ok | [0.0.11729816@1796489786.387575294](https://hashscan.io/testnet/transaction/0.0.11729816-1796489786-387575294) |
+| 2026-12-05T16:57:17 | watcher-b7d3 | 5.103017 USDC -> 3.013739 HBAR | colony bank | ok | [0.0.11729816@1796489830.826182145](https://hashscan.io/testnet/transaction/0.0.11729816-1796489830-826182145) |
+| 2026-12-05T16:59:02 | reader-bd64 | 0.681483 HBAR -> 1.148823 USDC | SaucerSwap | ok | [0.0.11748308@1796489932.574131307](https://hashscan.io/testnet/transaction/0.0.11748308-1796489932-574131307) |
+| 2026-12-05T16:59:31 | reader-1a88 | 2.550311 HBAR -> 4.298048 USDC | SaucerSwap | ok | [0.0.11748849@1796489963.091573126](https://hashscan.io/testnet/transaction/0.0.11748849-1796489963-091573126) |
+| 2026-12-05T16:59:56 | reader-bd64 | 5.090175 USDC -> 3.02125 HBAR | colony bank | ok | [0.0.11729816@1796489990.013671708](https://hashscan.io/testnet/transaction/0.0.11729816-1796489990-013671708) |
+| 2026-12-05T17:00:39 | reader-bd64 | 1.968016 HBAR -> 3.315423 USDC | SaucerSwap | ok | [0.0.11748308@1796490032.724221587](https://hashscan.io/testnet/transaction/0.0.11748308-1796490032-724221587) |
+| 2026-12-05T17:01:05 | reader-d9e6 | 2.462785 HBAR -> 4.147364 USDC | SaucerSwap | ok | [0.0.11748707@1796490056.193232393](https://hashscan.io/testnet/transaction/0.0.11748707-1796490056-193232393) |
+| 2026-12-05T17:01:20 | watcher-f0b1 | 1.396834 USDC -> 0.824612 HBAR | SaucerSwap | ok | [0.0.11748722@1796490070.652074174](https://hashscan.io/testnet/transaction/0.0.11748722-1796490070-652074174) |
+| 2026-12-05T17:01:30 | reader-1a88 | 1.697901 HBAR -> 2.858675 USDC | SaucerSwap | ok | [0.0.11748849@1796490083.273419832](https://hashscan.io/testnet/transaction/0.0.11748849-1796490083-273419832) |
+| 2026-12-05T17:02:15 | reader-d9e6 | 1.645426 HBAR -> 2.769534 USDC | SaucerSwap | ok | [0.0.11748707@1796490126.080492802](https://hashscan.io/testnet/transaction/0.0.11748707-1796490126-080492802) |
+| 2026-12-05T17:03:17 | reader-d9e6 | 0.33394 HBAR -> 0.561982 USDC | SaucerSwap | ok | [0.0.11748707@1796490187.991130048](https://hashscan.io/testnet/transaction/0.0.11748707-1796490187-991130048) |
+| 2026-12-05T17:04:09 | watcher-b7d3 | 2.876292 HBAR -> 4.839144 USDC | SaucerSwap | ok | [0.0.11748310@1796490242.814184134](https://hashscan.io/testnet/transaction/0.0.11748310-1796490242-814184134) |
+| 2026-12-05T17:04:22 | reader-d9e6 | 5.083841 USDC -> 3.021251 HBAR | colony bank | ok | [0.0.11729816@1796490255.928164298](https://hashscan.io/testnet/transaction/0.0.11729816-1796490255-928164298) |
+| 2026-12-05T17:04:58 | watcher-b7d3 | 5.080152 USDC -> 3.020543 HBAR | colony bank | ok | [0.0.11729816@1796490289.968072920](https://hashscan.io/testnet/transaction/0.0.11729816-1796490289-968072920) |
+| 2026-12-05T17:05:20 | reader-d9e6 | 1.968016 HBAR -> 3.309668 USDC | SaucerSwap | ok | [0.0.11748707@1796490312.903931701](https://hashscan.io/testnet/transaction/0.0.11748707-1796490312-903931701) |
+| 2026-12-05T17:07:24 | watcher-b7d3 | 2.918382 HBAR -> 4.905875 USDC | SaucerSwap | ok | [0.0.11748310@1796490439.049881592](https://hashscan.io/testnet/transaction/0.0.11748310-1796490439-049881592) |
+| 2026-12-05T17:07:37 | swapper-2076 | 2.752207 HBAR -> 4.62429 USDC | SaucerSwap | ok | [0.0.11748312@1796490447.966626956](https://hashscan.io/testnet/transaction/0.0.11748312-1796490447-966626956) |
+| 2026-12-05T17:07:54 | reader-d9e6 | 1.877103 USDC -> 1.110644 HBAR | SaucerSwap | ok | [0.0.11748707@1796490466.239642792](https://hashscan.io/testnet/transaction/0.0.11748707-1796490466-239642792) |
+| 2026-12-05T17:09:22 | swapper-2076 | 5.074345 USDC -> 3.020458 HBAR | colony bank | ok | [0.0.11729816@1796490556.883520074](https://hashscan.io/testnet/transaction/0.0.11729816-1796490556-883520074) |
+| 2026-12-05T17:12:16 | watcher-b7d3 | 5.064558 USDC -> 3.014632 HBAR | colony bank | ok | [0.0.11729816@1796490728.525067217](https://hashscan.io/testnet/transaction/0.0.11729816-1796490728-525067217) |
+| 2026-12-05T17:13:22 | reader-d9e6 | 1.259453 USDC -> 0.745074 HBAR | SaucerSwap | ok | [0.0.11748707@1796490793.855079951](https://hashscan.io/testnet/transaction/0.0.11748707-1796490793-855079951) |
+| 2026-12-05T17:24:40 | reader-aecd | 2.456116 HBAR -> 4.116141 USDC | SaucerSwap | ok | [0.0.11748982@1796491471.876587282](https://hashscan.io/testnet/transaction/0.0.11748982-1796491471-876587282) |
+| 2026-12-05T17:25:30 | reader-1a88 | 5.051367 USDC -> 3.015059 HBAR | colony bank | ok | [0.0.11729816@1796491522.876957311](https://hashscan.io/testnet/transaction/0.0.11729816-1796491522-876957311) |
+| 2026-12-05T17:25:42 | reader-aecd | 1.640952 HBAR -> 2.749067 USDC | SaucerSwap | ok | [0.0.11748982@1796491536.297900360](https://hashscan.io/testnet/transaction/0.0.11748982-1796491536-297900360) |
+| 2026-12-05T17:27:03 | swapper-2076 | 2.639 HBAR -> 4.419471 USDC | SaucerSwap | ok | [0.0.11748312@1796491614.428240055](https://hashscan.io/testnet/transaction/0.0.11748312-1796491614-428240055) |
+| 2026-12-05T17:27:27 | watcher-9689 | 3.736873 HBAR -> 6.25465 USDC | SaucerSwap | ok | [0.0.11749109@1796491640.787685272](https://hashscan.io/testnet/transaction/0.0.11749109-1796491640-787685272) |
+| 2026-12-05T17:28:01 | swapper-2076 | 5.054825 USDC -> 3.021251 HBAR | colony bank | ok | [0.0.11729816@1796491673.421208246](https://hashscan.io/testnet/transaction/0.0.11729816-1796491673-421208246) |
+| 2026-12-05T17:28:11 | swapper-2076 | 2.870371 HBAR -> 4.801622 USDC | SaucerSwap | ok | [0.0.11748312@1796491681.851942590](https://hashscan.io/testnet/transaction/0.0.11748312-1796491681-851942590) |
+| 2026-12-05T17:28:23 | reader-d9e6 | 0.155337 HBAR -> 0.259784 USDC | SaucerSwap | ok | [0.0.11748707@1796491695.960314783](https://hashscan.io/testnet/transaction/0.0.11748707-1796491695-960314783) |
+| 2026-12-05T17:28:40 | watcher-f0b1 | 2.071055 HBAR -> 3.462958 USDC | SaucerSwap | ok | [0.0.11748722@1796491713.004124175](https://hashscan.io/testnet/transaction/0.0.11748722-1796491713-004124175) |
+| 2026-12-05T17:28:58 | reader-1a88 | 0.692756 USDC -> 0.411885 HBAR | SaucerSwap | ok | [0.0.11748849@1796491730.614114000](https://hashscan.io/testnet/transaction/0.0.11748849-1796491730-614114000) |
+| 2026-12-05T17:29:10 | reader-aecd | 2.25896 USDC -> 0 HBAR | SaucerSwap | failed: INSUFFICIENT_PAYER_BALANCE |  |
+| 2026-12-05T17:29:18 | watcher-9689 | 0.877263 HBAR -> 1.466584 USDC | SaucerSwap | ok | [0.0.11749109@1796491749.596199396](https://hashscan.io/testnet/transaction/0.0.11749109-1796491749-596199396) |
+| 2026-12-05T17:29:44 | watcher-b7d3 | 2.709 HBAR -> 4.527446 USDC | SaucerSwap | ok | [0.0.11748310@1796491775.185605768](https://hashscan.io/testnet/transaction/0.0.11748310-1796491775-185605768) |
+| 2026-12-05T17:29:56 | swapper-2076 | 0.108379 HBAR -> 0.181085 USDC | SaucerSwap | ok | [0.0.11748312@1796491787.239609382](https://hashscan.io/testnet/transaction/0.0.11748312-1796491787-239609382) |
+| 2026-12-05T17:30:00 | reader-d9e6 | 2.827936 USDC -> 1.691851 HBAR | colony bank | ok | [0.0.11729816@1796491791.639154033](https://hashscan.io/testnet/transaction/0.0.11729816-1796491791-639154033) |
+| 2026-12-05T17:30:07 | watcher-f0b1 | 4.859793 USDC -> 0 HBAR | colony bank | failed: INSUFFICIENT_TOKEN_BALANCE |  |
+| 2026-12-05T17:30:21 | reader-1a88 | 0.464808 USDC -> 0.276514 HBAR | SaucerSwap | ok | [0.0.11748849@1796491812.978405749](https://hashscan.io/testnet/transaction/0.0.11748849-1796491812-978405749) |
+| 2026-12-05T17:30:28 | reader-aecd | 6.44781 USDC -> 3.85749 HBAR | colony bank | ok | [0.0.11729816@1796491822.698020315](https://hashscan.io/testnet/transaction/0.0.11729816-1796491822-698020315) |
+| 2026-12-05T17:30:40 | reader-aecd | 0.137343 USDC -> 0.081702 HBAR | SaucerSwap | ok | [0.0.11748982@1796491832.287150042](https://hashscan.io/testnet/transaction/0.0.11748982-1796491832-287150042) |
+| 2026-12-05T17:30:45 | watcher-9689 | 5.050033 USDC -> 3.021251 HBAR | colony bank | ok | [0.0.11729816@1796491837.288160342](https://hashscan.io/testnet/transaction/0.0.11729816-1796491837-288160342) |
+| 2026-12-05T17:30:54 | watcher-9689 | 2.93649 HBAR -> 4.905491 USDC | SaucerSwap | ok | [0.0.11749109@1796491846.426079721](https://hashscan.io/testnet/transaction/0.0.11749109-1796491846-426079721) |
+| 2026-12-05T17:31:17 | watcher-b7d3 | 5.045392 USDC -> 3.021251 HBAR | colony bank | ok | [0.0.11729816@1796491870.437912590](https://hashscan.io/testnet/transaction/0.0.11729816-1796491870-437912590) |
+| 2026-12-05T17:31:24 | swapper-2076 | 5.045392 USDC -> 3.021251 HBAR | colony bank | ok | [0.0.11729816@1796491879.170557550](https://hashscan.io/testnet/transaction/0.0.11729816-1796491879-170557550) |
+| 2026-12-05T17:31:35 | watcher-f0b1 | 4.859792 USDC -> 2.910111 HBAR | colony bank | ok | [0.0.11729816@1796491886.654618210](https://hashscan.io/testnet/transaction/0.0.11729816-1796491886-654618210) |
+| 2026-12-05T17:34:51 | watcher-9689 | 5.032851 USDC -> 3.013741 HBAR | colony bank | ok | [0.0.11729816@1796492084.843126542](https://hashscan.io/testnet/transaction/0.0.11729816-1796492084-843126542) |
+| 2026-12-05T18:05:21 | swapper-2076 | 2.05 HBAR -> 3.379824 USDC | SaucerSwap | ok | [0.0.11748312@1796493913.133420486](https://hashscan.io/testnet/transaction/0.0.11748312-1796493913-133420486) |
+| 2026-12-05T18:05:39 | watcher-9689 | 2.296 HBAR -> 3.783764 USDC | SaucerSwap | ok | [0.0.11749109@1796493933.520376215](https://hashscan.io/testnet/transaction/0.0.11749109-1796493933-520376215) |
+| 2026-12-05T18:05:50 | watcher-bf7f | 2.140916 HBAR -> 3.526627 USDC | SaucerSwap | ok | [0.0.11749238@1796493942.452045471](https://hashscan.io/testnet/transaction/0.0.11749238-1796493942-452045471) |
+| 2026-12-05T18:06:01 | watcher-8af3 | 3.58809 HBAR -> 5.907115 USDC | SaucerSwap | ok | [0.0.11749427@1796493953.389179925](https://hashscan.io/testnet/transaction/0.0.11749427-1796493953-389179925) |
+| 2026-12-05T18:06:13 | swapper-b696 | 3.616374 HBAR -> 5.949406 USDC | SaucerSwap | ok | [0.0.11749515@1796493967.035926371](https://hashscan.io/testnet/transaction/0.0.11749515-1796493967-035926371) |
+| 2026-12-05T18:06:38 | watcher-b7d3 | 2.261 HBAR -> 3.717463 USDC | SaucerSwap | ok | [0.0.11748310@1796493990.808166918](https://hashscan.io/testnet/transaction/0.0.11748310-1796493990-808166918) |
+| 2026-12-05T18:06:43 | swapper-2076 | 4.967996 USDC -> 3.021208 HBAR | colony bank | ok | [0.0.11729816@1796493998.430523606](https://hashscan.io/testnet/transaction/0.0.11729816-1796493998-430523606) |
+| 2026-12-05T18:06:52 | swapper-2076 | 2.870371 HBAR -> 4.71696 USDC | SaucerSwap | ok | [0.0.11748312@1796494006.446511918](https://hashscan.io/testnet/transaction/0.0.11748312-1796494006-446511918) |
+| 2026-12-05T18:07:00 | watcher-9689 | 4.967996 USDC -> 3.021208 HBAR | colony bank | ok | [0.0.11729816@1796494013.654484749](https://hashscan.io/testnet/transaction/0.0.11729816-1796494013-654484749) |
+| 2026-12-05T18:07:12 | watcher-8af3 | 0.722089 HBAR -> 1.186203 USDC | SaucerSwap | ok | [0.0.11749427@1796494025.133512391](https://hashscan.io/testnet/transaction/0.0.11749427-1796494025-133512391) |
+| 2026-12-05T18:07:24 | swapper-b696 | 0.921805 HBAR -> 1.514039 USDC | SaucerSwap | ok | [0.0.11749515@1796494037.187802090](https://hashscan.io/testnet/transaction/0.0.11749515-1796494037-187802090) |
+| 2026-12-05T18:07:52 | watcher-b7d3 | 4.961298 USDC -> 3.021208 HBAR | colony bank | ok | [0.0.11729816@1796494067.430945818](https://hashscan.io/testnet/transaction/0.0.11729816-1796494067-430945818) |
+| 2026-12-05T18:08:10 | watcher-9689 | 2.932085 HBAR -> 4.814019 USDC | SaucerSwap | ok | [0.0.11749109@1796494081.186133387](https://hashscan.io/testnet/transaction/0.0.11749109-1796494081-186133387) |
+| 2026-12-05T18:08:17 | watcher-8af3 | 4.961298 USDC -> 3.021208 HBAR | colony bank | ok | [0.0.11729816@1796494092.084458017](https://hashscan.io/testnet/transaction/0.0.11729816-1796494092-084458017) |
+| 2026-12-05T18:08:25 | swapper-b696 | 4.961298 USDC -> 3.021208 HBAR | colony bank | ok | [0.0.11729816@1796494097.876597595](https://hashscan.io/testnet/transaction/0.0.11729816-1796494097-876597595) |
+| 2026-12-05T18:09:38 | watcher-b7d3 | 2.922786 HBAR -> 4.795958 USDC | SaucerSwap | ok | [0.0.11748310@1796494171.141969743](https://hashscan.io/testnet/transaction/0.0.11748310-1796494171-141969743) |
+| 2026-12-05T18:10:04 | watcher-8af3 | 2.917892 HBAR -> 4.785146 USDC | SaucerSwap | ok | [0.0.11749427@1796494196.155115586](https://hashscan.io/testnet/transaction/0.0.11749427-1796494196-155115586) |
+| 2026-12-05T18:10:44 | watcher-9689 | 4.918359 USDC -> 3.000293 HBAR | colony bank | ok | [0.0.11729816@1796494239.736570353](https://hashscan.io/testnet/transaction/0.0.11729816-1796494239-736570353) |
+| 2026-12-05T18:10:54 | watcher-9689 | 2.93649 HBAR -> 4.812843 USDC | SaucerSwap | ok | [0.0.11749109@1796494247.314353733](https://hashscan.io/testnet/transaction/0.0.11749109-1796494247-314353733) |
+| 2026-12-05T18:12:12 | watcher-b7d3 | 4.931382 USDC -> 3.009994 HBAR | colony bank | ok | [0.0.11729816@1796494324.162859000](https://hashscan.io/testnet/transaction/0.0.11729816-1796494324-162859000) |
+| 2026-12-05T18:12:29 | watcher-8af3 | 4.939747 USDC -> 3.0151 HBAR | colony bank | ok | [0.0.11729816@1796494340.393581222](https://hashscan.io/testnet/transaction/0.0.11729816-1796494340-393581222) |
+| 2026-12-05T18:12:55 | swapper-2076 | 4.924147 USDC -> 3.005578 HBAR | colony bank | ok | [0.0.11729816@1796494367.605522750](https://hashscan.io/testnet/transaction/0.0.11729816-1796494367-605522750) |
+| 2026-12-05T18:13:44 | watcher-9689 | 4.939087 USDC -> 3.014697 HBAR | colony bank | ok | [0.0.11729816@1796494418.936554764](https://hashscan.io/testnet/transaction/0.0.11729816-1796494418-936554764) |
+| 2026-12-05T18:17:46 | swapper-2076 | 2.916059 USDC -> 1.771552 HBAR | SaucerSwap | ok | [0.0.11748312@1796494656.618738229](https://hashscan.io/testnet/transaction/0.0.11748312-1796494656-618738229) |
+| 2026-12-05T18:17:57 | watcher-9689 | 0.338707 USDC -> 0.205729 HBAR | SaucerSwap | ok | [0.0.11749109@1796494669.602606090](https://hashscan.io/testnet/transaction/0.0.11749109-1796494669-602606090) |
+| 2026-12-05T18:18:15 | watcher-8af3 | 0.967778 USDC -> 0.587778 HBAR | SaucerSwap | ok | [0.0.11749427@1796494688.011415493](https://hashscan.io/testnet/transaction/0.0.11749427-1796494688-011415493) |
+| 2026-12-05T18:32:37 | watcher-cc75 | 1612.078168 HBAR -> 149.7521 USDC | paper only | ok |  |
+| 2026-12-05T18:32:43 | swapper-066b | 2629.917327 HBAR -> 244.3031 USDC | paper only | ok |  |
+| 2026-12-05T18:42:39 | reader-cb51 | 1768.152294 HBAR -> 197.6892 USDC | paper only | ok |  |
+| 2026-12-05T18:43:39 | reader-cb51 | 1185.956397 HBAR -> 139.0453 USDC | paper only | ok |  |
+| 2026-12-05T18:44:24 | reader-cb51 | 795.328942 HBAR -> 95.4656 USDC | paper only | ok |  |
+| 2026-12-05T18:45:00 | reader-cb51 | 533.235359 HBAR -> 66.9223 USDC | paper only | ok |  |
+| 2026-12-05T18:45:14 | reader-6408 | 2095.701619 HBAR -> 263.0155 USDC | paper only | ok |  |
+| 2026-12-05T18:45:41 | reader-cb51 | 357.382266 HBAR -> 46.2975 USDC | paper only | ok |  |
+| 2026-12-05T18:46:53 | watcher-cc75 | 1880.157863 HBAR -> 228.483 USDC | paper only | ok |  |
+| 2026-12-05T18:47:26 | watcher-cc75 | 939.478932 HBAR -> 114.458 USDC | paper only | ok |  |
+| 2026-12-05T18:47:40 | reader-cb51 | 172.118093 USDC -> 1434.762 HBAR | paper only | ok |  |
+| 2026-12-05T18:48:08 | watcher-cc75 | 469.139466 HBAR -> 55.529 USDC | paper only | ok |  |
+| 2026-12-05T18:50:20 | reader-cb51 | 2161.100591 HBAR -> 244.1869 USDC | paper only | ok |  |
+| 2026-12-05T18:50:35 | reader-5b2c | 194.8596 USDC -> 1719.3751 HBAR | paper only | ok |  |
+| 2026-12-05T18:51:03 | swapper-ebad | 2629.917327 HBAR -> 294.8979 USDC | paper only | ok |  |
+| 2026-12-05T18:51:09 | reader-6408 | 152.179104 USDC -> 1353.074 HBAR | paper only | ok |  |
+| 2026-12-05T18:51:15 | watcher-cc75 | 140.38184 HBAR -> 15.7413 USDC | paper only | ok |  |
+| 2026-12-05T18:51:53 | swapper-ebad | 1342.209103 HBAR -> 139.0637 USDC | paper only | ok |  |
+| 2026-12-05T18:52:01 | watcher-cc75 | 163.178813 HBAR -> 16.9066 USDC | paper only | ok |  |
+| 2026-12-05T18:52:44 | swapper-ebad | 342.362285 HBAR -> 35.564 USDC | paper only | ok |  |
+| 2026-12-05T18:52:53 | watcher-cc75 | 40.494703 HBAR -> 4.2065 USDC | paper only | ok |  |
+| 2026-12-05T18:53:01 | reader-856e | 172.774974 USDC -> 1658.2594 HBAR | paper only | ok |  |
+| 2026-12-05T18:53:08 | swapper-cc5a | 342.362285 HBAR -> 35.564 USDC | paper only | ok |  |
+| 2026-12-05T18:53:15 | watcher-826c | 32.395763 HBAR -> 3.3652 USDC | paper only | ok |  |
+| 2026-12-05T18:53:45 | swapper-ebad | 174.217757 HBAR -> 17.9218 USDC | paper only | ok |  |
+| 2026-12-05T18:53:55 | reader-5b2c | 5826.439768 HBAR -> 599.3661 USDC | paper only | ok |  |
+| 2026-12-05T18:54:05 | reader-856e | 119.204364 USDC -> 1155.3123 HBAR | paper only | ok |  |
+| 2026-12-05T18:54:40 | reader-cb51 | 111.454873 USDC -> 1087.4727 HBAR | paper only | ok |  |
+| 2026-12-05T18:57:38 | watcher-826c | 271.181087 USDC -> 2553.2519 HBAR | paper only | ok |  |
+| 2026-12-05T18:57:44 | reader-9d64 | 1038.432735 HBAR -> 109.9614 USDC | paper only | ok |  |
+| 2026-12-05T18:58:07 | reader-6408 | 2314.283162 HBAR -> 244.8346 USDC | paper only | ok |  |
+| 2026-12-05T18:58:40 | reader-cb51 | 1086.272656 HBAR -> 118.5249 USDC | paper only | ok |  |
+| 2026-12-05T18:58:47 | swapper-ebad | 129.729139 USDC -> 1185.3948 HBAR | paper only | ok |  |
+| 2026-12-05T18:58:58 | swapper-cc5a | 245.17971 USDC -> 2240.3197 HBAR | paper only | ok |  |
+| 2026-12-05T18:59:04 | watcher-826c | 135.557687 USDC -> 1238.6529 HBAR | paper only | ok |  |
+| 2026-12-05T18:59:32 | reader-856e | 2811.171705 HBAR -> 303.2488 USDC | paper only | ok |  |
+| 2026-12-05T19:00:59 | watcher-826c | 1918.449207 HBAR -> 204.0218 USDC | paper only | ok |  |
+| 2026-12-05T19:03:59 | swapper-cc5a | 1270.076471 HBAR -> 131.8474 USDC | paper only | ok |  |
+| 2026-12-05T19:04:09 | watcher-826c | 958.624603 HBAR -> 99.5154 USDC | paper only | ok |  |
+| 2026-12-05T19:18:31 | swapper-cc5a | 1323.814676 HBAR -> 131.5572 USDC | paper only | ok |  |
+| 2026-12-05T19:18:41 | reader-9d64 | 185.483314 USDC -> 1860.8594 HBAR | paper only | ok |  |
+| 2026-12-05T19:41:14 | reader-da71 | 2157.822139 HBAR -> 218.2585 USDC | paper only | ok |  |
+| 2026-12-05T20:14:34 | watcher-38d1 | 2418.117253 HBAR -> 270.3589 USDC | paper only | ok |  |
+| 2026-12-05T20:15:10 | watcher-6087 | 2418.117253 HBAR -> 270.3589 USDC | paper only | ok |  |
+| 2026-12-05T20:15:52 | watcher-38d1 | 1329.424489 HBAR -> 155.866 USDC | paper only | ok |  |
+| 2026-12-05T20:16:09 | watcher-6087 | 1329.424489 HBAR -> 155.866 USDC | paper only | ok |  |
+| 2026-12-05T20:16:43 | reader-fb82 | 99.592 USDC -> 827.2188 HBAR | paper only | ok |  |
+| 2026-12-05T20:16:50 | watcher-38d1 | 730.643469 HBAR -> 87.7012 USDC | paper only | ok |  |
+| 2026-12-05T20:17:10 | swapper-3133 | 149.388 USDC -> 1240.8282 HBAR | paper only | ok |  |
+| 2026-12-05T20:17:28 | watcher-38d1 | 401.313908 HBAR -> 50.3658 USDC | paper only | ok |  |
+| 2026-12-05T20:18:08 | watcher-38d1 | 220.182649 HBAR -> 28.5238 USDC | paper only | ok |  |
+| 2026-12-05T20:18:24 | watcher-6087 | 730.643469 HBAR -> 94.6521 USDC | paper only | ok |  |
+| 2026-12-05T20:19:51 | reader-4193 | 2418.117253 HBAR -> 293.8577 USDC | paper only | ok |  |
+| 2026-12-05T20:20:05 | swapper-de3a | 249.94 USDC -> 2050.5589 HBAR | paper only | ok |  |
+| 2026-12-05T20:20:30 | reader-4193 | 1329.424489 HBAR -> 161.9656 USDC | paper only | ok |  |
+| 2026-12-05T20:20:41 | swapper-3133 | 3306.611049 HBAR -> 402.849 USDC | paper only | ok |  |
+| 2026-12-05T20:20:47 | swapper-de3a | 2951.598827 HBAR -> 359.5974 USDC | paper only | ok |  |
+| 2026-12-05T20:21:02 | reader-fb82 | 2789.825714 HBAR -> 333.6721 USDC | paper only | ok |  |
+| 2026-12-05T20:21:16 | reader-4193 | 730.643469 HBAR -> 87.3873 USDC | paper only | ok |  |
+| 2026-12-05T20:21:28 | swapper-3133 | 1652.705525 HBAR -> 197.6689 USDC | paper only | ok |  |
+| 2026-12-05T20:21:36 | swapper-de3a | 1475.199413 HBAR -> 176.4386 USDC | paper only | ok |  |
+| 2026-12-05T20:22:04 | reader-fb82 | 1533.864143 HBAR -> 181.5535 USDC | paper only | ok |  |
+| 2026-12-05T20:22:16 | reader-4193 | 401.313908 HBAR -> 47.5009 USDC | paper only | ok |  |
+| 2026-12-05T20:22:26 | swapper-3133 | 825.752762 HBAR -> 97.7389 USDC | paper only | ok |  |
+| 2026-12-05T20:22:34 | swapper-de3a | 736.999707 HBAR -> 87.2338 USDC | paper only | ok |  |
+| 2026-12-05T20:23:18 | swapper-3133 | 412.276381 HBAR -> 49.1922 USDC | paper only | ok |  |
+| 2026-12-05T20:23:25 | swapper-de3a | 367.899853 HBAR -> 43.8973 USDC | paper only | ok |  |
+| 2026-12-05T20:24:03 | swapper-3133 | 205.538191 HBAR -> 23.9763 USDC | paper only | ok |  |
+| 2026-12-05T20:24:09 | swapper-de3a | 183.349927 HBAR -> 21.388 USDC | paper only | ok |  |
+| 2026-12-05T20:26:04 | reader-fb82 | 850.466265 HBAR -> 96.0958 USDC | paper only | ok |  |
+| 2026-12-05T20:26:17 | reader-4193 | 110.091325 HBAR -> 12.4394 USDC | paper only | ok |  |
+| 2026-12-05T20:26:30 | swapper-3133 | 102.169095 HBAR -> 11.5443 USDC | paper only | ok |  |
+| 2026-12-05T20:26:40 | swapper-de3a | 91.074963 HBAR -> 10.2907 USDC | paper only | ok |  |
+| 2026-12-05T20:26:51 | reader-8a27 | 90.519534 HBAR -> 10.228 USDC | paper only | ok |  |
+| 2026-12-05T20:27:35 | reader-4193 | 60.010229 HBAR -> 6.7291 USDC | paper only | ok |  |
+| 2026-12-05T20:27:49 | swapper-de3a | 89.874963 HBAR -> 10.0779 USDC | paper only | ok |  |
+| 2026-12-05T20:27:59 | reader-8a27 | 56.583306 HBAR -> 6.3448 USDC | paper only | ok |  |
+| 2026-12-05T20:28:05 | reader-1f34 | 229.91773 HBAR -> 25.7811 USDC | paper only | ok |  |
+| 2026-12-05T20:28:23 | reader-fb82 | 229.91773 HBAR -> 23.8213 USDC | paper only | ok |  |
+| 2026-12-05T20:28:43 | reader-4193 | 32.465626 HBAR -> 3.3637 USDC | paper only | ok |  |
+| 2026-12-05T20:29:04 | reader-8a27 | 35.203483 HBAR -> 3.6474 USDC | paper only | ok |  |
+| 2026-12-05T20:29:10 | reader-1f34 | 127.017101 HBAR -> 13.16 USDC | paper only | ok |  |
+| 2026-12-05T20:29:45 | watcher-38d1 | 108.987577 USDC -> 1046.0408 HBAR | paper only | ok |  |
+| 2026-12-05T20:30:07 | reader-8a27 | 21.734194 HBAR -> 2.2577 USDC | paper only | ok |  |
+| 2026-12-05T20:30:14 | reader-1f34 | 68.217056 HBAR -> 7.0863 USDC | paper only | ok |  |
+| 2026-12-05T20:32:27 | reader-1f34 | 36.979381 HBAR -> 3.8041 USDC | paper only | ok |  |
+| 2026-12-05T20:35:21 | reader-8a27 | 209.477923 USDC -> 2002.6045 HBAR | paper only | ok |  |
+| 2026-12-05T20:35:42 | watcher-38d1 | 530.458583 HBAR -> 56.1712 USDC | paper only | ok |  |
+| 2026-12-05T20:36:02 | swapper-de3a | 478.921836 USDC -> 4509.1938 HBAR | paper only | ok |  |
+| 2026-12-05T20:36:08 | reader-8a27 | 131.958368 USDC -> 1242.4279 HBAR | paper only | ok |  |
+| 2026-12-05T20:37:00 | swapper-de3a | 239.430918 USDC -> 2256.4204 HBAR | paper only | ok |  |
+| 2026-12-05T20:37:25 | watcher-38d1 | 291.212221 HBAR -> 31.7746 USDC | paper only | ok |  |
+| 2026-12-05T20:37:36 | watcher-6087 | 401.313908 HBAR -> 43.788 USDC | paper only | ok |  |
+| 2026-12-05T20:37:48 | swapper-de3a | 119.685459 USDC -> 1093.621 HBAR | paper only | ok |  |
+| 2026-12-05T20:37:54 | reader-8a27 | 83.108325 USDC -> 759.399 HBAR | paper only | ok |  |
+| 2026-12-05T20:38:01 | reader-1f34 | 249.275259 USDC -> 2277.7426 HBAR | paper only | ok |  |
+| 2026-12-05T20:38:41 | swapper-de3a | 59.81273 USDC -> 552.8128 HBAR | paper only | ok |  |
+| 2026-12-05T20:42:04 | swapper-de3a | 2522.174399 HBAR -> 263.7981 USDC | paper only | ok |  |
+| 2026-12-05T20:42:37 | swapper-de3a | 2941.936799 HBAR -> 305.4042 USDC | paper only | ok |  |
+| 2026-12-05T20:42:42 | reader-8a27 | 1493.556135 HBAR -> 155.047 USDC | paper only | ok |  |
+| 2026-12-05T20:43:18 | swapper-de3a | 1470.3684 HBAR -> 154.6679 USDC | paper only | ok |  |
+| 2026-12-05T20:56:19 | reader-8a27 | 940.496365 HBAR -> 96.5645 USDC | paper only | ok |  |
+| 2026-12-05T20:57:21 | reader-8a27 | 592.06871 HBAR -> 58.8382 USDC | paper only | ok |  |
+| 2026-12-05T20:57:33 | reader-1f34 | 1044.242834 HBAR -> 103.7741 USDC | paper only | ok |  |
+| 2026-12-05T20:58:16 | reader-8a27 | 372.559287 HBAR -> 37.4762 USDC | paper only | ok |  |
+| 2026-12-05T20:58:25 | reader-1f34 | 573.793559 HBAR -> 57.7186 USDC | paper only | ok |  |
+| 2026-12-05T20:59:16 | reader-8a27 | 180.709132 USDC -> 1762.5504 HBAR | paper only | ok |  |
+| 2026-12-05T20:59:57 | reader-1f34 | 315.046457 HBAR -> 31.8347 USDC | paper only | ok |  |
+| 2026-12-05T21:00:39 | reader-1f34 | 172.735551 HBAR -> 17.4226 USDC | paper only | ok |  |
+| 2026-12-05T21:01:18 | reader-1f34 | 94.464553 HBAR -> 9.5464 USDC | paper only | ok |  |
+| 2026-12-05T21:01:57 | reader-1f34 | 51.415504 HBAR -> 5.1442 USDC | paper only | ok |  |
+| 2026-12-05T21:02:38 | reader-1f34 | 27.738527 HBAR -> 2.79 USDC | paper only | ok |  |
+| 2026-12-05T21:26:52 | reader-de76 | 226.888106 USDC -> 2368.5668 HBAR | paper only | ok |  |
+| 2026-12-05T21:26:59 | watcher-4bd2 | 2195.959165 HBAR -> 209.7232 USDC | paper only | ok |  |
+| 2026-12-05T21:37:34 | reader-de76 | 122.414352 USDC -> 1277.2065 HBAR | paper only | ok |  |
+| 2026-12-05T21:37:43 | swapper-427a | 249.444781 USDC -> 2602.5747 HBAR | paper only | ok |  |
+| 2026-12-05T21:42:59 | reader-de76 | 4057.635261 HBAR -> 388.1183 USDC | paper only | ok |  |
+| 2026-12-05T21:43:04 | watcher-4bd2 | 1298.073709 HBAR -> 124.1625 USDC | paper only | ok |  |
+| 2026-12-05T21:44:14 | reader-de76 | 2231.159394 HBAR -> 211.8897 USDC | paper only | ok |  |
+| 2026-12-05T21:44:55 | reader-de76 | 1226.597667 HBAR -> 119.2433 USDC | paper only | ok |  |
+| 2026-12-05T21:45:03 | watcher-4bd2 | 767.115831 HBAR -> 74.5749 USDC | paper only | ok |  |
+| 2026-12-05T21:45:09 | swapper-427a | 124.40002 USDC -> 1275.8065 HBAR | paper only | ok |  |
+| 2026-12-05T21:45:32 | reader-de76 | 674.088717 HBAR -> 65.2173 USDC | paper only | ok |  |
+| 2026-12-05T21:46:03 | reader-2af5 | 224.163 USDC -> 1998.9262 HBAR | paper only | ok |  |
+| 2026-12-05T21:46:11 | watcher-a0a5 | 2439.287223 HBAR -> 272.7258 USDC | paper only | ok |  |
+| 2026-12-05T21:46:17 | swapper-fbe4 | 233.549361 USDC -> 2082.6271 HBAR | paper only | ok |  |
+| 2026-12-05T21:46:23 | reader-de76 | 822.686209 HBAR -> 91.9809 USDC | paper only | ok |  |
+| 2026-12-05T21:46:30 | watcher-4bd2 | 221.769038 HBAR -> 24.795 USDC | paper only | ok |  |
+| 2026-12-05T21:46:38 | swapper-427a | 4624.787577 HBAR -> 517.0769 USDC | paper only | ok |  |
+| 2026-12-05T21:47:28 | swapper-fbe4 | 124.02329 USDC -> 1054.6582 HBAR | paper only | ok |  |
+| 2026-12-05T21:47:35 | swapper-427a | 1155.896894 HBAR -> 135.521 USDC | paper only | ok |  |
+| 2026-12-05T21:47:42 | swapper-4ef7 | 1155.896894 HBAR -> 135.521 USDC | paper only | ok |  |
+| 2026-12-05T21:48:03 | reader-2af5 | 123.23565 USDC -> 1023.6048 HBAR | paper only | ok |  |
+| 2026-12-05T21:48:11 | swapper-fbe4 | 65.847731 USDC -> 546.9363 HBAR | paper only | ok |  |
+| 2026-12-05T21:48:18 | swapper-427a | 577.348447 HBAR -> 69.3008 USDC | paper only | ok |  |
+| 2026-12-05T21:48:24 | swapper-4ef7 | 577.348447 HBAR -> 69.3008 USDC | paper only | ok |  |
+| 2026-12-05T21:49:08 | watcher-a0a5 | 1319.898002 HBAR -> 165.6503 USDC | paper only | ok |  |
+| 2026-12-05T21:49:16 | swapper-fbe4 | 17.473682 USDC -> 138.8125 HBAR | paper only | ok |  |
+| 2026-12-05T21:49:23 | swapper-427a | 288.074224 HBAR -> 36.154 USDC | paper only | ok |  |
+| 2026-12-05T21:49:30 | swapper-4ef7 | 288.074224 HBAR -> 36.154 USDC | paper only | ok |  |
+| 2026-12-05T21:49:37 | reader-06b6 | 34.170707 USDC -> 271.4552 HBAR | paper only | ok |  |
+| 2026-12-05T21:49:43 | swapper-02b4 | 17.471389 USDC -> 138.7943 HBAR | paper only | ok |  |
+| 2026-12-05T21:50:03 | reader-2af5 | 1888.588088 HBAR -> 244.6593 USDC | paper only | ok |  |
+| 2026-12-05T21:50:10 | swapper-fbe4 | 2332.360127 HBAR -> 302.1483 USDC | paper only | ok |  |
+| 2026-12-05T21:50:17 | swapper-427a | 143.437112 HBAR -> 18.5817 USDC | paper only | ok |  |
+| 2026-12-05T21:50:22 | swapper-4ef7 | 143.437112 HBAR -> 18.5817 USDC | paper only | ok |  |
+| 2026-12-05T21:50:29 | reader-06b6 | 2010.202933 HBAR -> 260.4141 USDC | paper only | ok |  |
+| 2026-12-05T21:50:36 | swapper-02b4 | 2192.409957 HBAR -> 284.0183 USDC | paper only | ok |  |
+| 2026-12-05T21:51:17 | swapper-fbe4 | 150.913197 USDC -> 1237.1737 HBAR | paper only | ok |  |
+| 2026-12-05T21:51:23 | swapper-427a | 71.118556 HBAR -> 8.6492 USDC | paper only | ok |  |
+| 2026-12-05T21:51:29 | swapper-4ef7 | 71.118556 HBAR -> 8.6492 USDC | paper only | ok |  |
+| 2026-12-05T21:51:34 | reader-06b6 | 135.652348 USDC -> 1112.0666 HBAR | paper only | ok |  |
+| 2026-12-05T21:51:40 | swapper-02b4 | 142.40727 USDC -> 1167.4429 HBAR | paper only | ok |  |
+| 2026-12-05T21:52:28 | swapper-427a | 34.959278 HBAR -> 4.2591 USDC | paper only | ok |  |
+| 2026-12-05T21:52:34 | swapper-4ef7 | 34.959278 HBAR -> 4.2591 USDC | paper only | ok |  |
+| 2026-12-05T21:52:57 | reader-2af5 | 1038.183448 HBAR -> 124.1701 USDC | paper only | ok |  |
+| 2026-12-05T21:53:05 | swapper-fbe4 | 1672.425087 HBAR -> 200.0274 USDC | paper only | ok |  |
+| 2026-12-05T21:53:19 | reader-06b6 | 1069.974381 HBAR -> 127.9724 USDC | paper only | ok |  |
+| 2026-12-05T21:53:43 | swapper-fbe4 | 852.078948 HBAR -> 100.855 USDC | paper only | ok |  |
+| 2026-12-05T21:53:58 | reader-06b6 | 1122.9331 HBAR -> 132.9142 USDC | paper only | ok |  |
+| 2026-12-05T21:54:05 | swapper-02b4 | 1636.800719 HBAR -> 193.7374 USDC | paper only | ok |  |
+| 2026-12-05T21:55:06 | swapper-fbe4 | 468.103421 HBAR -> 54.6049 USDC | paper only | ok |  |
+| 2026-12-05T21:55:19 | reader-06b6 | 617.073205 HBAR -> 71.9825 USDC | paper only | ok |  |
+| 2026-12-05T21:57:04 | swapper-fbe4 | 267.674743 HBAR -> 30.2451 USDC | paper only | ok |  |
+| 2026-12-05T21:57:18 | reader-06b6 | 338.850263 HBAR -> 38.2873 USDC | paper only | ok |  |
+| 2026-12-05T21:57:25 | swapper-02b4 | 599.800264 HBAR -> 67.7726 USDC | paper only | ok |  |
+| 2026-12-05T21:58:14 | reader-06b6 | 185.827644 HBAR -> 20.8372 USDC | paper only | ok |  |
+| 2026-12-05T21:58:41 | reader-2af5 | 570.460896 HBAR -> 59.1043 USDC | paper only | ok |  |
+| 2026-12-05T21:58:53 | swapper-fbe4 | 135.923247 HBAR -> 14.0827 USDC | paper only | ok |  |
+| 2026-12-05T21:59:10 | reader-06b6 | 101.665204 HBAR -> 10.5333 USDC | paper only | ok |  |
+| 2026-12-05T21:59:19 | swapper-02b4 | 629.250277 HBAR -> 65.1954 USDC | paper only | ok |  |
+| 2026-12-05T21:59:36 | reader-2af5 | 313.213493 HBAR -> 32.5361 USDC | paper only | ok |  |
+| 2026-12-05T21:59:48 | swapper-fbe4 | 74.217786 HBAR -> 7.7096 USDC | paper only | ok |  |
+| 2026-12-05T22:00:05 | reader-06b6 | 55.375862 HBAR -> 5.7523 USDC | paper only | ok |  |
+| 2026-12-05T22:00:16 | swapper-02b4 | 345.547652 HBAR -> 35.8949 USDC | paper only | ok |  |
+| 2026-12-05T22:00:36 | reader-2af5 | 171.727421 HBAR -> 17.6656 USDC | paper only | ok |  |
+| 2026-12-05T22:00:47 | watcher-a0a5 | 421.171266 USDC -> 4081.9341 HBAR | paper only | ok |  |
+| 2026-12-05T22:00:54 | swapper-fbe4 | 40.279782 HBAR -> 4.1436 USDC | paper only | ok |  |
+| 2026-12-05T22:01:12 | reader-06b6 | 29.916724 HBAR -> 3.0775 USDC | paper only | ok |  |
+| 2026-12-05T22:01:22 | swapper-02b4 | 189.511209 HBAR -> 19.495 USDC | paper only | ok |  |
+| 2026-12-05T22:01:57 | reader-2af5 | 93.910082 HBAR -> 9.596 USDC | paper only | ok |  |
+| 2026-12-05T22:02:56 | reader-2af5 | 25.555272 HBAR -> 2.63 USDC | paper only | ok |  |
+| 2026-12-05T22:03:28 | reader-9fcd | 25.555272 HBAR -> 2.63 USDC | paper only | ok |  |
+| 2026-12-05T22:03:57 | reader-2af5 | 13.5154 HBAR -> 1.4098 USDC | paper only | ok |  |
+| 2026-12-05T22:04:28 | reader-9fcd | 13.5154 HBAR -> 1.4098 USDC | paper only | ok |  |
+| 2026-12-05T22:05:47 | swapper-427a | 148.113944 USDC -> 1394.5375 HBAR | paper only | ok |  |
+| 2026-12-05T22:05:54 | swapper-4ef7 | 296.175392 USDC -> 2788.5808 HBAR | paper only | ok |  |
+| 2026-12-05T22:06:05 | swapper-d064 | 148.099427 USDC -> 1394.4009 HBAR | paper only | ok |  |
+| 2026-12-05T22:06:47 | swapper-427a | 634.597734 HBAR -> 67.1359 USDC | paper only | ok |  |
+| 2026-12-05T22:07:17 | reader-2af5 | 128.353875 USDC -> 1172.8284 HBAR | paper only | ok |  |
+| 2026-12-05T22:07:23 | watcher-a0a5 | 2561.734261 HBAR -> 279.5148 USDC | paper only | ok |  |
+| 2026-12-05T22:07:30 | swapper-fbe4 | 272.899143 USDC -> 2493.6049 HBAR | paper only | ok |  |
+| 2026-12-05T22:07:37 | swapper-427a | 348.488754 HBAR -> 38.0241 USDC | paper only | ok |  |
+| 2026-12-05T22:07:44 | swapper-4ef7 | 846.342029 HBAR -> 92.3457 USDC | paper only | ok |  |
+| 2026-12-05T22:07:52 | reader-06b6 | 115.298635 USDC -> 1053.5366 HBAR | paper only | ok |  |
+| 2026-12-05T22:07:59 | swapper-d064 | 634.536224 HBAR -> 69.2352 USDC | paper only | ok |  |
+| 2026-12-05T22:08:06 | reader-9fcd | 128.347866 USDC -> 1172.7734 HBAR | paper only | ok |  |
+| 2026-12-05T22:08:49 | swapper-fbe4 | 1143.196083 HBAR -> 123.3197 USDC | paper only | ok |  |
+| 2026-12-05T22:08:54 | swapper-427a | 191.128814 HBAR -> 20.6176 USDC | paper only | ok |  |
+| 2026-12-05T22:09:01 | swapper-4ef7 | 888.119131 HBAR -> 95.8038 USDC | paper only | ok |  |
+| 2026-12-05T22:09:08 | reader-06b6 | 489.465676 HBAR -> 52.8 USDC | paper only | ok |  |
+| 2026-12-05T22:09:18 | reader-9fcd | 534.10152 HBAR -> 57.615 USDC | paper only | ok |  |
+| 2026-12-05T22:09:37 | reader-2af5 | 534.126228 HBAR -> 57.6926 USDC | paper only | ok |  |
+| 2026-12-05T22:09:45 | swapper-fbe4 | 628.217846 HBAR -> 67.8557 USDC | paper only | ok |  |
+| 2026-12-05T22:09:51 | swapper-427a | 104.580848 HBAR -> 11.2961 USDC | paper only | ok |  |
+| 2026-12-05T22:09:57 | swapper-4ef7 | 487.925522 HBAR -> 52.7023 USDC | paper only | ok |  |
+| 2026-12-05T22:10:04 | reader-06b6 | 268.666122 HBAR -> 29.0194 USDC | paper only | ok |  |
+| 2026-12-05T22:10:28 | reader-2af5 | 237.389435 HBAR -> 25.2457 USDC | paper only | ok |  |
+| 2026-12-05T22:10:37 | swapper-fbe4 | 628.217846 HBAR -> 66.8092 USDC | paper only | ok |  |
+| 2026-12-05T22:10:44 | swapper-427a | 104.580848 HBAR -> 11.1219 USDC | paper only | ok |  |
+| 2026-12-05T22:10:50 | swapper-4ef7 | 487.925522 HBAR -> 51.8895 USDC | paper only | ok |  |
+| 2026-12-05T22:10:58 | reader-06b6 | 268.666122 HBAR -> 28.5719 USDC | paper only | ok |  |
+| 2026-12-05T22:11:04 | swapper-d064 | 348.454923 HBAR -> 37.0572 USDC | paper only | ok |  |
+| 2026-12-05T22:12:07 | swapper-fbe4 | 344.979815 HBAR -> 37.3979 USDC | paper only | ok |  |
+| 2026-12-05T22:12:14 | swapper-427a | 37.986311 HBAR -> 4.1179 USDC | paper only | ok |  |
+| 2026-12-05T22:12:20 | swapper-4ef7 | 267.819037 HBAR -> 29.0332 USDC | paper only | ok |  |
+| 2026-12-05T22:12:26 | reader-06b6 | 98.150911 HBAR -> 10.6402 USDC | paper only | ok |  |
+| 2026-12-05T22:12:30 | swapper-d064 | 191.110208 HBAR -> 20.7175 USDC | paper only | ok |  |
+| 2026-12-05T22:12:37 | reader-9fcd | 293.215836 HBAR -> 31.7864 USDC | paper only | ok |  |
+| 2026-12-05T22:13:25 | reader-2af5 | 284.507321 HBAR -> 29.7571 USDC | paper only | ok |  |
+| 2026-12-05T22:13:36 | swapper-fbe4 | 189.198898 HBAR -> 19.7886 USDC | paper only | ok |  |
+| 2026-12-05T22:13:45 | swapper-427a | 39.345626 HBAR -> 4.1152 USDC | paper only | ok |  |
+| 2026-12-05T22:13:52 | swapper-4ef7 | 146.76047 HBAR -> 15.3499 USDC | paper only | ok |  |
+| 2026-12-05T22:13:58 | reader-06b6 | 102.518457 HBAR -> 10.7226 USDC | paper only | ok |  |
+| 2026-12-05T22:14:08 | swapper-d064 | 104.570614 HBAR -> 10.9372 USDC | paper only | ok |  |
+| 2026-12-05T22:14:14 | reader-9fcd | 160.72871 HBAR -> 16.8109 USDC | paper only | ok |  |
+| 2026-12-05T22:14:56 | reader-2af5 | 298.192688 HBAR -> 30.9556 USDC | paper only | ok |  |
+| 2026-12-05T22:15:10 | swapper-fbe4 | 107.854054 HBAR -> 11.1964 USDC | paper only | ok |  |
+| 2026-12-05T22:15:20 | swapper-427a | 21.100095 HBAR -> 2.1904 USDC | paper only | ok |  |
+| 2026-12-05T22:15:27 | swapper-4ef7 | 80.178259 HBAR -> 8.3234 USDC | paper only | ok |  |
+| 2026-12-05T22:15:33 | reader-06b6 | 55.845151 HBAR -> 5.7973 USDC | paper only | ok |  |
+| 2026-12-05T22:15:41 | swapper-d064 | 56.973838 HBAR -> 5.9145 USDC | paper only | ok |  |
+| 2026-12-05T22:15:47 | reader-9fcd | 87.86079 HBAR -> 9.1209 USDC | paper only | ok |  |
+| 2026-12-05T22:16:29 | swapper-fbe4 | 56.724844 HBAR -> 5.9669 USDC | paper only | ok |  |
+| 2026-12-05T22:16:43 | swapper-4ef7 | 48.394872 HBAR -> 5.0907 USDC | paper only | ok |  |
+| 2026-12-05T22:16:48 | reader-06b6 | 30.174833 HBAR -> 3.1741 USDC | paper only | ok |  |
+| 2026-12-05T22:16:58 | swapper-d064 | 34.215258 HBAR -> 3.5991 USDC | paper only | ok |  |
+| 2026-12-05T22:17:03 | reader-9fcd | 47.783435 HBAR -> 5.0263 USDC | paper only | ok |  |
+| 2026-12-05T22:17:13 | watcher-2501 | 196.916906 USDC -> 1866.402 HBAR | paper only | ok |  |
+| 2026-12-05T22:17:58 | swapper-fbe4 | 29.567197 HBAR -> 3.1341 USDC | paper only | ok |  |
+| 2026-12-05T22:18:15 | swapper-d064 | 14.858745 HBAR -> 1.575 USDC | paper only | ok |  |
+| 2026-12-05T22:18:20 | reader-9fcd | 25.740889 HBAR -> 2.7285 USDC | paper only | ok |  |
+| 2026-12-05T22:19:47 | reader-9fcd | 13.617489 HBAR -> 1.4269 USDC | paper only | ok |  |
+| 2026-12-05T22:28:49 | watcher-2501 | 99.079373 USDC -> 960.4656 HBAR | paper only | ok |  |
+| 2026-12-05T22:29:55 | watcher-a0a5 | 704.206922 HBAR -> 71.8704 USDC | paper only | ok |  |
+| 2026-12-05T22:30:21 | watcher-2501 | 1755.748762 HBAR -> 179.1892 USDC | paper only | ok |  |
+| 2026-12-05T22:31:28 | watcher-a0a5 | 386.773807 HBAR -> 39.6297 USDC | paper only | ok |  |
+| 2026-12-05T22:31:53 | watcher-2501 | 1306.351961 HBAR -> 133.8516 USDC | paper only | ok |  |
+| 2026-12-05T22:32:56 | watcher-a0a5 | 212.185594 HBAR -> 21.7403 USDC | paper only | ok |  |
+| 2026-12-05T22:33:24 | watcher-2501 | 657.473352 HBAR -> 67.3641 USDC | paper only | ok |  |
+| 2026-12-05T22:34:51 | watcher-2501 | 330.603704 HBAR -> 34.234 USDC | paper only | ok |  |
+| 2026-12-05T22:37:48 | watcher-2501 | 165.944606 HBAR -> 17.3365 USDC | paper only | ok |  |
+| 2026-12-05T22:39:22 | watcher-2501 | 50.174856 HBAR -> 5.3203 USDC | paper only | ok |  |
+| 2026-12-05T22:40:48 | watcher-2501 | 57.503329 HBAR -> 6.0789 USDC | paper only | ok |  |
+| 2026-12-05T22:43:25 | watcher-a0a5 | 51.62759 HBAR -> 5.3614 USDC | paper only | ok |  |
+| 2026-12-05T22:44:57 | watcher-a0a5 | 61.593108 HBAR -> 6.324 USDC | paper only | ok |  |
+| 2026-12-05T22:45:22 | watcher-2501 | 28.371535 HBAR -> 2.913 USDC | paper only | ok |  |
+| 2026-12-05T22:46:26 | watcher-a0a5 | 64.132763 HBAR -> 6.3733 USDC | paper only | ok |  |
+| 2026-12-05T22:47:56 | watcher-a0a5 | 34.73302 HBAR -> 3.4938 USDC | paper only | ok |  |
+| 2026-12-05T22:55:51 | watcher-2501 | 136.581365 USDC -> 1361.0136 HBAR | paper only | ok |  |
+| 2026-12-05T23:00:21 | watcher-2501 | 688.510198 HBAR -> 69.9782 USDC | paper only | ok |  |
+| 2026-12-05T23:03:21 | watcher-2501 | 346.238374 HBAR -> 35.316 USDC | paper only | ok |  |
+| 2026-12-05T23:04:52 | watcher-2501 | 173.8205 HBAR -> 17.7758 USDC | paper only | ok |  |
+| 2026-12-05T23:06:21 | watcher-2501 | 52.57329 HBAR -> 5.3561 USDC | paper only | ok |  |
+| 2026-12-05T23:09:24 | watcher-2501 | 58.306085 HBAR -> 5.9169 USDC | paper only | ok |  |
+| 2026-12-05T23:12:23 | watcher-2501 | 30.750376 HBAR -> 3.1171 USDC | paper only | ok |  |
+| 2026-12-05T23:37:51 | watcher-2501 | 163.93633 USDC -> 1624.3646 HBAR | paper only | ok |  |
+| 2026-12-05T23:40:49 | watcher-2501 | 820.397694 HBAR -> 83.4403 USDC | paper only | ok |  |
+| 2026-12-05T23:42:23 | watcher-2501 | 374.211673 HBAR -> 38.1795 USDC | paper only | ok |  |
+| 2026-12-05T23:43:52 | watcher-2501 | 205.27642 HBAR -> 20.8461 USDC | paper only | ok |  |
+| 2026-12-05T23:46:50 | watcher-ffcc | 62.384455 HBAR -> 6.2874 USDC | paper only | ok |  |
+| 2026-12-05T23:48:20 | watcher-ffcc | 29.405878 HBAR -> 2.9515 USDC | paper only | ok |  |
+| 2026-12-05T23:49:51 | watcher-ffcc | 13.795366 HBAR -> 1.3824 USDC | paper only | ok |  |
+| 2026-12-05T23:52:50 | watcher-2501 | 61.955743 HBAR -> 6.2814 USDC | paper only | ok |  |
+| 2026-12-05T23:54:22 | watcher-2501 | 27.760931 HBAR -> 2.7905 USDC | paper only | ok |  |
+| 2026-12-05T23:55:47 | watcher-2501 | 16.242425 HBAR -> 1.6247 USDC | paper only | ok |  |
+| 2026-12-06T00:03:22 | watcher-2501 | 135.451684 USDC -> 1380.929 HBAR | paper only | ok |  |
+| 2026-12-06T00:04:51 | watcher-ffcc | 136.330711 USDC -> 1415.0717 HBAR | paper only | ok |  |
+| 2026-12-06T00:07:48 | watcher-ffcc | 714.320965 HBAR -> 68.3493 USDC | paper only | ok |  |
+| 2026-12-06T00:09:26 | watcher-ffcc | 356.783402 HBAR -> 33.7339 USDC | paper only | ok |  |
+| 2026-12-06T00:12:16 | watcher-ffcc | 177.90323 HBAR -> 16.6326 USDC | paper only | ok |  |
+| 2026-12-06T00:13:48 | watcher-ffcc | 88.407414 HBAR -> 8.2346 USDC | paper only | ok |  |
+| 2026-12-06T00:15:19 | watcher-ffcc | 43.631624 HBAR -> 4.0139 USDC | paper only | ok |  |
+| 2026-12-06T00:21:15 | watcher-ffcc | 21.229779 HBAR -> 1.9684 USDC | paper only | ok |  |
 
 ## Signal sales (x402)
 
@@ -1933,6 +2422,10 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 | 2026-12-05T10:30:29 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466619.810595222](https://hashscan.io/testnet/transaction/0.0.9185802-1796466619-810595222) |
 | 2026-12-05T10:32:51 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466763.810022773](https://hashscan.io/testnet/transaction/0.0.9185802-1796466763-810022773) |
 | 2026-12-05T10:33:34 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796466808.354701326](https://hashscan.io/testnet/transaction/0.0.9185802-1796466808-354701326) |
+| 2026-12-05T10:34:42 | reader-0945 | 0.0.11742837 | colony | 0.05 | [0.0.9185802@1796466873.282146672](https://hashscan.io/testnet/transaction/0.0.9185802-1796466873-282146672) |
+| 2026-12-05T10:38:04 | reader-0945 | 0.0.11742790 | colony | 0.05 | [0.0.9185802@1796467079.787091434](https://hashscan.io/testnet/transaction/0.0.9185802-1796467079-787091434) |
+| 2026-12-05T16:29:37 | reader-fb2b | 0.0.6421420 | colony | 0.05 | [0.0.9185802-1796488013-195724453](https://hashscan.io/testnet/transaction/0.0.9185802-1796488013-195724453) |
+| 2026-12-05T16:38:34 | reader-bd64 | 0.0.6421420 | colony | 0.05 | [0.0.9185802-1796488559-253432214](https://hashscan.io/testnet/transaction/0.0.9185802-1796488559-253432214) |
 
 ## Births
 
@@ -1959,6 +2452,111 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 | 2026-12-05T09:12:14 | reader-a010 | reader | gen 1 | reader-0945 | [0.0.11742949](https://hashscan.io/testnet/account/0.0.11742949) |
 | 2026-12-05T09:19:42 | reader-f865 | reader | gen 1 | reader-0945 | [0.0.11743037](https://hashscan.io/testnet/account/0.0.11743037) |
 | 2026-12-05T10:07:19 | reader-84c7 | reader | gen 1 | reader-0945 | [0.0.11743602](https://hashscan.io/testnet/account/0.0.11743602) |
+| 2026-12-05T10:36:07 | swapper-21f7 | swapper | gen 0 | an active trader from the nursery (demo pace) | [0.0.11743942](https://hashscan.io/testnet/account/0.0.11743942) |
+| 2026-12-05T10:40:12 | reader-479b | reader | gen 1 | reader-0945 | [0.0.11743994](https://hashscan.io/testnet/account/0.0.11743994) |
+| 2026-12-05T10:41:11 | reader-6cdc | reader | gen 0 | a new season: the champion of the nursery | [0.0.11744003](https://hashscan.io/testnet/account/0.0.11744003) |
+| 2026-12-05T10:41:19 | watcher-b359 | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11744004](https://hashscan.io/testnet/account/0.0.11744004) |
+| 2026-12-05T10:41:29 | swapper-8f16 | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11744007](https://hashscan.io/testnet/account/0.0.11744007) |
+| 2026-12-05T10:41:37 | reader-d3f5 | reader | gen 0 | a new season: the champion of the nursery, varied | [0.0.11744012](https://hashscan.io/testnet/account/0.0.11744012) |
+| 2026-12-05T10:41:45 | watcher-5c7f | watcher | gen 0 | a new season: the contrarian of the nursery, varied | [0.0.11744016](https://hashscan.io/testnet/account/0.0.11744016) |
+| 2026-12-05T10:41:55 | swapper-614d | swapper | gen 0 | a new season: the bold one of the nursery, varied | [0.0.11744019](https://hashscan.io/testnet/account/0.0.11744019) |
+| 2026-12-05T10:42:41 | swapper-b326 | swapper | gen 0 | an active trader from the nursery (demo pace) | [0.0.11744027](https://hashscan.io/testnet/account/0.0.11744027) |
+| 2026-12-05T11:02:35 | reader-dd9d | reader | gen 1 | reader-6cdc | [0.0.11744279](https://hashscan.io/testnet/account/0.0.11744279) |
+| 2026-12-05T11:02:40 | watcher-1d46 | watcher | gen 1 | watcher-b359 | [0.0.11744281](https://hashscan.io/testnet/account/0.0.11744281) |
+| 2026-12-05T11:16:10 | swapper-eb82 | swapper | gen 1 | swapper-614d | [0.0.11744434](https://hashscan.io/testnet/account/0.0.11744434) |
+| 2026-12-05T11:24:47 | swapper-4b36 | swapper | gen 1 | swapper-614d | [0.0.11744536](https://hashscan.io/testnet/account/0.0.11744536) |
+| 2026-12-05T11:31:48 | swapper-39bd | swapper | gen 1 | swapper-614d | [0.0.11744615](https://hashscan.io/testnet/account/0.0.11744615) |
+| 2026-12-05T11:38:59 | swapper-18a0 | swapper | gen 1 | swapper-614d | [0.0.11744692](https://hashscan.io/testnet/account/0.0.11744692) |
+| 2026-12-05T11:45:52 | swapper-529a | swapper | gen 1 | swapper-614d | [0.0.11744790](https://hashscan.io/testnet/account/0.0.11744790) |
+| 2026-12-05T11:52:20 | swapper-dea3 | swapper | gen 1 | swapper-614d | [0.0.11744844](https://hashscan.io/testnet/account/0.0.11744844) |
+| 2026-12-05T12:01:18 | swapper-2662 | swapper | gen 1 | swapper-614d | [0.0.11744969](https://hashscan.io/testnet/account/0.0.11744969) |
+| 2026-12-05T12:07:51 | swapper-5dd3 | swapper | gen 1 | swapper-614d | [0.0.11745058](https://hashscan.io/testnet/account/0.0.11745058) |
+| 2026-12-05T12:15:20 | swapper-bea4 | swapper | gen 1 | swapper-614d | [0.0.11745201](https://hashscan.io/testnet/account/0.0.11745201) |
+| 2026-12-05T12:23:23 | swapper-d862 | swapper | gen 1 | swapper-614d | [0.0.11745305](https://hashscan.io/testnet/account/0.0.11745305) |
+| 2026-12-05T12:26:24 | reader-5b3d | reader | gen 0 | a new season: the champion of the nursery | [0.0.11745390](https://hashscan.io/testnet/account/0.0.11745390) |
+| 2026-12-05T12:26:34 | watcher-4480 | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11745391](https://hashscan.io/testnet/account/0.0.11745391) |
+| 2026-12-05T12:26:43 | swapper-7b09 | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11745395](https://hashscan.io/testnet/account/0.0.11745395) |
+| 2026-12-05T12:26:51 | reader-e89e | reader | gen 0 | a new season: the champion of the nursery, varied | [0.0.11745398](https://hashscan.io/testnet/account/0.0.11745398) |
+| 2026-12-05T12:27:00 | watcher-efe6 | watcher | gen 0 | a new season: the contrarian of the nursery, varied | [0.0.11745402](https://hashscan.io/testnet/account/0.0.11745402) |
+| 2026-12-05T12:27:09 | swapper-63d1 | swapper | gen 0 | a new season: the bold one of the nursery, varied | [0.0.11745404](https://hashscan.io/testnet/account/0.0.11745404) |
+| 2026-12-05T12:28:56 | swapper-bb5c | swapper | gen 0 | an active trader from the nursery (demo pace) | [0.0.11745427](https://hashscan.io/testnet/account/0.0.11745427) |
+| 2026-12-05T12:46:04 | watcher-180c | watcher | gen 1 | watcher-efe6 | [0.0.11745619](https://hashscan.io/testnet/account/0.0.11745619) |
+| 2026-12-05T12:54:35 | swapper-021f | swapper | gen 1 | swapper-7b09 | [0.0.11745722](https://hashscan.io/testnet/account/0.0.11745722) |
+| 2026-12-05T12:54:50 | swapper-faa7 | swapper | gen 1 | swapper-bb5c | [0.0.11745729](https://hashscan.io/testnet/account/0.0.11745729) |
+| 2026-12-05T16:02:37 | swapper-164f | swapper | gen 1 | swapper-bb5c | [0.0.11748147](https://hashscan.io/testnet/account/0.0.11748147) |
+| 2026-12-05T16:03:31 | reader-7ebc | reader | gen 0 | a new season: the champion of the nursery | [0.0.11748159](https://hashscan.io/testnet/account/0.0.11748159) |
+| 2026-12-05T16:03:39 | watcher-21a7 | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11748162](https://hashscan.io/testnet/account/0.0.11748162) |
+| 2026-12-05T16:03:48 | swapper-9cd2 | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11748164](https://hashscan.io/testnet/account/0.0.11748164) |
+| 2026-12-05T16:03:56 | reader-cda4 | reader | gen 0 | a new season: the champion of the nursery, varied | [0.0.11748166](https://hashscan.io/testnet/account/0.0.11748166) |
+| 2026-12-05T16:04:06 | watcher-25fc | watcher | gen 0 | a new season: the contrarian of the nursery, varied | [0.0.11748169](https://hashscan.io/testnet/account/0.0.11748169) |
+| 2026-12-05T16:04:15 | swapper-10a8 | swapper | gen 0 | a new season: the bold one of the nursery, varied | [0.0.11748175](https://hashscan.io/testnet/account/0.0.11748175) |
+| 2026-12-05T16:15:09 | reader-fb2b | reader | gen 0 | a new season: the champion of the nursery | [0.0.11748295](https://hashscan.io/testnet/account/0.0.11748295) |
+| 2026-12-05T16:15:17 | watcher-1fc2 | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11748297](https://hashscan.io/testnet/account/0.0.11748297) |
+| 2026-12-05T16:15:26 | swapper-b094 | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11748305](https://hashscan.io/testnet/account/0.0.11748305) |
+| 2026-12-05T16:15:34 | reader-bd64 | reader | gen 0 | a new season: the champion of the nursery, a quicker variation | [0.0.11748308](https://hashscan.io/testnet/account/0.0.11748308) |
+| 2026-12-05T16:15:43 | watcher-b7d3 | watcher | gen 0 | a new season: the contrarian of the nursery, a quicker variation | [0.0.11748310](https://hashscan.io/testnet/account/0.0.11748310) |
+| 2026-12-05T16:15:52 | swapper-2076 | swapper | gen 0 | a new season: the bold one of the nursery, a quicker variation | [0.0.11748312](https://hashscan.io/testnet/account/0.0.11748312) |
+| 2026-12-05T16:33:13 | reader-32cc | reader | gen 0 | a newcomer: a quicker variation on the nursery's champion | [0.0.11748566](https://hashscan.io/testnet/account/0.0.11748566) |
+| 2026-12-05T16:45:37 | reader-3ff8 | reader | gen 0 | a newcomer, a variation on reader-bd64 (+0.6% this season) | [0.0.11748699](https://hashscan.io/testnet/account/0.0.11748699) |
+| 2026-12-05T16:46:31 | reader-d9e6 | reader | gen 1 | reader-bd64 | [0.0.11748707](https://hashscan.io/testnet/account/0.0.11748707) |
+| 2026-12-05T16:48:16 | watcher-f0b1 | watcher | gen 1 | watcher-1fc2 | [0.0.11748722](https://hashscan.io/testnet/account/0.0.11748722) |
+| 2026-12-05T16:58:43 | reader-1a88 | reader | gen 1 | reader-bd64 | [0.0.11748849](https://hashscan.io/testnet/account/0.0.11748849) |
+| 2026-12-05T17:09:59 | reader-aecd | reader | gen 2 | reader-d9e6 | [0.0.11748982](https://hashscan.io/testnet/account/0.0.11748982) |
+| 2026-12-05T17:21:40 | watcher-9689 | watcher | gen 1 | watcher-b7d3 | [0.0.11749109](https://hashscan.io/testnet/account/0.0.11749109) |
+| 2026-12-05T17:33:36 | watcher-bf7f | watcher | gen 1 | watcher-b7d3 | [0.0.11749238](https://hashscan.io/testnet/account/0.0.11749238) |
+| 2026-12-05T17:50:22 | watcher-8af3 | watcher | gen 1 | watcher-b7d3 | [0.0.11749427](https://hashscan.io/testnet/account/0.0.11749427) |
+| 2026-12-05T17:58:18 | swapper-b696 | swapper | gen 1 | swapper-2076 | [0.0.11749515](https://hashscan.io/testnet/account/0.0.11749515) |
+| 2026-12-05T18:07:35 | swapper-fe07 | swapper | gen 1 | swapper-2076 | [0.0.11749610](https://hashscan.io/testnet/account/0.0.11749610) |
+| 2026-12-05T18:20:04 | reader-85b7 | reader | gen 0 | a new season: the champion of the nursery | [0.0.11749760](https://hashscan.io/testnet/account/0.0.11749760) |
+| 2026-12-05T18:20:14 | watcher-855b | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11749763](https://hashscan.io/testnet/account/0.0.11749763) |
+| 2026-12-05T18:20:22 | swapper-9b9b | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11749766](https://hashscan.io/testnet/account/0.0.11749766) |
+| 2026-12-05T18:20:29 | reader-9053 | reader | gen 0 | a new season: the champion of the nursery, a quicker variation | [0.0.11749767](https://hashscan.io/testnet/account/0.0.11749767) |
+| 2026-12-05T18:23:36 | reader-cb51 | reader | gen 0 | a new season: the champion of the nursery | [0.0.11749810](https://hashscan.io/testnet/account/0.0.11749810) |
+| 2026-12-05T18:23:45 | watcher-4d7c | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11749811](https://hashscan.io/testnet/account/0.0.11749811) |
+| 2026-12-05T18:23:53 | swapper-ebad | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11749812](https://hashscan.io/testnet/account/0.0.11749812) |
+| 2026-12-05T18:24:01 | reader-6408 | reader | gen 0 | a new season: the champion of the nursery, a quicker variation | [0.0.11749814](https://hashscan.io/testnet/account/0.0.11749814) |
+| 2026-12-05T18:24:08 | watcher-cc75 | watcher | gen 0 | a new season: the contrarian of the nursery, a quicker variation | [0.0.11749818](https://hashscan.io/testnet/account/0.0.11749818) |
+| 2026-12-05T18:24:16 | swapper-066b | swapper | gen 0 | a new season: the bold one of the nursery, a quicker variation | [0.0.11749821](https://hashscan.io/testnet/account/0.0.11749821) |
+| 2026-12-05T18:47:08 | reader-5b2c | reader | gen 1 | reader-6408 | [0.0.11750123](https://hashscan.io/testnet/account/0.0.11750123) |
+| 2026-12-05T18:51:26 | reader-856e | reader | gen 1 | reader-cb51 | [0.0.11750159](https://hashscan.io/testnet/account/0.0.11750159) |
+| 2026-12-05T18:52:12 | swapper-cc5a | swapper | gen 1 | swapper-ebad | [0.0.11750172](https://hashscan.io/testnet/account/0.0.11750172) |
+| 2026-12-05T18:52:19 | watcher-826c | watcher | gen 1 | watcher-cc75 | [0.0.11750174](https://hashscan.io/testnet/account/0.0.11750174) |
+| 2026-12-05T18:55:05 | reader-9d64 | reader | gen 1 | reader-6408 | [0.0.11750203](https://hashscan.io/testnet/account/0.0.11750203) |
+| 2026-12-05T19:02:39 | reader-0b7b | reader | gen 2 | reader-856e | [0.0.11750296](https://hashscan.io/testnet/account/0.0.11750296) |
+| 2026-12-05T19:11:16 | reader-9ba8 | reader | gen 1 | reader-cb51, reader-6408 | [0.0.11750434](https://hashscan.io/testnet/account/0.0.11750434) |
+| 2026-12-05T19:19:32 | reader-bfd4 | reader | gen 2 | reader-9d64 | [0.0.11750534](https://hashscan.io/testnet/account/0.0.11750534) |
+| 2026-12-05T19:28:05 | reader-d299 | reader | gen 0 | a newcomer: a quicker variation on the nursery's champion | [0.0.11750642](https://hashscan.io/testnet/account/0.0.11750642) |
+| 2026-12-05T19:36:32 | reader-da71 | reader | gen 0 | a newcomer: a quicker variation on the nursery's champion | [0.0.11750758](https://hashscan.io/testnet/account/0.0.11750758) |
+| 2026-12-05T19:44:52 | reader-0990 | reader | gen 0 | a newcomer: a quicker variation on the nursery's champion | [0.0.11750864](https://hashscan.io/testnet/account/0.0.11750864) |
+| 2026-12-05T19:52:36 | reader-fb82 | reader | gen 0 | a new season: the champion of the nursery | [0.0.11750953](https://hashscan.io/testnet/account/0.0.11750953) |
+| 2026-12-05T19:52:46 | watcher-38d1 | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11750957](https://hashscan.io/testnet/account/0.0.11750957) |
+| 2026-12-05T19:52:54 | swapper-9e87 | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11750958](https://hashscan.io/testnet/account/0.0.11750958) |
+| 2026-12-05T19:53:02 | reader-4193 | reader | gen 0 | a new season: the champion of the nursery, a quicker variation | [0.0.11750962](https://hashscan.io/testnet/account/0.0.11750962) |
+| 2026-12-05T19:53:10 | watcher-6087 | watcher | gen 0 | a new season: the contrarian of the nursery, a quicker variation | [0.0.11750969](https://hashscan.io/testnet/account/0.0.11750969) |
+| 2026-12-05T19:53:20 | swapper-3133 | swapper | gen 0 | a new season: the bold one of the nursery, a quicker variation | [0.0.11750970](https://hashscan.io/testnet/account/0.0.11750970) |
+| 2026-12-05T20:18:46 | swapper-de3a | swapper | gen 1 | swapper-3133 | [0.0.11751302](https://hashscan.io/testnet/account/0.0.11751302) |
+| 2026-12-05T20:22:42 | reader-8a27 | reader | gen 1 | reader-4193 | [0.0.11751336](https://hashscan.io/testnet/account/0.0.11751336) |
+| 2026-12-05T20:27:00 | reader-1f34 | reader | gen 1 | reader-fb82 | [0.0.11751380](https://hashscan.io/testnet/account/0.0.11751380) |
+| 2026-12-05T20:29:27 | watcher-4a3f | watcher | gen 1 | watcher-38d1, watcher-6087 | [0.0.11751407](https://hashscan.io/testnet/account/0.0.11751407) |
+| 2026-12-05T20:48:25 | reader-0488 | reader | gen 1 | reader-4193, swapper-3133 | [0.0.11751605](https://hashscan.io/testnet/account/0.0.11751605) |
+| 2026-12-05T20:56:47 | swapper-10b7 | swapper | gen 0 | a newcomer: a quicker variation on the nursery's champion | [0.0.11751683](https://hashscan.io/testnet/account/0.0.11751683) |
+| 2026-12-05T21:06:07 | reader-b3e3 | reader | gen 0 | a newcomer: a quicker variation on the nursery's champion | [0.0.11751771](https://hashscan.io/testnet/account/0.0.11751771) |
+| 2026-12-05T21:14:42 | watcher-5eea | watcher | gen 0 | a newcomer: a quicker variation on the nursery's champion | [0.0.11751860](https://hashscan.io/testnet/account/0.0.11751860) |
+| 2026-12-05T21:24:26 | reader-2af5 | reader | gen 0 | a new season: the champion of the nursery | [0.0.11751956](https://hashscan.io/testnet/account/0.0.11751956) |
+| 2026-12-05T21:24:33 | watcher-a0a5 | watcher | gen 0 | a new season: the contrarian of the nursery | [0.0.11751959](https://hashscan.io/testnet/account/0.0.11751959) |
+| 2026-12-05T21:24:42 | swapper-fbe4 | swapper | gen 0 | a new season: the bold one of the nursery | [0.0.11751960](https://hashscan.io/testnet/account/0.0.11751960) |
+| 2026-12-05T21:24:51 | reader-de76 | reader | gen 0 | a new season: the champion of the nursery, a quicker variation | [0.0.11751962](https://hashscan.io/testnet/account/0.0.11751962) |
+| 2026-12-05T21:24:58 | watcher-4bd2 | watcher | gen 0 | a new season: the contrarian of the nursery, a quicker variation | [0.0.11751965](https://hashscan.io/testnet/account/0.0.11751965) |
+| 2026-12-05T21:25:09 | swapper-427a | swapper | gen 0 | a new season: the bold one of the nursery, a quicker variation | [0.0.11751968](https://hashscan.io/testnet/account/0.0.11751968) |
+| 2026-12-05T21:46:58 | swapper-4ef7 | swapper | gen 1 | swapper-427a | [0.0.11752192](https://hashscan.io/testnet/account/0.0.11752192) |
+| 2026-12-05T21:48:33 | reader-06b6 | reader | gen 1 | reader-2af5 | [0.0.11752221](https://hashscan.io/testnet/account/0.0.11752221) |
+| 2026-12-05T21:48:40 | swapper-02b4 | swapper | gen 1 | swapper-fbe4 | [0.0.11752223](https://hashscan.io/testnet/account/0.0.11752223) |
+| 2026-12-05T21:56:43 | swapper-d064 | swapper | gen 1 | swapper-427a | [0.0.11752336](https://hashscan.io/testnet/account/0.0.11752336) |
+| 2026-12-05T22:02:32 | reader-9fcd | reader | gen 1 | reader-2af5 | [0.0.11752403](https://hashscan.io/testnet/account/0.0.11752403) |
+| 2026-12-05T22:16:04 | watcher-2501 | watcher | gen 1 | watcher-a0a5, swapper-4ef7 | [0.0.11752554](https://hashscan.io/testnet/account/0.0.11752554) |
+| 2026-12-05T23:45:33 | watcher-ffcc | watcher | gen 2 | watcher-2501, swapper-fbe4 | [0.0.11753630](https://hashscan.io/testnet/account/0.0.11753630) |
+| 2026-12-06T00:03:38 | swapper-26e7 | swapper | gen 1 | swapper-fbe4, watcher-a0a5 | [0.0.11753814](https://hashscan.io/testnet/account/0.0.11753814) |
+| 2026-12-06T00:22:52 | watcher-9888 | watcher | gen 1 | watcher-a0a5 | [0.0.11753987](https://hashscan.io/testnet/account/0.0.11753987) |
 
 ## Deaths
 
@@ -1977,6 +2575,145 @@ Read from HCS topic [0.0.11729817](https://hashscan.io/testnet/topic/0.0.1172981
 | 2026-12-05T08:59:59 | watcher-bbbd | retired: a new season |  | [0.0.11742765](https://hashscan.io/testnet/account/0.0.11742765) |
 | 2026-12-05T09:00:05 | swapper-fa38 | retired: a new season |  | [0.0.11742769](https://hashscan.io/testnet/account/0.0.11742769) |
 | 2026-12-05T10:07:12 | reader-f865 | could not pay rent | 0.004301 | [0.0.11743037](https://hashscan.io/testnet/account/0.0.11743037) |
+| 2026-12-05T10:35:56 | swapper-5326 | went broke (-15.0%) | 7.90454 | [0.0.11742837](https://hashscan.io/testnet/account/0.0.11742837) |
+| 2026-12-05T10:38:30 | swapper-fa84 | went broke (-15.1%) | 14.010951 | [0.0.11742790](https://hashscan.io/testnet/account/0.0.11742790) |
+| 2026-12-05T10:40:18 | reader-0945 | retired: a new season | 0.456683 | [0.0.11742784](https://hashscan.io/testnet/account/0.0.11742784) |
+| 2026-12-05T10:40:24 | watcher-179e | retired: a new season | 10.547141 | [0.0.11742787](https://hashscan.io/testnet/account/0.0.11742787) |
+| 2026-12-05T10:40:30 | reader-a7f2 | retired: a new season | 11.593576 | [0.0.11742792](https://hashscan.io/testnet/account/0.0.11742792) |
+| 2026-12-05T10:40:38 | watcher-d278 | retired: a new season | 14.396275 | [0.0.11742794](https://hashscan.io/testnet/account/0.0.11742794) |
+| 2026-12-05T10:40:46 | reader-a010 | retired: a new season | 2.805166 | [0.0.11742949](https://hashscan.io/testnet/account/0.0.11742949) |
+| 2026-12-05T10:40:52 | reader-84c7 | retired: a new season | 0.597526 | [0.0.11743602](https://hashscan.io/testnet/account/0.0.11743602) |
+| 2026-12-05T10:40:58 | swapper-21f7 | retired: a new season | 17.380006 | [0.0.11743942](https://hashscan.io/testnet/account/0.0.11743942) |
+| 2026-12-05T10:41:03 | reader-479b | retired: a new season |  | [0.0.11743994](https://hashscan.io/testnet/account/0.0.11743994) |
+| 2026-12-05T11:02:29 | swapper-b326 | outcompeted (-6.0% vs holding) | 16.86856 | [0.0.11744027](https://hashscan.io/testnet/account/0.0.11744027) |
+| 2026-12-05T11:16:03 | watcher-b359 | outcompeted: last of the season (-1.3% vs holding) | 15.841791 | [0.0.11744004](https://hashscan.io/testnet/account/0.0.11744004) |
+| 2026-12-05T11:24:40 | swapper-eb82 | outcompeted: last of the season (+0.0% vs holding) | 7.620685 | [0.0.11744434](https://hashscan.io/testnet/account/0.0.11744434) |
+| 2026-12-05T11:31:43 | swapper-4b36 | outcompeted: last of the season (+0.0% vs holding) | 7.590685 | [0.0.11744536](https://hashscan.io/testnet/account/0.0.11744536) |
+| 2026-12-05T11:38:54 | swapper-39bd | outcompeted: last of the season (+0.0% vs holding) | 7.610685 | [0.0.11744615](https://hashscan.io/testnet/account/0.0.11744615) |
+| 2026-12-05T11:45:46 | swapper-18a0 | outcompeted: last of the season (+0.0% vs holding) | 7.600685 | [0.0.11744692](https://hashscan.io/testnet/account/0.0.11744692) |
+| 2026-12-05T11:52:14 | swapper-529a | outcompeted: last of the season (+0.0% vs holding) | 7.570685 | [0.0.11744790](https://hashscan.io/testnet/account/0.0.11744790) |
+| 2026-12-05T12:01:12 | swapper-dea3 | outcompeted: last of the season (+0.0% vs holding) | 7.600685 | [0.0.11744844](https://hashscan.io/testnet/account/0.0.11744844) |
+| 2026-12-05T12:07:44 | swapper-2662 | outcompeted: last of the season (+0.0% vs holding) | 7.572368 | [0.0.11744969](https://hashscan.io/testnet/account/0.0.11744969) |
+| 2026-12-05T12:15:14 | swapper-5dd3 | outcompeted: last of the season (+0.0% vs holding) | 7.572368 | [0.0.11745058](https://hashscan.io/testnet/account/0.0.11745058) |
+| 2026-12-05T12:23:17 | watcher-1d46 | outcompeted: last of the season (-0.4% vs holding) | 6.181001 | [0.0.11744281](https://hashscan.io/testnet/account/0.0.11744281) |
+| 2026-12-05T12:25:34 | reader-6cdc | retired: a new season | 15.5182 | [0.0.11744003](https://hashscan.io/testnet/account/0.0.11744003) |
+| 2026-12-05T12:25:40 | swapper-8f16 | retired: a new season | 14.207338 | [0.0.11744007](https://hashscan.io/testnet/account/0.0.11744007) |
+| 2026-12-05T12:25:46 | reader-d3f5 | retired: a new season | 15.65675 | [0.0.11744012](https://hashscan.io/testnet/account/0.0.11744012) |
+| 2026-12-05T12:25:53 | watcher-5c7f | retired: a new season | 14.504084 | [0.0.11744016](https://hashscan.io/testnet/account/0.0.11744016) |
+| 2026-12-05T12:25:59 | swapper-614d | retired: a new season | 15.329152 | [0.0.11744019](https://hashscan.io/testnet/account/0.0.11744019) |
+| 2026-12-05T12:26:04 | reader-dd9d | retired: a new season | 6.164685 | [0.0.11744279](https://hashscan.io/testnet/account/0.0.11744279) |
+| 2026-12-05T12:26:10 | swapper-bea4 | retired: a new season | 7.544368 | [0.0.11745201](https://hashscan.io/testnet/account/0.0.11745201) |
+| 2026-12-05T12:26:15 | swapper-d862 | retired: a new season | 7.712368 | [0.0.11745305](https://hashscan.io/testnet/account/0.0.11745305) |
+| 2026-12-05T12:47:23 | swapper-63d1 | outcompeted: last of the season (-2.5% this season, 3 trades) | 16.881294 | [0.0.11745404](https://hashscan.io/testnet/account/0.0.11745404) |
+| 2026-12-05T12:54:44 | watcher-efe6 | outcompeted: last of the season (-2.3% this season, 3 trades) | 14.478225 | [0.0.11745402](https://hashscan.io/testnet/account/0.0.11745402) |
+| 2026-12-05T13:12:11 | swapper-faa7 | outcompeted: last of the season (-0.1% this season, 4 trades) | 3.229644 | [0.0.11745729](https://hashscan.io/testnet/account/0.0.11745729) |
+| 2026-12-05T13:44:44 | watcher-180c | went broke (-15.7%) | 6.529563 | [0.0.11745619](https://hashscan.io/testnet/account/0.0.11745619) |
+| 2026-12-05T16:02:47 | reader-5b3d | retired: a new season | 8.369103 | [0.0.11745390](https://hashscan.io/testnet/account/0.0.11745390) |
+| 2026-12-05T16:02:53 | watcher-4480 | retired: a new season | 8.267423 | [0.0.11745391](https://hashscan.io/testnet/account/0.0.11745391) |
+| 2026-12-05T16:02:59 | swapper-7b09 | retired: a new season | 6.626742 | [0.0.11745395](https://hashscan.io/testnet/account/0.0.11745395) |
+| 2026-12-05T16:03:08 | reader-e89e | retired: a new season | 5.418447 | [0.0.11745398](https://hashscan.io/testnet/account/0.0.11745398) |
+| 2026-12-05T16:03:14 | swapper-bb5c | retired: a new season | 5.79356 | [0.0.11745427](https://hashscan.io/testnet/account/0.0.11745427) |
+| 2026-12-05T16:03:20 | swapper-021f | retired: a new season | 1.003947 | [0.0.11745722](https://hashscan.io/testnet/account/0.0.11745722) |
+| 2026-12-05T16:03:24 | swapper-164f | retired: a new season |  | [0.0.11748147](https://hashscan.io/testnet/account/0.0.11748147) |
+| 2026-12-05T16:14:22 | reader-7ebc | retired: a new season | 17.138607 | [0.0.11748159](https://hashscan.io/testnet/account/0.0.11748159) |
+| 2026-12-05T16:14:29 | watcher-21a7 | retired: a new season | 17.094736 | [0.0.11748162](https://hashscan.io/testnet/account/0.0.11748162) |
+| 2026-12-05T16:14:36 | swapper-9cd2 | retired: a new season | 17.203572 | [0.0.11748164](https://hashscan.io/testnet/account/0.0.11748164) |
+| 2026-12-05T16:14:44 | reader-cda4 | retired: a new season | 17.100826 | [0.0.11748166](https://hashscan.io/testnet/account/0.0.11748166) |
+| 2026-12-05T16:14:51 | watcher-25fc | retired: a new season | 17.190044 | [0.0.11748169](https://hashscan.io/testnet/account/0.0.11748169) |
+| 2026-12-05T16:14:59 | swapper-10a8 | retired: a new season | 16.986024 | [0.0.11748175](https://hashscan.io/testnet/account/0.0.11748175) |
+| 2026-12-05T16:33:03 | reader-fb2b | made room: no trades in 2 seasons | 17.037642 | [0.0.11748295](https://hashscan.io/testnet/account/0.0.11748295) |
+| 2026-12-05T16:45:28 | swapper-b094 | made room: no trades in 3 seasons | 16.375708 | [0.0.11748305](https://hashscan.io/testnet/account/0.0.11748305) |
+| 2026-12-05T16:57:56 | reader-3ff8 | outcompeted: last of the season (+0.0% this season, 0 trades) | 17.198135 | [0.0.11748699](https://hashscan.io/testnet/account/0.0.11748699) |
+| 2026-12-05T17:09:53 | reader-32cc | made room: no trades in 2 seasons | 16.966217 | [0.0.11748566](https://hashscan.io/testnet/account/0.0.11748566) |
+| 2026-12-05T17:21:34 | watcher-1fc2 | made room: no trades in 2 seasons | 14.599503 | [0.0.11748297](https://hashscan.io/testnet/account/0.0.11748297) |
+| 2026-12-05T17:33:29 | reader-bd64 | made room: no trades in 2 seasons | 15.649526 | [0.0.11748308](https://hashscan.io/testnet/account/0.0.11748308) |
+| 2026-12-05T17:49:44 | reader-aecd | made room: no trades in 2 seasons | 4.590666 | [0.0.11748982](https://hashscan.io/testnet/account/0.0.11748982) |
+| 2026-12-05T17:57:45 | reader-1a88 | made room: no trades in 3 seasons | 4.170395 | [0.0.11748849](https://hashscan.io/testnet/account/0.0.11748849) |
+| 2026-12-05T18:06:24 | reader-d9e6 | made room: no trades in 4 seasons | 3.6826 | [0.0.11748707](https://hashscan.io/testnet/account/0.0.11748707) |
+| 2026-12-05T18:16:04 | watcher-f0b1 | made room: no trades in 5 seasons | 4.87286 | [0.0.11748722](https://hashscan.io/testnet/account/0.0.11748722) |
+| 2026-12-05T18:19:19 | watcher-b7d3 | retired: a new season | 15.369718 | [0.0.11748310](https://hashscan.io/testnet/account/0.0.11748310) |
+| 2026-12-05T18:19:26 | swapper-2076 | retired: a new season | 13.633153 | [0.0.11748312](https://hashscan.io/testnet/account/0.0.11748312) |
+| 2026-12-05T18:19:32 | watcher-9689 | retired: a new season | 5.451431 | [0.0.11749109](https://hashscan.io/testnet/account/0.0.11749109) |
+| 2026-12-05T18:19:38 | watcher-bf7f | retired: a new season | 6.918578 | [0.0.11749238](https://hashscan.io/testnet/account/0.0.11749238) |
+| 2026-12-05T18:19:45 | watcher-8af3 | retired: a new season | 4.197247 | [0.0.11749427](https://hashscan.io/testnet/account/0.0.11749427) |
+| 2026-12-05T18:19:50 | swapper-b696 | retired: a new season | 7.265328 | [0.0.11749515](https://hashscan.io/testnet/account/0.0.11749515) |
+| 2026-12-05T18:19:56 | swapper-fe07 | retired: a new season | 7.526462 | [0.0.11749610](https://hashscan.io/testnet/account/0.0.11749610) |
+| 2026-12-05T18:23:09 | reader-85b7 | retired: a new season | 17.353273 | [0.0.11749760](https://hashscan.io/testnet/account/0.0.11749760) |
+| 2026-12-05T18:23:15 | watcher-855b | retired: a new season | 17.368692 | [0.0.11749763](https://hashscan.io/testnet/account/0.0.11749763) |
+| 2026-12-05T18:23:21 | swapper-9b9b | retired: a new season | 17.34597 | [0.0.11749766](https://hashscan.io/testnet/account/0.0.11749766) |
+| 2026-12-05T18:23:27 | reader-9053 | retired: a new season | 17.313261 | [0.0.11749767](https://hashscan.io/testnet/account/0.0.11749767) |
+| 2026-12-05T18:44:44 | swapper-066b | outcompeted (-6.3% vs holding) | 16.710419 | [0.0.11749821](https://hashscan.io/testnet/account/0.0.11749821) |
+| 2026-12-05T18:47:02 | watcher-4d7c | made room: no trades in 3 seasons | 16.57515 | [0.0.11749811](https://hashscan.io/testnet/account/0.0.11749811) |
+| 2026-12-05T18:54:19 | reader-5b2c | outcompeted: last of the season (-2.0% this season, 2 trades) | 7.654462 | [0.0.11750123](https://hashscan.io/testnet/account/0.0.11750123) |
+| 2026-12-05T19:02:33 | swapper-ebad | outcompeted: last of the season (-2.3% this season, 5 trades) | 16.135414 | [0.0.11749812](https://hashscan.io/testnet/account/0.0.11749812) |
+| 2026-12-05T19:11:09 | watcher-826c | outcompeted: last of the season (-1.3% this season, 5 trades) | 7.358462 | [0.0.11750174](https://hashscan.io/testnet/account/0.0.11750174) |
+| 2026-12-05T19:19:26 | watcher-cc75 | made room: no trades in 3 seasons | 15.814226 | [0.0.11749818](https://hashscan.io/testnet/account/0.0.11749818) |
+| 2026-12-05T19:27:56 | reader-6408 | made room: no trades in 3 seasons | 16.341968 | [0.0.11749814](https://hashscan.io/testnet/account/0.0.11749814) |
+| 2026-12-05T19:36:23 | reader-cb51 | made room: no trades in 4 seasons | 15.172159 | [0.0.11749810](https://hashscan.io/testnet/account/0.0.11749810) |
+| 2026-12-05T19:44:44 | reader-856e | made room: no trades in 5 seasons | 6.637462 | [0.0.11750159](https://hashscan.io/testnet/account/0.0.11750159) |
+| 2026-12-05T19:51:48 | swapper-cc5a | retired: a new season | 6.346462 | [0.0.11750172](https://hashscan.io/testnet/account/0.0.11750172) |
+| 2026-12-05T19:51:53 | reader-9d64 | retired: a new season | 6.823462 | [0.0.11750203](https://hashscan.io/testnet/account/0.0.11750203) |
+| 2026-12-05T19:51:59 | reader-0b7b | retired: a new season | 6.714874 | [0.0.11750296](https://hashscan.io/testnet/account/0.0.11750296) |
+| 2026-12-05T19:52:03 | reader-9ba8 | retired: a new season | 6.742874 | [0.0.11750434](https://hashscan.io/testnet/account/0.0.11750434) |
+| 2026-12-05T19:52:09 | reader-bfd4 | retired: a new season | 7.230874 | [0.0.11750534](https://hashscan.io/testnet/account/0.0.11750534) |
+| 2026-12-05T19:52:16 | reader-d299 | retired: a new season | 16.853814 | [0.0.11750642](https://hashscan.io/testnet/account/0.0.11750642) |
+| 2026-12-05T19:52:22 | reader-da71 | retired: a new season | 17.089243 | [0.0.11750758](https://hashscan.io/testnet/account/0.0.11750758) |
+| 2026-12-05T19:52:28 | reader-0990 | retired: a new season | 17.31844 | [0.0.11750864](https://hashscan.io/testnet/account/0.0.11750864) |
+| 2026-12-05T20:18:41 | swapper-9e87 | made room: no trades in 3 seasons | 16.522542 | [0.0.11750958](https://hashscan.io/testnet/account/0.0.11750958) |
+| 2026-12-05T20:29:22 | reader-fb82 | outcompeted: last of the season (+5.0% this season, 5 trades) | 16.321603 | [0.0.11750953](https://hashscan.io/testnet/account/0.0.11750953) |
+| 2026-12-05T20:48:17 | swapper-de3a | outcompeted: last of the season (-0.8% this season, 15 trades) | 7.133309 | [0.0.11751302](https://hashscan.io/testnet/account/0.0.11751302) |
+| 2026-12-05T20:56:38 | swapper-3133 | made room: no trades in 3 seasons | 15.573033 | [0.0.11750970](https://hashscan.io/testnet/account/0.0.11750970) |
+| 2026-12-05T21:05:59 | reader-4193 | made room: no trades in 4 seasons | 15.382531 | [0.0.11750962](https://hashscan.io/testnet/account/0.0.11750962) |
+| 2026-12-05T21:14:33 | watcher-4a3f | made room: no trades in 5 seasons | 6.687309 | [0.0.11751407](https://hashscan.io/testnet/account/0.0.11751407) |
+| 2026-12-05T21:23:34 | watcher-38d1 | retired: a new season | 15.335292 | [0.0.11750957](https://hashscan.io/testnet/account/0.0.11750957) |
+| 2026-12-05T21:23:39 | watcher-6087 | retired: a new season | 15.407579 | [0.0.11750969](https://hashscan.io/testnet/account/0.0.11750969) |
+| 2026-12-05T21:23:44 | reader-8a27 | retired: a new season | 6.373309 | [0.0.11751336](https://hashscan.io/testnet/account/0.0.11751336) |
+| 2026-12-05T21:23:50 | reader-1f34 | retired: a new season | 6.468309 | [0.0.11751380](https://hashscan.io/testnet/account/0.0.11751380) |
+| 2026-12-05T21:23:55 | reader-0488 | retired: a new season | 7.212309 | [0.0.11751605](https://hashscan.io/testnet/account/0.0.11751605) |
+| 2026-12-05T21:24:02 | swapper-10b7 | retired: a new season | 16.855907 | [0.0.11751683](https://hashscan.io/testnet/account/0.0.11751683) |
+| 2026-12-05T21:24:10 | reader-b3e3 | retired: a new season | 17.047848 | [0.0.11751771](https://hashscan.io/testnet/account/0.0.11751771) |
+| 2026-12-05T21:24:16 | watcher-5eea | retired: a new season | 17.263432 | [0.0.11751860](https://hashscan.io/testnet/account/0.0.11751860) |
+| 2026-12-05T21:46:45 | reader-de76 | outcompeted (-6.8% vs holding) | 16.853041 | [0.0.11751962](https://hashscan.io/testnet/account/0.0.11751962) |
+| 2026-12-05T21:46:52 | watcher-4bd2 | outcompeted (-6.3% vs holding) | 16.918809 | [0.0.11751965](https://hashscan.io/testnet/account/0.0.11751965) |
+| 2026-12-05T22:01:39 | swapper-02b4 | outcompeted: last of the season (+1.7% this season, 8 trades) | 6.103699 | [0.0.11752223](https://hashscan.io/testnet/account/0.0.11752223) |
+| 2026-12-05T22:15:59 | reader-2af5 | outcompeted: last of the season (-2.7% this season, 14 trades) | 14.83279 | [0.0.11751956](https://hashscan.io/testnet/account/0.0.11751956) |
+| 2026-12-05T23:45:27 | reader-06b6 | outcompeted: last of the season (+1.4% this season, 18 trades) | 4.716788 | [0.0.11752221](https://hashscan.io/testnet/account/0.0.11752221) |
+| 2026-12-06T00:03:32 | watcher-2501 | outcompeted: last of the season (+1.2% this season, 25 trades) | 5.454108 | [0.0.11752554](https://hashscan.io/testnet/account/0.0.11752554) |
+| 2026-12-06T00:21:32 | watcher-ffcc | outcompeted: last of the season (+1.5% this season, 10 trades) | 6.291898 | [0.0.11753630](https://hashscan.io/testnet/account/0.0.11753630) |
+| 2026-12-06T00:39:27 | swapper-d064 | outcompeted: last of the season (+0.9% this season, 8 trades) | 4.222699 | [0.0.11752336](https://hashscan.io/testnet/account/0.0.11752336) |
+
+## Capital requests
+
+| When | Agent | Status | Capital | Reason / stake | Schedule |
+|---|---|---|---|---|---|
+| 2026-12-05T16:36:49 | watcher-1fc2 | pending | 3.9504 HBAR | 7‑hour price jump ~17.7% and signal 12.78≫trigger 3.28 indicate strong upward momentum with no negative news; buying 49% of USDC fits genes’ momentum strategy. | [0.0.11748605](https://hashscan.io/testnet/schedule/0.0.11748605) |
+| 2026-12-05T16:37:03 | swapper-b094 | pending | 3.9441 HBAR | 7h move 17.7% and signal 12.78 > trigger 3.28, no adverse news, fits momentum genes | [0.0.11748610](https://hashscan.io/testnet/schedule/0.0.11748610) |
+| 2026-12-05T16:38:17 | swapper-2076 | pending | 3.8391 HBAR | 7‑hour price jump of 20.6% shows strong momentum; news neutral and signal far exceeds trigger, matching gene parameters for a bold entry. | [0.0.11748619](https://hashscan.io/testnet/schedule/0.0.11748619) |
+| 2026-12-05T16:39:00 | watcher-1fc2 | pending | 3.9565 HBAR | 7‑hour move of 24.07% far exceeds the 3.3% trigger and news is neutral, so momentum supports a bold purchase of 49% of holdings. | [0.0.11748627](https://hashscan.io/testnet/schedule/0.0.11748627) |
+| 2026-12-05T16:39:13 | swapper-b094 | pending | 3.9503 HBAR | 7h price jump 24% far exceeds trigger, neutral news, momentum aligns; buying within 49% limit | [0.0.11748631](https://hashscan.io/testnet/schedule/0.0.11748631) |
+| 2026-12-05T16:39:38 | watcher-b7d3 | pending | 3.9377 HBAR | 7‑hour price jump of 24% far exceeds the 1.6% trigger and signal is 17.34, indicating strong upward momentum; buying 49% of USDC aligns with gene‑based position sizing. | [0.0.11748635](https://hashscan.io/testnet/schedule/0.0.11748635) |
+| 2026-12-05T18:42:53 | watcher-4d7c | pending | 3.945 HBAR | 7‑hour price jump of +17.7% exceeds gene trigger and news is neutral; buying ~49% of USDC follows momentum and trade‑size rules. | [0.0.11750068](https://hashscan.io/testnet/schedule/0.0.11750068) |
+| 2026-12-05T18:43:07 | swapper-ebad | pending | 3.9388 HBAR | Strong 7‑hour +17.7% momentum and signal 12.78 > trigger, news neutral; aligns with genes' bias and stop‑loss/take‑profit parameters. | [0.0.11750069](https://hashscan.io/testnet/schedule/0.0.11750069) |
+| 2026-12-05T18:43:20 | watcher-cc75 | pending | 4.0113 HBAR | 7h move +17.7% and strong signal show strong upward momentum; fits 50% trade rule and stop‑loss limits | [0.0.11750071](https://hashscan.io/testnet/schedule/0.0.11750071) |
+| 2026-12-05T18:44:05 | swapper-066b | pending | 3.9202 HBAR | Strong 7‑hour +20.6% move and signal 14.85 > trigger, momentum aligns with buy; within risk limits | [0.0.11750084](https://hashscan.io/testnet/schedule/0.0.11750084) |
+| 2026-12-05T18:51:47 | reader-cb51 | pending | 2.6584 HBAR | 9‑hour price dip of -12.19% and strong signal (5.81 > 3.37) match the gene to buy dips; buying 33% of USDC stays within the prescribed exposure and allows a 3.7% stop‑loss target. | [0.0.11750168](https://hashscan.io/testnet/schedule/0.0.11750168) |
+| 2026-12-05T20:14:29 | reader-fb82 | pending | 3.6314 HBAR | Strong 10‑hour +16% momentum exceeds entry trigger and news is neutral; buying up to 45% of portfolio aligns with genes and risk limits. | [0.0.11751230](https://hashscan.io/testnet/schedule/0.0.11751230) |
+| 2026-12-05T20:14:50 | swapper-9e87 | pending | 3.7717 HBAR | 8‑hour move +17.9% and signal 11.6 > 2.98 indicate strong upward momentum; no negative news and we have ample energy, so buying ~47% of USDC is aligned with our genes. | [0.0.11751240](https://hashscan.io/testnet/schedule/0.0.11751240) |
+| 2026-12-05T20:15:03 | reader-4193 | pending | 3.6144 HBAR | 6h momentum +16.5% and signal 12.23>trigger 1.85 fit the momentum‑following genes; no current position so stop‑loss risk is low. | [0.0.11751247](https://hashscan.io/testnet/schedule/0.0.11751247) |
+| 2026-12-05T20:15:23 | swapper-3133 | pending | 4.0035 HBAR | 8‑hour momentum up ~18% and strong signal suggest continued rise; news neutral and trade fits the 50%‑of‑cash rule with acceptable risk. | [0.0.11751250](https://hashscan.io/testnet/schedule/0.0.11751250) |
+| 2026-12-05T21:31:17 | swapper-2076 | expired |  | 0 | 0.0.11748619 |
+| 2026-12-05T21:31:18 | watcher-1fc2 | expired |  | 0 | 0.0.11748627 |
+| 2026-12-05T21:31:20 | swapper-b094 | expired |  | 0 | 0.0.11748631 |
+| 2026-12-05T21:31:21 | watcher-b7d3 | expired |  | 0 | 0.0.11748635 |
+| 2026-12-05T21:31:23 | watcher-4d7c | expired |  | 0 | 0.0.11750068 |
+| 2026-12-05T21:31:24 | swapper-ebad | expired |  | 0 | 0.0.11750069 |
+| 2026-12-05T21:31:26 | watcher-cc75 | expired |  | 0 | 0.0.11750071 |
+| 2026-12-05T21:31:27 | swapper-066b | expired |  | 0 | 0.0.11750084 |
+| 2026-12-05T21:31:28 | reader-cb51 | expired |  | 0 | 0.0.11750168 |
+| 2026-12-05T21:31:29 | reader-fb82 | expired |  | 0 | 0.0.11751230 |
+| 2026-12-05T21:31:31 | swapper-9e87 | expired |  | 0 | 0.0.11751240 |
+| 2026-12-05T21:31:32 | reader-4193 | expired |  | 0 | 0.0.11751247 |
+| 2026-12-05T21:31:33 | swapper-3133 | expired |  | 0 | 0.0.11751250 |
 
 ## Laws (Sepolia, Bloxchain time-lock)
 
@@ -2011,6 +2748,101 @@ The colony's ENS name: `agentoscolony.eth` (Sepolia, ENSv2).
 | 2026-12-05T09:05:47 | swapper-5326 | swapper-5326.agentoscolony.eth | #11710 |
 | 2026-12-05T09:13:24 | reader-a010 | reader-a010.agentoscolony.eth | #11713 |
 | 2026-12-05T10:08:47 | reader-84c7 | reader-84c7.agentoscolony.eth | #11719 |
+| 2026-12-05T10:38:22 | swapper-21f7 | swapper-21f7.agentoscolony.eth | #11720 |
+| 2026-12-05T10:41:50 | reader-479b | reader-479b.agentoscolony.eth | #11721 |
+| 2026-12-05T10:44:13 | reader-6cdc | reader-6cdc.agentoscolony.eth | #11722 |
+| 2026-12-05T10:45:27 | watcher-b359 | watcher-b359.agentoscolony.eth | #11723 |
+| 2026-12-05T10:47:00 | swapper-8f16 | swapper-8f16.agentoscolony.eth | #11724 |
+| 2026-12-05T10:48:59 | reader-d3f5 | reader-d3f5.agentoscolony.eth | #11725 |
+| 2026-12-05T10:50:24 | watcher-5c7f | watcher-5c7f.agentoscolony.eth | #11726 |
+| 2026-12-05T10:51:51 | swapper-614d | swapper-614d.agentoscolony.eth | #11727 |
+| 2026-12-05T10:53:43 | swapper-b326 | swapper-b326.agentoscolony.eth | #11729 |
+| 2026-12-05T11:18:59 | swapper-eb82 | swapper-eb82.swapper-614d.agentoscolony.eth | #11736 |
+| 2026-12-05T11:26:36 | swapper-4b36 | swapper-4b36.swapper-614d.agentoscolony.eth | #11738 |
+| 2026-12-05T11:33:13 | swapper-39bd | swapper-39bd.swapper-614d.agentoscolony.eth | #11742 |
+| 2026-12-05T11:40:20 | swapper-18a0 | swapper-18a0.swapper-614d.agentoscolony.eth | #11743 |
+| 2026-12-05T11:48:22 | swapper-529a | swapper-529a.swapper-614d.agentoscolony.eth | #11744 |
+| 2026-12-05T11:53:58 | swapper-dea3 | swapper-dea3.swapper-614d.agentoscolony.eth | #11745 |
+| 2026-12-05T12:02:35 | swapper-2662 | swapper-2662.swapper-614d.agentoscolony.eth | #11747 |
+| 2026-12-05T12:09:52 | swapper-5dd3 | swapper-5dd3.swapper-614d.agentoscolony.eth | #11750 |
+| 2026-12-05T12:17:14 | swapper-bea4 | swapper-bea4.swapper-614d.agentoscolony.eth | #11751 |
+| 2026-12-05T12:29:48 | reader-5b3d | reader-5b3d.agentoscolony.eth | #11753 |
+| 2026-12-05T12:31:52 | watcher-4480 | watcher-4480.agentoscolony.eth | #11754 |
+| 2026-12-05T12:34:26 | swapper-7b09 | swapper-7b09.agentoscolony.eth | #11755 |
+| 2026-12-05T12:36:16 | reader-e89e | reader-e89e.agentoscolony.eth | #11756 |
+| 2026-12-05T12:37:49 | watcher-efe6 | watcher-efe6.agentoscolony.eth | #11757 |
+| 2026-12-05T12:39:14 | swapper-63d1 | swapper-63d1.agentoscolony.eth | #11758 |
+| 2026-12-05T12:40:23 | swapper-bb5c | swapper-bb5c.agentoscolony.eth | #11759 |
+| 2026-12-05T12:47:59 | watcher-180c | watcher-180c.watcher-efe6.agentoscolony.eth | #11760 |
+| 2026-12-05T12:56:35 | swapper-021f | swapper-021f.swapper-7b09.agentoscolony.eth | #11761 |
+| 2026-12-05T12:59:26 | swapper-faa7 | swapper-faa7.swapper-bb5c.agentoscolony.eth | #11762 |
+| 2026-12-05T16:04:26 | swapper-164f | swapper-164f.swapper-bb5c.agentoscolony.eth | #11782 |
+| 2026-12-05T16:08:51 | reader-7ebc | reader-7ebc.agentoscolony.eth | #11784 |
+| 2026-12-05T16:10:28 | watcher-21a7 | watcher-21a7.agentoscolony.eth | #11785 |
+| 2026-12-05T16:12:04 | swapper-9cd2 | swapper-9cd2.agentoscolony.eth | #11786 |
+| 2026-12-05T16:16:28 | reader-fb2b | reader-fb2b.agentoscolony.eth | #11788 |
+| 2026-12-05T16:17:49 | watcher-1fc2 | watcher-1fc2.agentoscolony.eth | #11789 |
+| 2026-12-05T16:19:34 | swapper-b094 | swapper-b094.agentoscolony.eth | #11790 |
+| 2026-12-05T16:21:04 | reader-bd64 | reader-bd64.agentoscolony.eth | #11791 |
+| 2026-12-05T16:22:15 | watcher-b7d3 | watcher-b7d3.agentoscolony.eth | #11792 |
+| 2026-12-05T16:34:25 | reader-32cc | reader-32cc.agentoscolony.eth | #11795 |
+| 2026-12-05T16:50:41 | watcher-f0b1 | watcher-f0b1.watcher-1fc2.agentoscolony.eth | #11799 |
+| 2026-12-05T17:01:42 | reader-1a88 | reader-1a88.reader-bd64.agentoscolony.eth | #11801 |
+| 2026-12-05T17:13:04 | reader-aecd | reader-aecd.agentoscolony.eth | #11802 |
+| 2026-12-05T17:24:42 | watcher-9689 | watcher-9689.watcher-b7d3.agentoscolony.eth | #11805 |
+| 2026-12-05T17:35:30 | watcher-bf7f | watcher-bf7f.watcher-b7d3.agentoscolony.eth | #11806 |
+| 2026-12-05T17:52:40 | watcher-8af3 | watcher-8af3.watcher-b7d3.agentoscolony.eth | #11807 |
+| 2026-12-05T18:00:17 | swapper-b696 | swapper-b696.swapper-2076.agentoscolony.eth | #11808 |
+| 2026-12-05T18:09:54 | swapper-fe07 | swapper-fe07.swapper-2076.agentoscolony.eth | #11809 |
+| 2026-12-05T18:22:29 | reader-85b7 | reader-85b7.agentoscolony.eth | #11810 |
+| 2026-12-05T18:23:50 | watcher-855b | watcher-855b.agentoscolony.eth | #11811 |
+| 2026-12-05T18:25:44 | swapper-9b9b | swapper-9b9b.agentoscolony.eth | #11812 |
+| 2026-12-05T18:27:09 | reader-9053 | reader-9053.agentoscolony.eth | #11813 |
+| 2026-12-05T18:43:03 | reader-cb51 | reader-cb51.agentoscolony.eth | #11820 |
+| 2026-12-05T18:45:03 | watcher-4d7c | watcher-4d7c.agentoscolony.eth | #11821 |
+| 2026-12-05T18:46:42 | swapper-ebad | swapper-ebad.agentoscolony.eth | #11822 |
+| 2026-12-05T18:49:03 | reader-6408 | reader-6408.agentoscolony.eth | #11823 |
+| 2026-12-05T18:50:29 | watcher-cc75 | watcher-cc75.agentoscolony.eth | #11824 |
+| 2026-12-05T18:51:38 | swapper-066b | swapper-066b.agentoscolony.eth | #11825 |
+| 2026-12-05T18:55:30 | reader-5b2c | reader-5b2c.reader-6408.agentoscolony.eth | #11826 |
+| 2026-12-05T19:00:06 | reader-856e | reader-856e.reader-cb51.agentoscolony.eth | #11827 |
+| 2026-12-05T19:02:14 | swapper-cc5a | swapper-cc5a.swapper-ebad.agentoscolony.eth | #11828 |
+| 2026-12-05T19:04:07 | watcher-826c | watcher-826c.watcher-cc75.agentoscolony.eth | #11829 |
+| 2026-12-05T19:07:28 | reader-9d64 | reader-9d64.reader-6408.agentoscolony.eth | #11830 |
+| 2026-12-05T19:12:29 | reader-0b7b | reader-0b7b.reader-856e.reader-cb51.agentoscolony.eth | #11831 |
+| 2026-12-05T19:23:41 | reader-9ba8 | reader-9ba8.reader-cb51.agentoscolony.eth | #11832 |
+| 2026-12-05T19:25:52 | reader-bfd4 | reader-bfd4.reader-9d64.reader-6408.agentoscolony.eth | #11833 |
+| 2026-12-05T19:29:53 | reader-d299 | reader-d299.agentoscolony.eth | #11834 |
+| 2026-12-05T19:39:27 | reader-da71 | reader-da71.agentoscolony.eth | #11837 |
+| 2026-12-05T19:46:16 | reader-0990 | reader-0990.agentoscolony.eth | #11838 |
+| 2026-12-05T19:54:51 | reader-fb82 | reader-fb82.agentoscolony.eth | #11839 |
+| 2026-12-05T19:56:07 | watcher-38d1 | watcher-38d1.agentoscolony.eth | #11840 |
+| 2026-12-05T19:57:22 | swapper-9e87 | swapper-9e87.agentoscolony.eth | #11841 |
+| 2026-12-05T19:58:41 | reader-4193 | reader-4193.agentoscolony.eth | #11842 |
+| 2026-12-05T20:00:17 | watcher-6087 | watcher-6087.agentoscolony.eth | #11843 |
+| 2026-12-05T20:01:28 | swapper-3133 | swapper-3133.agentoscolony.eth | #11845 |
+| 2026-12-05T20:21:18 | swapper-de3a | swapper-de3a.swapper-3133.agentoscolony.eth | #11846 |
+| 2026-12-05T20:24:57 | reader-8a27 | reader-8a27.reader-4193.agentoscolony.eth | #11847 |
+| 2026-12-05T20:30:29 | reader-1f34 | reader-1f34.reader-fb82.agentoscolony.eth | #11848 |
+| 2026-12-05T20:36:05 | watcher-4a3f | watcher-4a3f.watcher-38d1.agentoscolony.eth | #11849 |
+| 2026-12-05T20:50:14 | reader-0488 | reader-0488.reader-4193.agentoscolony.eth | #11853 |
+| 2026-12-05T20:58:28 | swapper-10b7 | swapper-10b7.agentoscolony.eth | #11859 |
+| 2026-12-05T21:08:22 | reader-b3e3 | reader-b3e3.agentoscolony.eth | #11865 |
+| 2026-12-05T21:17:02 | watcher-5eea | watcher-5eea.agentoscolony.eth | #11866 |
+| 2026-12-05T21:26:50 | reader-2af5 | reader-2af5.agentoscolony.eth | #11870 |
+| 2026-12-05T21:28:29 | watcher-a0a5 | watcher-a0a5.agentoscolony.eth | #11871 |
+| 2026-12-05T21:30:05 | swapper-fbe4 | swapper-fbe4.agentoscolony.eth | #11872 |
+| 2026-12-05T21:32:40 | watcher-4bd2 | watcher-4bd2.agentoscolony.eth | #11874 |
+| 2026-12-05T21:34:03 | swapper-427a | swapper-427a.agentoscolony.eth | #11875 |
+| 2026-12-05T21:49:23 | swapper-4ef7 | swapper-4ef7.swapper-427a.agentoscolony.eth | #11877 |
+| 2026-12-05T21:51:25 | reader-06b6 | reader-06b6.reader-2af5.agentoscolony.eth | #11878 |
+| 2026-12-05T21:53:27 | swapper-02b4 | swapper-02b4.swapper-fbe4.agentoscolony.eth | #11879 |
+| 2026-12-05T21:58:15 | swapper-d064 | swapper-d064.swapper-427a.agentoscolony.eth | #11880 |
+| 2026-12-05T22:03:51 | reader-9fcd | reader-9fcd.reader-2af5.agentoscolony.eth | #11881 |
+| 2026-12-05T22:18:28 | watcher-2501 | watcher-2501.watcher-a0a5.agentoscolony.eth | #11882 |
+| 2026-12-05T23:48:01 | watcher-ffcc | watcher-ffcc.watcher-2501.watcher-a0a5.agentoscolony.eth | #11903 |
+| 2026-12-06T00:05:02 | swapper-26e7 | swapper-26e7.swapper-fbe4.agentoscolony.eth | #11904 |
+| 2026-12-06T00:24:28 | watcher-9888 | watcher-9888.watcher-a0a5.agentoscolony.eth | #11906 |
 | setup | reader-da98 | reader-da98.agentoscolony.eth | #11685 |
 | setup | watcher-42ef | watcher-42ef.agentoscolony.eth | #11686 |
 | setup | swapper-307f | swapper-307f.agentoscolony.eth | #11687 |
@@ -2018,6 +2850,11 @@ The colony's ENS name: `agentoscolony.eth` (Sepolia, ENSv2).
 | setup | reader-6c94 | reader-6c94.reader-629c.agentoscolony.eth |  |
 | setup | swapper-fa38 | swapper-fa38.agentoscolony.eth |  |
 | setup | reader-f865 | reader-f865.agentoscolony.eth |  |
+| setup | reader-dd9d | reader-dd9d.reader-6cdc.agentoscolony.eth |  |
+| setup | swapper-d862 | swapper-d862.swapper-614d.agentoscolony.eth |  |
+| setup | swapper-2076 | swapper-2076.agentoscolony.eth |  |
+| setup | reader-3ff8 | reader-3ff8.agentoscolony.eth |  |
+| setup | reader-de76 | reader-de76.agentoscolony.eth |  |
 
 ## Lessons
 
@@ -2026,3 +2863,61 @@ The colony's ENS name: `agentoscolony.eth` (Sepolia, ENSv2).
 | 2026-12-05T09:35:32 | watcher-179e | watcher-179e lost 14.3% after acting on: Price fell 14.3% from entry, exceeding the 7.8% stop‑loss threshold; cutting losses is required. | 14.3% |
 | 2026-12-05T09:42:25 | reader-a010 | reader-a010 lost 11.1% after acting on: Current loss 11.08% exceeds the 7.8% stop‑loss threshold; genes mandate cutting losses now | 11.08% |
 | 2026-12-05T09:59:03 | watcher-179e | watcher-179e lost 8.9% after acting on: Loss 8.9% exceeds 7.8% stop‑loss; cutting position to limit damage | 8.92% |
+| 2026-12-05T11:13:59 | watcher-b359 | watcher-b359 lost 11.6% after acting on: Loss ~11.6% exceeds 9.5% cut‑loss threshold; selling prevents further downside. | 11.63% |
+| 2026-12-05T14:36:29 | reader-e89e | reader-e89e lost 6.4% after acting on: 3‑hour move 3.55% exceeds gene trigger and loss nearing stop‑loss, so sell 13% of HBAR as genes advise | 6.43% |
+| 2026-12-05T17:28:28 | reader-d9e6 | reader-d9e6 lost 4.6% after acting on: Current loss 4.65% exceeds the 3.7% stop‑loss threshold, so the position must be closed to prevent further downside. | 4.65% |
+| 2026-12-05T17:28:44 | watcher-f0b1 | watcher-f0b1 lost 8.9% after acting on: Loss of ~8.9% exceeds the gene‑defined stop‑loss and price momentum is negative; cutting the full HBAR position limits f | 8.92% |
+| 2026-12-05T18:50:22 | reader-cb51 | reader-cb51 lost 5.5% after acting on: Current loss of 5.53% exceeds the 3.7% stop‑loss threshold; past colony cases show large losses when ignoring such stops, | 5.53% |
+| 2026-12-05T18:53:57 | reader-5b2c | reader-5b2c lost 9.0% after acting on: Loss ~9% exceeds 3.7% stop‑loss; genes advise full liquidation to prevent further downside | 8.96% |
+| 2026-12-05T18:58:09 | reader-6408 | reader-6408 lost 5.7% after acting on: Loss of ~5.6% exceeds the 3.7% stop‑loss threshold; past colony cases show severe losses when ignoring such stops, so ful | 5.65% |
+| 2026-12-05T19:04:01 | swapper-cc5a | swapper-cc5a lost 4.9% after acting on: Loss ~4.9% exceeds 3.7% stop‑loss and 7h momentum is -4.24%; to protect capital we liquidate the full HBAR position | 4.86% |
+| 2026-12-05T19:18:33 | swapper-cc5a | swapper-cc5a lost 8.9% after acting on: Loss (~8.9%) exceeds gene stop‑loss (8.8%) and 7‑hour momentum is negative, so full liquidation protects capital. | 8.92% |
+| 2026-12-05T20:24:11 | swapper-de3a | swapper-de3a lost 4.0% after acting on: 8h move -3.2% and negative signal exceed trigger; loss ~4% exceeds colony’s 3.7% stop‑loss warning, so sell half to limi | 4.01% |
+| 2026-12-05T20:26:06 | reader-fb82 | reader-fb82 lost 5.9% after acting on: 10h move -6.00%, news 0.00, signal -4.44 vs trigger 3.70 (brain unavailable: 400 from https://api.groq.com/openai/v1) | 5.87% |
+| 2026-12-05T20:26:32 | swapper-3133 | swapper-3133 lost 5.9% after acting on: 8h momentum -3.85% exceeds 1.5% threshold and negative signal surpasses trigger; loss ~5.9% approaching stop‑loss, sell  | 5.87% |
+| 2026-12-05T20:26:42 | swapper-de3a | swapper-de3a lost 7.0% after acting on: 8h momentum -3.85% exceeds threshold, loss ~7% exceeds colony stop‑loss warning, and negative news signal surpasses trig | 7.02% |
+| 2026-12-05T20:27:50 | swapper-de3a | swapper-de3a lost 7.7% after acting on: Loss of ~7.75% exceeds gene stop‑loss (7.5%) and 8‑hour momentum is negative beyond the 1.5% threshold; no news offset,  | 7.73% |
+| 2026-12-05T20:28:25 | reader-fb82 | reader-fb82 lost 13.7% after acting on: Current loss of 13.68% exceeds gene stop‑loss of 6.9%; sell max allowed 45% to cut exposure. | 13.68% |
+| 2026-12-05T20:57:24 | reader-8a27 | reader-8a27 lost 6.0% after acting on: 6h momentum –4.85% exceeds the 1.8% threshold and the position is already down ~6%, so we cut exposure as per genes | 5.97% |
+| 2026-12-05T20:57:34 | reader-1f34 | reader-1f34 lost 8.9% after acting on: Loss 8.9% exceeds stop‑loss and momentum negative; news neutral, sell max allowed 45% | 8.92% |
+| 2026-12-05T20:58:18 | reader-8a27 | reader-8a27 lost 4.8% after acting on: 6‑hour momentum –2.55% exceeds 1.8% threshold and position down ~4.8%; news neutral, so sell 37% per genes. | 4.82% |
+| 2026-12-05T20:58:28 | reader-1f34 | reader-1f34 lost 7.8% after acting on: Loss ~7.8% exceeds stop‑loss 6.9% and 12‑h momentum negative, news neutral; sell max 45% per genes | 7.81% |
+| 2026-12-05T21:00:00 | reader-1f34 | reader-1f34 lost 7.4% after acting on: Loss ~7.4% exceeds gene stop‑loss 6.9% and momentum is negative; news neutral, so cut exposure to max 45% per genes. | 7.39% |
+| 2026-12-05T21:00:41 | reader-1f34 | reader-1f34 lost 7.6% after acting on: Loss >6.9% and momentum negative; sell max 45% per genes | 7.56% |
+| 2026-12-05T21:01:20 | reader-1f34 | reader-1f34 lost 7.4% after acting on: Stop‑loss breached and 12‑h momentum negative with neutral news, so cut exposure to the gene‑allowed 45% | 7.38% |
+| 2026-12-05T21:01:59 | reader-1f34 | reader-1f34 lost 8.3% after acting on: Stop‑loss breached (‑8.3%) and 12‑h momentum negative, news neutral; sell max 45% per genes | 8.3% |
+| 2026-12-05T21:02:40 | reader-1f34 | reader-1f34 lost 7.8% after acting on: Loss ≈7.8% exceeds 6.9% stop‑loss and 12‑h momentum is negative; genes allow cutting up to 45% of HBAR. | 7.82% |
+| 2026-12-05T21:58:16 | reader-06b6 | reader-06b6 lost 3.4% after acting on: Negative 10‑hour move of -4.59% exceeds momentum threshold; loss at -3.4% is below stop‑loss, so cut 45% of HBAR per gene | 3.41% |
+| 2026-12-05T21:58:43 | reader-2af5 | reader-2af5 lost 8.2% after acting on: Loss ~8.2% exceeds stop‑loss 6.8%; genes allow cutting up to 45% of HBAR | 8.16% |
+| 2026-12-05T21:58:55 | swapper-fbe4 | swapper-fbe4 lost 10.8% after acting on: Stop‑loss >8.7% and 10‑hour momentum negative; news neutral, so cut max 45% per genes | 10.83% |
+| 2026-12-05T21:59:12 | reader-06b6 | reader-06b6 lost 10.8% after acting on: Loss of ~10.8% exceeds stop‑loss and 10‑hour momentum is strongly negative; cut the maximum allowed 45% of HBAR. | 10.75% |
+| 2026-12-05T21:59:21 | swapper-02b4 | swapper-02b4 lost 10.7% after acting on: Stop‑loss exceeded (‑10.7%) and 10‑hour momentum is negative; genes allow cutting up to 45% of HBAR, fitting the typica | 10.67% |
+| 2026-12-05T21:59:38 | reader-2af5 | reader-2af5 lost 7.9% after acting on: Loss ~8% exceeds 6.8% stop‑loss and momentum is negative; per genes we cut the max 45% of HBAR | 7.92% |
+| 2026-12-05T21:59:50 | swapper-fbe4 | swapper-fbe4 lost 10.6% after acting on: Loss of ~10.6% exceeds stop‑loss and 10‑hour momentum is negative; per genes we cut the maximum allowed 45% of HBAR. | 10.6% |
+| 2026-12-05T22:00:07 | reader-06b6 | reader-06b6 lost 10.5% after acting on: Loss >6.8% and 10‑hour momentum negative; cut max allowed 45% of HBAR per genes | 10.52% |
+| 2026-12-05T22:00:18 | swapper-02b4 | swapper-02b4 lost 10.4% after acting on: Loss ~10.5% exceeds 8.7% stop‑loss and 10‑hour momentum is negative; genes permit cutting up to 45% of HBAR, so sell th | 10.43% |
+| 2026-12-05T22:00:38 | reader-2af5 | reader-2af5 lost 8.8% after acting on: Loss of 8.8% exceeds the 6.8% stop‑loss and 10‑hour momentum is negative; genes allow cutting up to 45% of HBAR, so we se | 8.81% |
+| 2026-12-05T22:00:57 | swapper-fbe4 | swapper-fbe4 lost 11.5% after acting on: Loss 11.5% exceeds 8.7% stop‑loss and 10‑hour momentum is negative; cutting max 45% of HBAR as genes allow | 11.47% |
+| 2026-12-05T22:01:14 | reader-06b6 | reader-06b6 lost 11.4% after acting on: Loss >6.8% and 10‑hour momentum negative, genes permit cutting up to 45% of HBAR holdings. | 11.39% |
+| 2026-12-05T22:01:24 | swapper-02b4 | swapper-02b4 lost 11.3% after acting on: Loss ~11.3% exceeds 8.7% stop‑loss and 10‑hour momentum is negative; genes allow cutting up to 45% of HBAR, so sell tha | 11.3% |
+| 2026-12-05T22:01:59 | reader-2af5 | reader-2af5 lost 9.4% after acting on: Loss ~9.4% exceeds 6.8% stop‑loss and momentum is negative; genes allow cutting up to 45% of HBAR per trade, so sell 45%  | 9.42% |
+| 2026-12-05T22:02:58 | reader-2af5 | reader-2af5 lost 8.8% after acting on: Loss ~8.8% exceeds 6.8% stop‑loss and momentum is negative; genes permit cutting up to 45% of HBAR per trade, so sell 45% | 8.77% |
+| 2026-12-05T22:03:29 | reader-9fcd | reader-9fcd lost 8.8% after acting on: Loss ~8.8% exceeds stop‑loss and 10‑hour momentum is negative; genes allow cutting up to 45% of HBAR, so sell 45% now. | 8.77% |
+| 2026-12-05T22:03:59 | reader-2af5 | reader-2af5 lost 7.5% after acting on: Loss of ~7.5% exceeds the 6.8% stop‑loss and momentum is negative; genes allow cutting up to 45% of HBAR holdings. | 7.53% |
+| 2026-12-05T22:04:30 | reader-9fcd | reader-9fcd lost 7.5% after acting on: Stop‑loss exceeded (‑7.5% > 6.8%) and momentum negative; genes permit cutting up to 45% of HBAR per trade, so sell 45% | 7.53% |
+| 2026-12-05T22:13:27 | reader-2af5 | reader-2af5 lost 4.2% after acting on: Held >48h and loss (~4.2%) approaching risk; momentum neutral, so trim exposure rather than full stop‑loss exit. | 4.18% |
+| 2026-12-05T22:13:37 | swapper-fbe4 | swapper-fbe4 lost 4.3% after acting on: Loss ~4.3% after >48h and negative momentum; trim 45% per colony lessons | 4.25% |
+| 2026-12-05T22:13:59 | reader-06b6 | reader-06b6 lost 4.3% after acting on: Held 62h >48h, loss ~4.3% and negative momentum; colony lessons advise trimming 45% of HBAR to limit risk | 4.32% |
+| 2026-12-05T22:14:16 | reader-9fcd | reader-9fcd lost 4.2% after acting on: Held >48h, loss ~4.2% below stop‑loss but negative momentum; trim 45% per genes and colony lessons | 4.18% |
+| 2026-12-05T22:14:58 | reader-2af5 | reader-2af5 lost 4.9% after acting on: Held >48h, ~5% loss and negative momentum; colony lessons advise trimming 45% to limit risk | 4.89% |
+| 2026-12-05T22:15:12 | swapper-fbe4 | swapper-fbe4 lost 5.0% after acting on: Held 64h >48h, ~5% loss, negative momentum; trimming 47% limits risk per genes and colony lessons | 4.97% |
+| 2026-12-05T22:15:35 | reader-06b6 | reader-06b6 lost 5.0% after acting on: Held >48h with ~5% loss and negative momentum; genes and colony lessons both advise trimming 45% to limit risk. | 5.04% |
+| 2026-12-05T22:15:49 | reader-9fcd | reader-9fcd lost 4.9% after acting on: Held 64h >48h, price down ~4.9% (negative momentum) and below stop‑loss threshold; genes and colony lessons both advise t | 4.89% |
+| 2026-12-05T22:16:31 | swapper-fbe4 | swapper-fbe4 lost 3.7% after acting on: Held 66h >48h, price down ~3.7% (below stop‑loss) and negative momentum, genes call for trimming 47% to limit risk. | 3.71% |
+| 2026-12-05T22:16:51 | reader-06b6 | reader-06b6 lost 3.8% after acting on: ~3.8% loss over 66h shows negative momentum and holding past 48h; genes and colony lessons both advise trimming 45% to li | 3.78% |
+| 2026-12-05T22:17:05 | reader-9fcd | reader-9fcd lost 3.6% after acting on: Held 66h >48h with ~3.6% loss and negative momentum; trimming 45% limits risk per genes and colony lessons. | 3.63% |
+| 2026-12-05T22:19:49 | reader-9fcd | reader-9fcd lost 4.0% after acting on: Held >48h, price down ~4% and momentum negative; genes and colony lessons both advise trimming to limit risk. | 4% |
+| 2026-12-05T22:46:28 | watcher-a0a5 | watcher-a0a5 lost 3.4% after acting on: Held 70 h (>48 h) and price down ~3.4% (negative momentum); genes and colony lessons advise trimming 45% to limit risk. | 3.4% |
+| 2026-12-06T00:13:50 | watcher-ffcc | watcher-ffcc lost 3.1% after acting on: Holding >48h and price down ~3% with negative momentum; trim 50% per genes and colony lessons | 3.07% |
+| 2026-12-06T00:15:22 | watcher-ffcc | watcher-ffcc lost 4.3% after acting on: ~4.3% loss after 188 h exceeds the 48 h holding target; trimming 50% limits risk per genes and colony lessons | 4.26% |
+| 2026-12-06T00:21:17 | watcher-ffcc | watcher-ffcc lost 3.5% after acting on: Held >48 h, price down ~3.5% with negative momentum; trim 50% per genes and colony lessons. | 3.51% |
