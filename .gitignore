@@ -10,6 +10,9 @@ __pycache__/
 colony/data/*
 # the frozen price history the offline study reads (public market data; no keys)
 !colony/data/study-history.json
+# the race recordings and their reports, so the race table can be checked (race.jsonl is a working copy)
+!colony/data/race[0-9].jsonl
+!colony/data/race[0-9]-report.txt
 web/.vercel/
 
 # raw recordings and build output (multi-GB; not for the repo)

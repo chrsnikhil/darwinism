@@ -101,7 +101,7 @@ export const Out: React.FC<SceneProps> = ({ seg }) => {
         <Cam dur={30} push={0} hits={[6]} amp={18}>
           <Sheet w={1920} h={1080} id="out-a">
             <g transform={`translate(${960 + shiver} 1350) scale(2.6) scale(${t >= 6 ? hit[0] : 1} ${t >= 6 ? hit[1] : 1})`}>
-              <Reg k={0.45}><Bot kind="swapper" eyes="wide" brows="worried" mouth="o" armL={70} armR={70} badge="$941" health={0.2} jolt={6} blinks={false} /></Reg>
+              <Reg k={0.45}><Bot kind="swapper" eyes="wide" brows="worried" mouth="o" armL={70} armR={70} badge="$1,026" health={0.2} jolt={6} blinks={false} /></Reg>
               {t >= 12 && <g transform={`translate(64 ${-258 + Math.min(40, (t - 12) * 3)})`}><path d="M 0 0 q -10 18 0 26 q 10 -8 0 -26 Z" fill={C.cream} stroke={C.ink} strokeWidth={3} /></g>}
             </g>
             <SG at={6} x={960} y={600} s={1}><Stamp text="OUTCOMPETED" size={78} rot={-9} /></SG>
@@ -144,12 +144,8 @@ export const Out: React.FC<SceneProps> = ({ seg }) => {
   );
 };
 
-/** a rally, deterministic: HBAR from 0.093 to 0.126 over 72 hours, with dips */
-const RALLY = Array.from({ length: 37 }, (_, i) => {
-  const u = i / 36;
-  const trend = 0.093 + (0.126 - 0.093) * (u * u * (3 - 2 * u));
-  return trend + (rand(i * 5.3) - 0.5) * 0.004 - (i > 12 && i < 17 ? 0.004 : 0);
-});
+/** the rally, real: HBAR's 2-hourly closes, 25 Sep 18:00 - 28 Sep 18:00 UTC, flat, then +39% in a day (colony/data/study-history.json) */
+const RALLY = [0.0930, 0.0942, 0.0940, 0.0956, 0.0949, 0.0943, 0.0936, 0.0943, 0.0938, 0.0941, 0.0934, 0.0952, 0.0941, 0.0933, 0.0930, 0.0935, 0.0931, 0.0932, 0.0938, 0.0957, 0.0949, 0.0947, 0.0943, 0.0933, 0.0940, 0.0949, 0.0949, 0.0958, 0.0965, 0.0951, 0.0974, 0.0969, 0.1120, 0.1174, 0.1202, 0.1257, 0.1297];
 
 /** 1:56 real HBAR history replayed: some ride the rally, some sell too early */
 export const Rally: React.FC<SceneProps> = ({ seg, cue }) => {

@@ -99,7 +99,7 @@ export const Result: React.FC<SceneProps> = ({ seg, cue, dur }) => {
         <SG at={cue[4] ?? 280} x={1710} y={470}><Stamp text="ON-CHAIN" size={56} rot={-10} color={C.tealDeep} /></SG>
       </Sheet>
       <Slam at={cue[2] ?? 160} x={180} y={196} size={170} color={C.orange} shadow={C.ink} rot={-4} anchor="left">{RESULT_TEXT}</Slam>
-      <Slam at={(cue[2] ?? 160) + 6} x={640} y={170} anchor="left" size={52} panel={C.cream} color={C.ink} shadow="" panelRot={-2}>THE AVERAGE AGENT VS. JUST HOLDING</Slam>
+      <Slam at={(cue[2] ?? 160) + 6} x={640} y={170} anchor="left" size={52} panel={C.cream} color={C.ink} shadow="" panelRot={-2}>THE WHOLE COLONY VS. JUST HOLDING</Slam>
       <Slam at={(cue[2] ?? 160) + 12} x={636} y={244} anchor="left" font={F.type} size={26} color={C.ink} shadow="" spacing={2}>REAL HBAR PRICES, {day(t0)} - {day(t1)} 2026, REPLAYED</Slam>
       </Cam>
     </Paper>

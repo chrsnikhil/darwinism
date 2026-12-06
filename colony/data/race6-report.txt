@@ -1,0 +1,48 @@
+     replayed    HBAR alive dead max gen     books    lead best lead trigger  size  trend
+ 25 Sep 18:00  0.0930     6   80       0 $       0  +0.00%    +0.00%    2.39  0.45  +0.32
+ 26 Sep 04:00  0.0943     6   80       0 $    6059  +0.00%    +0.00%    2.39  0.45  +0.32
+ 26 Sep 16:00  0.0952     6   80       0 $    6009  +0.00%    +0.00%    2.39  0.45  +0.32
+ 27 Sep 02:00  0.0931     6   80       0 $    5996  -0.02%    +0.00%    2.39  0.45  +0.32
+ 27 Sep 16:00  0.0933     6   80       0 $    6028  -0.10%    +0.00%    2.39  0.45  +0.32
+ 28 Sep 04:00  0.0951     6   80       0 $    6068  -0.21%    +0.00%    2.39  0.45  +0.32
+ 28 Sep 14:00  0.1202     5   81       0 $    5658  -1.10%    +0.00%    2.53  0.44  +0.24
+ 29 Sep 02:00  0.1198     5   82       1 $    5520  -0.67%    +1.04%    2.21  0.42  +0.01
+ 29 Sep 14:00  0.1132     5   82       1 $    5415  +0.50%    +2.32%    2.21  0.42  +0.01
+ 29 Sep 22:00  0.1030     8   82       1 $    5287  +1.54%    +5.52%    2.33  0.43  +0.12
+ 30 Sep 08:00  0.1061     8   83       1 $    4381  +1.76%    +5.68%    2.33  0.43  +0.12
+ 30 Sep 18:00  0.1065     8   83       1 $    4404  +1.10%    +4.66%    2.33  0.43  +0.12
+ 01 Oct 02:00  0.1040     8   84       2 $    3843  +1.52%    +6.47%    2.45  0.41  -0.03
+ 01 Oct 10:00  0.1048     8   84       2 $    3841  +1.43%    +6.36%    2.45  0.41  -0.03
+ 01 Oct 20:00  0.1030     8   84       2 $    3835  +1.68%    +7.08%    2.45  0.41  -0.03
+ 02 Oct 04:00  0.1037     8   85       2 $    3294  +2.09%    +7.63%    2.66  0.39  -0.18
+ 02 Oct 14:00  0.1055     8   85       2 $    3302  +1.42%    +5.87%    2.66  0.39  -0.18
+ 03 Oct 00:00  0.1024     8   86       2 $    2741  +2.08%    +8.67%    2.67  0.38  -0.33
+ 03 Oct 15:00  0.1025     8   86       2 $    3745  +1.74%    +8.33%    2.67  0.38  -0.33
+ 03 Oct 23:00  0.1017     8   86       2 $    3747  +1.69%    +8.13%    2.67  0.38  -0.33
+ 04 Oct 07:00  0.1018     8   87       2 $    4199  +1.04%    +8.09%    2.76  0.39  -0.17
+ 04 Oct 19:00  0.1032     8   87       2 $    4203  +1.02%    +7.86%    2.76  0.39  -0.17
+ 05 Oct 03:00  0.1044     8   88       2 $    3948  +0.04%    +2.02%    2.60  0.41  -0.02
+ 05 Oct 13:00  0.1023     8   88       2 $    4925  +0.03%    +2.02%    2.60  0.41  -0.02
+ 05 Oct 21:00  0.1024     8   88       2 $    4894  +0.02%    +2.02%    2.60  0.41  -0.02
+ 06 Oct 05:00  0.1006     8   89       2 $    5599  -0.22%    +1.35%    2.50  0.43  +0.13
+ 06 Oct 15:00  0.1011     8   89       2 $    5596  -0.22%    +1.34%    2.50  0.43  +0.13
+ 06 Oct 17:00  0.1004     8   89       2 $    5599  -0.22%    +1.37%    2.50  0.43  +0.13
+
+from 25 Sep 18:00 (HBAR 0.0930) to 06 Oct 17:00 (HBAR 0.1004), 80 snapshots
+alive now: 8, of whom 8 were born during the race; deaths during the race: 9
+  reader-9d64   gen 1 parent reader-6408   book $  543.56 lead  +1.37% trades   2  trigger 1.68 size 0.45 trend -0.48
+  reader-da71   gen 0 parent -             book $  983.53 lead  +0.01% trades   1  trigger 2.09 size 0.45 trend +0.74
+  reader-0b7b   gen 2 parent reader-856e   book $  283.07 lead  +0.00% trades   0  trigger 3.61 size 0.31 trend -0.48
+  reader-9ba8   gen 1 parent reader-cb51   book $  280.90 lead  +0.00% trades   0  trigger 3.37 size 0.33 trend -0.48
+  reader-bfd4   gen 2 parent reader-9d64   book $  999.50 lead  +0.00% trades   0  trigger 1.68 size 0.45 trend -0.48
+  reader-d299   gen 0 parent -             book $  994.89 lead  +0.00% trades   0  trigger 2.43 size 0.45 trend +0.74
+  reader-0990   gen 0 parent -             book $  996.99 lead  +0.00% trades   0  trigger 2.56 size 0.50 trend +0.74
+  swapper-cc5a  gen 1 parent swapper-ebad  book $  517.00 lead  -3.15% trades   4  trigger 2.56 size 0.49 trend +0.72
+
+by generation (everyone who lived; the dead at last sight):
+  gen 0:  9 agents,  6 traded; mean lead  +1.25%; traders' mean lead  +1.88%; mean trigger 2.38
+  gen 1:  6 agents,  5 traded; mean lead  -0.56%; traders' mean lead  -0.67%; mean trigger 2.39
+  gen 2:  2 agents,  0 traded; mean lead  +0.00%; traders' mean lead  +0.00%; mean trigger 2.65
+colony-wide, everyone who lived: -0.14% vs holding
+same seasons, side by side (59 snapshots): founders +0.24%, descendants -0.04% lead over holding this season, on average
+child vs its own parent, from the child's birth (8 pairs, 181 shared snapshots): the child gained -0.46 points more lead over holding than its parent, on average; it gained more in 3 of 8 (38%)

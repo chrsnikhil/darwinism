@@ -6,13 +6,17 @@ lead over just holding.
 selection removing losers can't flatter the number (the same measure as race-report.py's
 "colony-wide"). `livingLead` is the average of the agents alive at that moment, kept for reference.
 
-Run from film/:  python scripts/race-to-film.py [race5]
+Run from film/:  python scripts/race-to-film.py [race8] [--days 7]   (--days: only the first N replayed days)
 """
 import json
 import sys
 
-race = sys.argv[1] if len(sys.argv) > 1 else "race"
+args = [x for x in sys.argv[1:] if not x.startswith("--")]
+race = args[0] if args else "race"
 rows = [json.loads(l) for l in open(f"../colony/data/{race}.jsonl", encoding="utf-8") if l.strip()]
+if "--days" in sys.argv:
+    days = float(sys.argv[sys.argv.index("--days") + 1])
+    rows = [r for r in rows if r["at"] - rows[0]["at"] <= days * 86400]
 out = []
 seen = {}
 for r in rows:
