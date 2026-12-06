@@ -1,0 +1,214 @@
+{
+  "contract": "0x5f2d036fc57383b559e572d01e688c451f089a24",
+  "account": "0xA91e3d83118352692290db5926191fB8ef62eE18",
+  "laws": {
+    "dieEdge": "60000",
+    "dieAt": "850000",
+    "starveAt": "0",
+    "birthEdge": "10000",
+    "birthFloor": "500000",
+    "maxPop": "8"
+  },
+  "steps": [
+    {
+      "label": "a founder is born",
+      "fn": "recordBirth",
+      "args": [
+        "proof-founder-nzy8",
+        "dna",
+        "",
+        "proof"
+      ],
+      "expect": "allowed",
+      "status": "allowed",
+      "outcome": "COMPLETED",
+      "tx": "https://sepolia.etherscan.io/tx/0x7d7af11edfea7a9893bce5ed8572fb77a4b54ee8424dc1bae5b0ab23bfbc8731",
+      "ok": true
+    },
+    {
+      "label": "a child before its parent has a report",
+      "fn": "recordBirth",
+      "args": [
+        "proof-child-nzy8",
+        "dna",
+        "proof-founder-nzy8",
+        "proof"
+      ],
+      "expect": "NoReport",
+      "status": "refused",
+      "outcome": "NoReport(proof-founder-nzy8)",
+      "tx": "https://sepolia.etherscan.io/tx/0xfad052ef7abf18bdddbf9b213972a6087e52afc1ba8c341c4b2adb957cc048e3",
+      "ok": true
+    },
+    {
+      "label": "the founder is reported 3% ahead of holding",
+      "fn": "recordFitness",
+      "args": [
+        "proof-founder-nzy8",
+        "30000",
+        "1030000",
+        "20000000"
+      ],
+      "expect": "allowed",
+      "status": "allowed",
+      "outcome": "COMPLETED",
+      "tx": "https://sepolia.etherscan.io/tx/0xd962ba01f835e4d8571287ead57ed40af69663b2a5fe94f9c50f998b0ca76732",
+      "ok": true
+    },
+    {
+      "label": "a fit parent has a child",
+      "fn": "recordBirth",
+      "args": [
+        "proof-child-nzy8",
+        "dna",
+        "proof-founder-nzy8",
+        "proof"
+      ],
+      "expect": "allowed",
+      "status": "allowed",
+      "outcome": "COMPLETED",
+      "tx": "https://sepolia.etherscan.io/tx/0x29a0a14b0139c5830462f82acd30a19e30ee10f2bf3505a360361da681632d89",
+      "ok": true
+    },
+    {
+      "label": "a second child on the same report",
+      "fn": "recordBirth",
+      "args": [
+        "proof-child2-nzy8",
+        "dna",
+        "proof-founder-nzy8",
+        "proof"
+      ],
+      "expect": "NoFreshReport",
+      "status": "refused",
+      "outcome": "NoFreshReport(proof-founder-nzy8)",
+      "tx": "https://sepolia.etherscan.io/tx/0xa913ae15db7100fbf6702c57103ad12b2b50746eff03f93ce3cfb19eaed85b79",
+      "ok": true
+    },
+    {
+      "label": "the child is reported 2% behind holding",
+      "fn": "recordFitness",
+      "args": [
+        "proof-child-nzy8",
+        "-20000",
+        "980000",
+        "5000000"
+      ],
+      "expect": "allowed",
+      "status": "allowed",
+      "outcome": "COMPLETED",
+      "tx": "https://sepolia.etherscan.io/tx/0x8c8a8a51c45303bc0822d17286f3a6aff37043b9cec314e06027cf999691c740",
+      "ok": true
+    },
+    {
+      "label": "the engine asks to kill an agent only 2% behind",
+      "fn": "recordDeath",
+      "args": [
+        "proof-child-nzy8",
+        "outcompeted"
+      ],
+      "expect": "NotDying",
+      "status": "refused",
+      "outcome": "NotDying(proof-child-nzy8, -20000, 980000, 5000000)",
+      "tx": "https://sepolia.etherscan.io/tx/0xea0f8b925ae45e47ee0133c852a7c597b9ecb38a2f78b5f794211f845fe18646",
+      "ok": true
+    },
+    {
+      "label": "a child from a parent 2% behind",
+      "fn": "recordBirth",
+      "args": [
+        "proof-grandchild-nzy8",
+        "dna",
+        "proof-child-nzy8",
+        "proof"
+      ],
+      "expect": "ParentUnfit",
+      "status": "refused",
+      "outcome": "ParentUnfit(proof-child-nzy8, -20000, 980000)",
+      "tx": "https://sepolia.etherscan.io/tx/0x8bd4bd77fd503b62edc02f2db249b71495d82baee464145013bb25f8bafb234c",
+      "ok": true
+    },
+    {
+      "label": "a second agent with the same name",
+      "fn": "recordBirth",
+      "args": [
+        "proof-founder-nzy8",
+        "dna",
+        "",
+        "proof"
+      ],
+      "expect": "AlreadyBorn",
+      "status": "refused",
+      "outcome": "AlreadyBorn(proof-founder-nzy8)",
+      "tx": "https://sepolia.etherscan.io/tx/0x087e9323267b17a0ec9714a1ef75562e52a6e996f1048312bb2fe2bdbcf01166",
+      "ok": true
+    },
+    {
+      "label": "the child is reported 7% behind holding",
+      "fn": "recordFitness",
+      "args": [
+        "proof-child-nzy8",
+        "-70000",
+        "930000",
+        "5000000"
+      ],
+      "expect": "allowed",
+      "status": "allowed",
+      "outcome": "COMPLETED",
+      "tx": "https://sepolia.etherscan.io/tx/0x7b9b8b0e875971d6bf057eec737bd96bc0f91414164a203e2352e340d64c9406",
+      "ok": true
+    },
+    {
+      "label": "the engine asks to kill an agent 7% behind",
+      "fn": "recordDeath",
+      "args": [
+        "proof-child-nzy8",
+        "outcompeted (-7% vs holding)"
+      ],
+      "expect": "allowed",
+      "status": "allowed",
+      "outcome": "COMPLETED",
+      "tx": "https://sepolia.etherscan.io/tx/0xc94d9bdac48bc560019cca275ea113d0ce3fad87dbeab35f301bdec4b488db0b",
+      "ok": true
+    },
+    {
+      "label": "killing it twice",
+      "fn": "recordDeath",
+      "args": [
+        "proof-child-nzy8",
+        "again"
+      ],
+      "expect": "AlreadyDead",
+      "status": "refused",
+      "outcome": "AlreadyDead(proof-child-nzy8)",
+      "tx": "https://sepolia.etherscan.io/tx/0x838842e2b0f5de99085e11a6010f5e1a7f8269d74c51ebd9a0f5c125e560579b",
+      "ok": true
+    },
+    {
+      "label": "an agent (watcher-6556) signs a death itself",
+      "fn": "recordDeath",
+      "args": [
+        "proof-founder-nzy8",
+        "a rival wants it gone"
+      ],
+      "expect": "",
+      "status": "reverted",
+      "outcome": "SignerNotAuthorized",
+      "tx": "https://sepolia.etherscan.io/tx/0x8f635b1c06ba9123b1e4451766e089c4f2304f2e1d4700e33d1cbf7194290bd9",
+      "ok": true
+    },
+    {
+      "label": "the engine's referee key calls v2 directly, skipping the account",
+      "fn": "recordDeath",
+      "args": [
+        "proof-founder-nzy8",
+        "the engine skips the account"
+      ],
+      "expect": "OnlyColony",
+      "status": "reverted",
+      "outcome": "OnlyColony",
+      "tx": "https://sepolia.etherscan.io/tx/0x45742e14d77b52ee5575cbe4534ea5498dc952de1ec732bcb6dce670daeceb7b",
+      "ok": true
+    }
+  ]
+}
