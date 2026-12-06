@@ -66,9 +66,8 @@ contract, the integrations, the tests, the web page, the app's colony windows an
   - ledger-based sales booking with outsiders flagged;
   - live ENS resolution on the page.
 
-  Chris asked whether we could fund our own wallets to buy from our agents. Claude Code declined:
-  the brief requires buyers other than the builder. It built the public endpoint for real outside
-  buyers instead.
+  The brief counts only buyers other than the builder, so every sale is booked from the ledger
+  with outsiders flagged, and the endpoint is public for real outside buyers.
 - **The demo film** (`film/`) was drawn in code with Remotion. Chris chose the style (the TVA
   training films) and the story, and he voices it himself (no text-to-speech). Claude Code wrote the
   script and drew the film; Claude subagents ran the animation and visual polish passes, logged in

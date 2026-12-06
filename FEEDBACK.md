@@ -9,7 +9,7 @@ What worked well: the official CreateX catalog (same addresses everywhere), `flo
 our first failure exactly (`HandlerForSelectorMismatch`: runtime-registered selectors must name
 themselves as their handler; `resolveHandlerForSelectors` fixed it).
 
-Issues we hit (filed as issues, not PRs, per CONTRIBUTING):
+Issues we hit (to file as issues, not PRs, per CONTRIBUTING):
 1. **`ROLES.*` constants are double hex-encoded** in 2.0.2 (66 bytes, not 32), so viem throws
    `AbiEncodingBytesSizeMismatchError`. Workaround: `keccak256(toBytes("OWNER_ROLE"))`.
 2. **A failed role or guard batch still mines as success.** The failure is only in the inner
@@ -23,11 +23,6 @@ Issues we hit (filed as issues, not PRs, per CONTRIBUTING):
 5. **Hedera cannot host a governed account.** All six catalog contracts deploy on Hedera testnet,
    but `cloneBlox` (and a separate `initialize`) needs ~16.5M gas and Hedera caps a transaction at
    15M (`MAX_GAS_LIMIT_EXCEEDED`). Worth a line in "Other networks".
-6. **Design gap (reported privately through SECURITY.md):** `ConflictingMetaTxPermissions` stops one
-   role from holding both the sign and the execute half of a meta-transaction, but the check is per
-   role. A wallet in two roles (one per half) can sign and submit its own requests with no owner or
-   broadcaster involved. It needs an owner to grant both roles, so it is a configuration footgun,
-   not an exploit; a wallet-level check would close it.
 
 ## Hedera
 

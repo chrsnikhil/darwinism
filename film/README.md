@@ -2,7 +2,7 @@
 
 The demo film, drawn in code with Remotion in the look of a 1960s training film (olive paper, teal,
 orange and cream, animated on twos, words that slam on). The real recordings of the app play in the
-gaps, as in the Any% demo: a drawn "handbook's version" on the left, the real thing on a TV on the
+gaps: a drawn "handbook's version" on the left, the real thing on a TV on the
 right, or full frame.
 
 - `src/script.ts`: every segment's length, narration, label and recording slot. The single source

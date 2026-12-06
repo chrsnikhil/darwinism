@@ -58,7 +58,7 @@ Run `run-on-phone.cmd`. It does three things:
 2. Builds the app.
 3. Installs it on the phone.
 
-To build only, run `wsl -d Ubuntu-24.04 -- bash -l /mnt/c/Users/chrsn/Desktop/ARCA/agent-os-ar/run.sh build`.
+To build only, run `wsl -d Ubuntu-24.04 -- bash -l <repo>/app/run.sh build` (with `<repo>` as WSL sees it, under `/mnt/c/...`).
 
 ## What the app does
 
@@ -114,7 +114,7 @@ Nothing is drawn on the screen itself, as on a headset. The windows, labels and 
 ## Redoing the bot models
 
 1. **Export.** With the mockup server running, run `python tools/export_bots.py`. It loads `bots.html` headless and calls `botsDebug.exportUSDZ(i)` and `botsDebug.rigSpec()`.
-2. **Compact.** Run `wsl -d Ubuntu-24.04 -- bash -l /mnt/c/Users/chrsn/Desktop/ARCA/agent-os-ar/tools/wsl/compact_bots.sh`. It flattens each file to binary with `usdz_compact.py` (USD tools in `~/.venvs/usd`). Each toy character goes from about 2 MB to 170-340 KB, with 19 named joints (`body`, `face`, the arms, the legs, `eyeL`/`R`, `pupilL`/`R`, `top`) plus `lidL`/`R` and about 40 meshes.
+2. **Compact.** Run `wsl -d Ubuntu-24.04 -- bash -l <repo>/app/tools/wsl/compact_bots.sh`. It flattens each file to binary with `usdz_compact.py` (USD tools in `~/.venvs/usd`). Each toy character goes from about 2 MB to 170-340 KB, with 19 named joints (`body`, `face`, the arms, the legs, `eyeL`/`R`, `pupilL`/`R`, `top`) plus `lidL`/`R` and about 40 meshes.
 3. **Copy.** Copy the files into `AgentBotsAR/Sources/AgentBotsAR/Bots/`.
 
 `rig.json` holds the joint tree, rest positions, constants, hand poses and tasks for the Swift port.

@@ -53,7 +53,7 @@ Calls made by the builder while Chris was away (each can be overruled):
 - **LLM provider:** pluggable (Anthropic or any OpenAI-compatible API such as Groq). Without a key
   the brain falls back to the gene policy and says so in every decision it logs.
 - **Team:** assumed solo.
-- **Repo:** `Desktop/agent-os`, local git; pushing it public waits for Chris.
+- **Repo:** github.com/chrsnikhil/darwinism.
 
 ## 4. Architecture
 

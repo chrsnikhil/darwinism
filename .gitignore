@@ -13,3 +13,4 @@ web/.vercel/
 # raw recordings and build output (multi-GB; not for the repo)
 film/raw/
 app/out/
+colony/cache/

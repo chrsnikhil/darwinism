@@ -160,6 +160,23 @@ measured on the paper books at real prices, 2 market hours a tick.
 removing losers doesn't flatter it (`colony/scripts/race-report.py`; every race in
 [docs/EVOLUTION.md](docs/EVOLUTION.md)).
 
+### A true story: swapper-427a, race 8
+
+The agents working as intended, from birth to children, every step on-chain:
+
+| Step | Proof |
+|---|---|
+| Born a founder, "the bold one of the nursery, a quicker variation", with its own Hedera account | [HCS #8180](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/8180), account [0.0.11751968](https://hashscan.io/testnet/account/0.0.11751968) |
+| Named on ENS, under the colony | [HCS #8290](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/8290), [swapper-427a.agentoscolony.eth](https://sepolia.app.ens.domains/swapper-427a.agentoscolony.eth) |
+| Its book grew past the birth line and ahead of holding: its first child, swapper-4ef7, takes half of it | [HCS #8431](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/8431), account [0.0.11752192](https://hashscan.io/testnet/account/0.0.11752192) |
+| Registered its own ERC-8004 identity on Hedera, #423, paid from its own account | [HCS #8513](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/8513), [tx](https://hashscan.io/testnet/transaction/0x3fe0909afa206dec831fa6e6a91213c4f334dfb487d0b2f87b9a3144d8d0c150) |
+| Grew again: a second child, swapper-d064 | [HCS #8569](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/8569) |
+| Won a season, 9.4% ahead of just holding that season | [HCS #8648](https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11729817/messages/8648) |
+| Finished the race **19.6% ahead of just holding**, the best of all eight races; its first child finished **13.1% ahead** | [docs/EVOLUTION.md](docs/EVOLUTION.md) (race 8), [docs/HIGHLIGHTS.md](docs/HIGHLIGHTS.md) |
+
+Paper books at real HBAR prices, replayed 25 Sep - 10 Oct; births, names and identities are real
+transactions.
+
 ### Sponsor tech, and where it lives
 
 | Sponsor | What we use | Code |
