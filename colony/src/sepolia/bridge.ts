@@ -7,7 +7,7 @@ import official from "@bloxchain/contracts/official-deployed-addresses.json" wit
 import { cfg } from "../config.ts";
 import { Governance, type Actor } from "./governance.ts";
 import type { Events, ColonyEvent } from "../events.ts";
-import type { Colony, LawProposal } from "../colony/state.ts";
+import type { Agent, Colony, LawProposal } from "../colony/state.ts";
 import type { Keystore } from "../colony/state.ts";
 
 const ETHERSCAN = "https://sepolia.etherscan.io";
@@ -172,6 +172,13 @@ export class SepoliaSide {
         await this.ensureKnown(agent);
         return this.gov.record("recordDeath", [agent, String(e.cause ?? "")]);
       });
+      // its key leaves the AGENT role: the role holds 15 wallets, and dead keys once filled it so that
+      // newborns could not join and could not propose laws (RoleWalletLimitReached)
+      void this.run(`revoke ${agent}`, async () => {
+        const evm = this.getColony()?.agents.find((x) => x.name === agent)?.evm as Address | undefined;
+        if (!evm || !(await this.gov.isAgent(evm))) return { ok: true };
+        return (await this.gov.removeAgents([evm]))!;
+      });
     } else if (e.kind === "books") {
       for (const a of (e.agents as { agent: string; fitness?: number }[]) ?? []) {
         if (typeof a.fitness === "number") void this.run(`fitness ${a.agent}`, async () => {
@@ -215,15 +222,34 @@ export function wireFamily(events: Events, keys: Keystore, getColony: () => Colo
     return a ? { a, key: keys.get(a.id).split("|")[0] } : null;
   };
   let books = 0;
+  const name = (k: { a: Agent; key: string }) => run(`birth ${k.a.name}`, async () => {
+    const info = await family.onBirth(k.a, k.key, base);
+    // logged on HCS too, so the web page can show names without the engine
+    await events.record("name", { agent: k.a.name, ens: info.name, erc8004: info.agentId, resolver: info.resolver, chain: "sepolia" });
+  });
+  // the queue lives in memory: a living agent the engine restarted on before its name was made
+  // (or whose naming failed) is named now, oldest first, so every agent ends up with its name
+  if (family.ready) {
+    const waiting = (getColony()?.agents ?? []).filter((a) => !a.died && !family.nameOf(a.name)).sort((x, y) => x.bornTick - y.bornTick);
+    for (const a of waiting) {
+      const k = keyOf(a.name);
+      if (k) name(k);
+    }
+    if (waiting.length) console.log(`ens: naming ${waiting.length} agent(s) the last run did not get to`);
+    // living named agents whose Hedera identity is not yet linked from their name
+    for (const a of (getColony()?.agents ?? []).filter((x) => !x.died && x.hederaId && family.nameOf(x.name) && !waiting.includes(x))) {
+      const k = keyOf(a.name);
+      if (k) run(`hedera link ${a.name}`, () => family.linkHederaIdentity(a.name, k.key, a.hederaId!));
+    }
+  }
   events.on("event", (e: ColonyEvent) => {
     if (!family.ready) return;
     if (e.kind === "birth") {
       const k = keyOf(String(e.agent));
-      if (k) run(`birth ${e.agent}`, async () => {
-        const info = await family.onBirth(k.a, k.key, base);
-        // logged on HCS too, so the web page can show names without the engine
-        await events.record("name", { agent: k.a.name, ens: info.name, erc8004: info.agentId, resolver: info.resolver, chain: "sepolia" });
-      });
+      if (k) name(k);
+    } else if (e.kind === "identity" && e.agentId != null) {
+      const k = keyOf(String(e.agent));
+      if (k) run(`hedera link ${e.agent}`, () => family.linkHederaIdentity(String(e.agent), k.key, String(e.agentId)));
     } else if (e.kind === "death") {
       run(`death ${e.agent}`, () => family.onDeath(String(e.agent), String(e.cause ?? "")));
     } else if (e.kind === "books" && ++books % 2 === 0) {

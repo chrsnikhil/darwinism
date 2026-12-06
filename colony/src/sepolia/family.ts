@@ -8,16 +8,17 @@ import { dnaString } from "../genome.ts";
 import type { Agent } from "../colony/state.ts";
 import {
   registerColonyName, createAgentName, setAgentRecords, retireAgentName, fundAgentGas, signAccountsConsent, erc7930,
-  type ColonyName, type NameInfo,
+  agentRegistrationKey, type ColonyName, type NameInfo,
 } from "./ens.ts";
+import { IDENTITY_REGISTRY as HEDERA_IDENTITY_REGISTRY } from "../hedera/identity.ts";
 import { registerAgentIdentity, agentRegistrationFile } from "./erc8004.ts";
 
 const FILE = path.join(cfg.DATA_DIR, "ens.json");
 const HEDERA_CHAIN = cfg.NETWORK === "mainnet" ? 295 : 296;
-/** enough Sepolia ETH for an agent to sign its own record updates (gas is ~0.0004 gwei) */
-const AGENT_GAS = { min: 100_000_000_000_000n, target: 300_000_000_000_000n };
+/** enough Sepolia ETH for several of an agent's own record writes (a write is ~1e13 wei at the fee cap); topped up when low */
+const AGENT_GAS = { min: 20_000_000_000_000n, target: 60_000_000_000_000n };
 
-type Saved = { colony?: ColonyName; names: Record<string, NameInfo & { agentId?: string }> };
+type Saved = { colony?: ColonyName; names: Record<string, NameInfo & { agentId?: string; hederaId?: string }> };
 
 const ROLE: Record<string, string> = {
   watcher: "watches HBAR prices and gaps between markets, and trades on them",
@@ -89,7 +90,21 @@ export class FamilyTree {
     await setAgentRecords(info, { agentId: id.agentId });
     await fundAgentGas(evm, AGENT_GAS);
     this.save();
+    // its identity on Hedera may have registered before its name existed
+    if (a.hederaId) await this.linkHederaIdentity(a.name, keyHex, a.hederaId);
     return info;
+  }
+
+  /** ENSIP-25 for the agent's ERC-8004 identity on Hedera itself, written by the agent with its own
+   * key: whoever resolves its name can verify its identity where it lives, not only on Sepolia */
+  async linkHederaIdentity(agent: string, keyHex: string, agentId: string) {
+    const info = this.s.names[agent];
+    if (!info || info.hederaId === agentId) return;
+    if (info.agent) await fundAgentGas(info.agent as Hex, AGENT_GAS);
+    const key = agentRegistrationKey(erc7930(HEDERA_CHAIN, HEDERA_IDENTITY_REGISTRY), agentId);
+    await setAgentRecords(info, { texts: { [key]: "1" } }, keyHex);
+    info.hederaId = agentId;
+    this.save();
   }
 
   async onDeath(agent: string, cause: string) {
@@ -101,6 +116,9 @@ export class FamilyTree {
   async onBooks(agent: string, keyHex: string, b: { fitness?: number; energy?: number; trades?: number; sales?: number }) {
     const info = this.s.names[agent];
     if (!info) return;
+    // the agent signs its own record update, so its key needs gas: topped up when low (a no-op
+    // otherwise), which also covers one named just before a restart and never funded
+    if (info.agent) await fundAgentGas(info.agent as Hex, AGENT_GAS);
     await setAgentRecords(info, { texts: { fitness: String(b.fitness ?? ""), books: JSON.stringify({ energy: b.energy, trades: b.trades, sales: b.sales, at: new Date().toISOString() }) } }, keyHex);
   }
 

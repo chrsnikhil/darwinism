@@ -116,17 +116,22 @@ const NewsSchema = z.object({ score: z.number(), why: z.string() });
 export async function scoreNews(llm: LLM | null, headlines: string[]): Promise<{ score: number; why: string; by: "llm" | "none" }> {
   if (!headlines.length) return { score: 0, why: "no headlines", by: "none" };
   if (!llm) return { score: 0, why: "no brain to read the news", by: "none" };
-  try {
-    const out = await llm.json({
-      system: "You are News Reader, an agent that reads crypto headlines and says what they mean for the HBAR price over the next few hours. Be calibrated: most news means little.",
-      user: `Headlines, newest first:\n${headlines.slice(0, 15).map((h) => `- ${h}`).join("\n")}\n\nReply with score (-1 bad for HBAR .. 1 good) and why (one sentence, name the headline that matters).`,
-      schema: NewsSchema,
-      effort: "low",
-    });
-    return { score: Math.max(-1, Math.min(1, out.score)), why: out.why.slice(0, 200), by: "llm" };
-  } catch (e) {
-    return { score: 0, why: `news unreadable: ${(e as Error).message}`.slice(0, 200), by: "none" };
+  // a model sometimes leaves a field out: one more try before giving up on this read
+  let last: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const out = await llm.json({
+        system: "You are News Reader, an agent that reads crypto headlines and says what they mean for the HBAR price over the next few hours. Be calibrated: most news means little.",
+        user: `Headlines, newest first:\n${headlines.slice(0, 15).map((h) => `- ${h}`).join("\n")}\n\nReply with JSON: {"score": a number from -1 (bad for HBAR) to 1 (good), "why": one sentence naming the headline that matters}.`,
+        schema: NewsSchema,
+        effort: "low",
+      });
+      return { score: Math.max(-1, Math.min(1, out.score)), why: out.why.slice(0, 200), by: "llm" };
+    } catch (e) {
+      last = e;
+    }
   }
+  return { score: 0, why: `news unreadable: ${(last as Error).message}`.slice(0, 200), by: "none" };
 }
 
 const LessonSchema = z.object({ lesson: z.string() });

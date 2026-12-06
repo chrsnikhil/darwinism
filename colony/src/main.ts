@@ -11,6 +11,7 @@ import { makePaywall } from "./x402.ts";
 import { closeClients } from "./hedera/net.ts";
 import { SepoliaSide, wireFamily } from "./sepolia/bridge.ts";
 import { FamilyTree } from "./sepolia/family.ts";
+import { wireHederaIdentity } from "./hedera/identity.ts";
 
 const flag = (f: string) => process.argv.includes(f);
 
@@ -52,6 +53,10 @@ if (sepoliaSide) {
 }
 console.log(sepoliaSide ? `sepolia governance: account ${sepoliaSide.gov.account}, laws ${sepoliaSide.gov.laws}` : "sepolia governance: not set up yet (scripts/sepolia-setup.ts)");
 
+// every agent's identity on Hedera itself: ERC-8004, registered by the agent from its own account,
+// and an HCS-14 UAID (the Sepolia identity, linked from its ENS name, stays)
+if (process.env.HEDERA_IDENTITY !== "0") wireHederaIdentity(engine.events, engine.keys, () => engine.c, cfg.NETWORK);
+
 // the ENS family tree, once scripts/ens-setup.ts has run
 const family = cfg.SEPOLIA_KEY ? new FamilyTree() : null;
 if (family) {
@@ -60,7 +65,13 @@ if (family) {
 }
 console.log(family?.ready ? `ens: ${family.s.colony!.name}` : "ens: not set up yet (scripts/ens-setup.ts)");
 
-engine.events.on("event", (e) => console.log(`[${e.kind}]`, e.agent ?? "", typeof e.reason === "string" ? e.reason.slice(0, 90) : ""));
+// one line per event; deaths say why, seasons say who won and by how much
+const why = (e: any) =>
+  typeof e.reason === "string" ? e.reason.slice(0, 90)
+  : typeof e.cause === "string" ? e.cause
+  : e.kind === "season" ? `${e.status}${e.winner ? `: ${e.winner} won, ${(100 * e.edge).toFixed(1)}% over holding this season` : e.status === "ends" ? ": no winner" : ""}`
+  : "";
+engine.events.on("event", (e) => console.log(`[${e.kind}]`, e.agent ?? "", why(e)));
 
 if (flag("--once")) {
   const r = await engine.runTick();

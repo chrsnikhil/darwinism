@@ -219,3 +219,10 @@ test("ERC-8004 registration file names the ENS name and the registry", () => {
   assert.equal(AGENT_REGISTRY, "eip155:11155111:0x8004A818BFB912233c491871b3d84c89A494BD9e");
   assert.equal(f.x402Support, true);
 });
+
+test("ENSIP-25 for the agent's identity on Hedera: the registry's ERC-7930 address carries chain 296", async () => {
+  const { erc7930: e7930, agentRegistrationKey: regKey } = await import("../src/sepolia/ens.ts");
+  const key = regKey(e7930(296, "0x8004A818BFB912233c491871b3d84c89A494BD9e"), 420);
+  // version 0001, eip155 chain type 0000, chain reference length 02, chain 296 = 0x0128, address length 14
+  assert.equal(key, "agent-registration[0x0001000002012814" + "8004a818bfb912233c491871b3d84c89a494bd9e][420]");
+});

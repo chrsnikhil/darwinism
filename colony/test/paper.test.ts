@@ -78,3 +78,15 @@ test("rent and signal income move the book but not its trading lead over holding
   fillPaper(p, "HBAR", 0.5, 0.05, 0); // sell half before HBAR falls: a trading lead
   assert.ok(paperScore(p, 0.04).vsHold > 0.05); // a quarter of the book out of HBAR before a 20% fall
 });
+
+test("a child's lazy twin is 50/50 at its birth, like a founder's, not its parent's last position", async () => {
+  const { splitPaper } = await import("../src/colony/paper.ts");
+  const parent = openPaper(0.05, 1000);
+  fillPaper(parent, "HBAR", 0.9, 0.05, 0); // the parent sold 90% of its HBAR: mostly cash
+  const child = splitPaper(parent, 0.05); // the child inherits the same mostly-cash book
+  // HBAR then falls 20%: being in cash beats holding 50/50, for the child exactly as for the parent
+  const p = paperScore(parent, 0.04).vsHold;
+  const c = paperScore(child, 0.04).vsHold;
+  assert.ok(c > 0.05, `the child leads its 50/50 twin too: ${c}`);
+  assert.ok(Math.abs(c - p) < 0.01, `parent ${p} and child ${c} are judged alike`);
+});

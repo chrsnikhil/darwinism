@@ -3,6 +3,7 @@ import path from "node:path";
 import { cfg, HASHSCAN } from "./config.ts";
 import { liveChain, type Chain } from "./chain.ts";
 import { Events } from "./events.ts";
+import { isKey, seal, sha256 } from "./seal.ts";
 import { makeLLM } from "./llm.ts";
 import type { LLM } from "./llm.ts";
 import { rng, type Rng } from "./rng.ts";
@@ -19,7 +20,7 @@ import { birth, death } from "./colony/lifecycle.ts";
 import { tick, approve, deny, type News, type TickReport } from "./colony/tick.ts";
 import { DEFAULT_LAWS, type Laws } from "./colony/laws.ts";
 import { buy } from "./x402.ts";
-import { creditPaper, openPaper, paperScore } from "./colony/paper.ts";
+import { creditPaper, markPaper, openPaper, paperScore } from "./colony/paper.ts";
 import { quote, SAUCER } from "./hedera/saucer.ts";
 
 export const SIGNAL_PRICE_TINYBAR = 5_000_000; // 0.05 HBAR
@@ -46,6 +47,8 @@ export class Engine {
   lastTick?: TickReport;
   /** agent name -> its ENS name and ERC-8004 id, from the Sepolia side when set up */
   ensSummary: () => Record<string, { ens: string; erc8004?: string }> = () => ({});
+  /** the read published last (sealed), revealed with the next one */
+  lastRead: { score: number; why: string; headlines: string[]; at: string } | null = null;
   /** the Sepolia side's law-making, once governance is set up */
   lawmaker?: { propose(agent: string, key: string, to: number, reason: string): Promise<LawProposal>; decide(id: string, approve: boolean): Promise<LawProposal> };
   private lobbying = false;
@@ -134,8 +137,10 @@ export class Engine {
       candles: this.candles, price: this.price, venue: this.venue || this.price, news: this.news,
       // a market day's worth of ticks, so genes think as often per market hour as the nursery bred them to
       dayTicks: Math.max(1, Math.round(24 / this.hoursPerTick())), hoursPerTick: this.hoursPerTick(), newsLive: process.env.REPLAY !== "1",
-      refundGas: cfg.NETWORK === "testnet", activeTrader: process.env.DEMO_LAWS === "1" && process.env.ACTIVE_TRADER !== "0",
+      refundGas: cfg.NETWORK === "testnet", paperOnly: process.env.PAPER_ONLY === "1", activeTrader: process.env.DEMO_LAWS === "1" && process.env.ACTIVE_TRADER !== "0",
       selection: process.env.SELECTION !== "0",
+      // the replayed hour, so planned holds count market hours (wall-clock time when live)
+      now: process.env.REPLAY === "1" ? (this.c as any)?.replay?.at : undefined,
       buySignal: (a: Agent) => this.buySignal(a),
     };
   }
@@ -169,10 +174,32 @@ export class Engine {
     }
     if (full || (this.c && this.c.tick % 10 === 0)) {
       const reader = this.c ? alive(this.c).find((a) => a.species === "reader") : undefined;
+      // who is alive and how to reach them, on the colony topic: the web deploy builds agent cards
+      // and finds the reader to pay from this, without needing this machine to be online. Not on the
+      // startup refresh: it runs before the ENS side is wired, and would publish every name as null
+      if (this.events && this.c && !full) {
+        const names = this.ensSummary(); // the ENS side keeps the names; the agents don't carry them
+        const roster = alive(this.c).map((a) => ({ name: a.name, species: a.species, gen: a.gen, dna: a.dna, account: a.id, evm: a.evm, ens: names[a.name]?.ens ?? a.ens ?? null, erc8004: names[a.name]?.erc8004 ?? a.erc8004 ?? null, hederaId: a.hederaId ?? null }));
+        await this.events.record("roster", { colony: this.c.name, network: this.c.network, agents: roster }).catch(() => {});
+      }
       try {
         const heads = await fetchHeadlines();
         const s = await scoreNews(this.llm, heads.map((h) => h.title));
+        // a failed read is not a signal: keep the last good one rather than sell an error
+        if (s.by !== "llm") throw new Error(s.why);
         this.news = { score: s.score, why: s.why, headlines: heads.slice(0, 8).map((h) => `${h.source}: ${h.title}`), at: new Date().toISOString(), by: reader?.name };
+        // the read on the colony topic: sealed under SIGNAL_KEY (the web deploy that sells it holds
+        // the key) with its hash, and the previous read revealed in the clear, so what buyers got is
+        // auditable minutes later; with no key, in the clear (src/seal.ts)
+        if (this.events && reader) {
+          const read = { score: s.score, why: s.why, headlines: this.news.headlines ?? [], at: this.news.at ?? new Date().toISOString() };
+          const key = process.env.SIGNAL_KEY;
+          const body = isKey(key)
+            ? { sealed: seal(JSON.stringify(read), key), hash: sha256(JSON.stringify(read)), revealed: this.lastRead ?? undefined }
+            : read;
+          await this.events.record("signal", { agent: reader.name, account: reader.id, evm: reader.evm, priceTinybar: SIGNAL_PRICE_TINYBAR, ...body }).catch(() => {});
+          this.lastRead = read;
+        }
       } catch { /* keep */ }
     }
   }
@@ -184,6 +211,7 @@ export class Engine {
       await this.refreshMarket();
       this.lastTick = await tick(this.c, this.deps());
       if (this.c.tick % 360 === 0) await this.runNursery(30);
+      if (this.c.tick % 5 === 0) await this.scanSales().catch((e) => console.warn("sales scan:", (e as Error).message.slice(0, 120)));
       this.lobby();
       return this.lastTick;
     } finally {
@@ -225,10 +253,47 @@ export class Engine {
     return { paid: r.ok, tx: r.tx, price: SIGNAL_PRICE_TINYBAR / 1e8 };
   }
 
-  /** a settled x402 sale: credit the reader, and say whether the buyer was an outsider */
-  onSale(s: { payer?: string; tx?: string; amount: string }) {
+  /**
+   * Sales made anywhere, booked from the ledger: the web deploy sells the reader's signal over x402
+   * without this engine, so every few ticks each living reader's incoming HBAR on the mirror node
+   * is read, and a payment not booked yet (and not the treasury's gas refund) becomes a sale.
+   */
+  async scanSales() {
     if (!this.c) return;
-    const reader = alive(this.c).find((a) => a.species === "reader");
+    const c = this.c as Colony & { salesSeen?: string[] };
+    const seen = new Set(c.salesSeen ?? []);
+    const mirror = cfg.NETWORK === "mainnet" ? "https://mainnet.mirrornode.hedera.com" : "https://testnet.mirrornode.hedera.com";
+    for (const reader of alive(c).filter((a) => a.species === "reader")) {
+      const r = await fetch(`${mirror}/api/v1/transactions?account.id=${reader.id}&transactiontype=CRYPTOTRANSFER&result=success&order=desc&limit=50`).catch(() => null);
+      if (!r?.ok) continue;
+      const txs = ((await r.json()) as any).transactions ?? [];
+      for (const t of txs.reverse()) {
+        const id: string = t.transaction_id;
+        if (seen.has(id)) continue;
+        const credit = (t.transfers ?? []).filter((x: any) => x.account === reader.id).reduce((n: number, x: any) => n + x.amount, 0) / 1e8;
+        // the buyer: the account that paid it, leaving out network fees (0.0.98 and nodes)
+        const payer = (t.transfers ?? []).filter((x: any) => x.amount < 0 && x.account !== reader.id && !/^0\.0\.([0-9]|[1-9][0-9])$/.test(x.account)).sort((a: any, b: any) => a.amount - b.amount)[0]?.account;
+        seen.add(id);
+        if (!(credit >= 0.01) || !payer || payer === c.treasury.id) continue;
+        if (c.agents.some((a) => a.id === payer)) continue; // a colony agent's purchase comes through the engine's own endpoint and is booked there
+        this.onSale({ payer, tx: id, amount: String(Math.round(credit * 1e8)) }, reader);
+      }
+    }
+    c.salesSeen = [...seen].slice(-2000);
+  }
+
+  /** a settled x402 sale: credit the reader, and say whether the buyer was an outsider */
+  onSale(s: { payer?: string; tx?: string; amount: string }, to?: Agent) {
+    if (!this.c) return;
+    if (s.tx) {
+      // one spelling for a transaction id (the SDK's 0.0.N@s.n, the mirror's 0.0.N-s-n), so the
+      // ledger scan never books a sale the paywall already booked
+      const id = s.tx.replace("@", "-").replace(/\.(\d+)$/, "-$1");
+      const c = this.c as Colony & { salesSeen?: string[] };
+      if ((c.salesSeen ?? []).includes(id) && !to) return;
+      c.salesSeen = [...(c.salesSeen ?? []), id].slice(-2000);
+    }
+    const reader = to ?? alive(this.c).find((a) => a.species === "reader");
     const hbar = Number(s.amount) / 1e8;
     // the colony's own accounts (its agents and its treasury) are not outside buyers
     const insider = !!s.payer && (this.c.agents.some((a) => a.id === s.payer) || s.payer === this.c.treasury.id || s.payer === cfg.OPERATOR_ID);
@@ -315,16 +380,27 @@ export class Engine {
       if (o.fresh && c.nursery) {
         for (const a of alive(c)) if (await death(c, d, a, "retired: a new season")) retired.push(a.name);
         const f = (c.nursery as any).founders as Genes[] | undefined ?? [c.nursery.champion];
-        const families = [...f, ...f.map((g) => mutate(g, 0.5, d.rng))].slice(0, want);
+        // the nursery's three, then a quicker variation of each (half the trigger): the race, not the
+        // nursery, decides whether trading more often pays, so it must start with both kinds
+        const families = [...f, ...f.map((g) => ({ ...mutate(g, 0.3, d.rng), trigger: Math.max(0.6, g.trigger * 0.5) }))].slice(0, want);
         const kinds: Species[] = ["reader", "watcher", "swapper"];
         for (let i = 0; i < families.length; i++) {
-          const child = await birth(c, d, { genes: families[i], species: kinds[i % 3], reason: `a new season: ${["the champion", "the contrarian", "the bold one"][i % 3]} of the nursery${i >= 3 ? ", varied" : ""}` });
+          const child = await birth(c, d, { genes: families[i], species: kinds[i % 3], reason: `a new season: ${["the champion", "the contrarian", "the bold one"][i % 3]} of the nursery${i >= 3 ? ", a quicker variation" : ""}` });
           if (!child) break;
           child.paper = openPaper(price);
           born.push(child.name);
         }
       }
-      for (const a of alive(c)) a.paper = openPaper(price);
+      // every book reopens, and with it where this season is measured from. Its position is new, bought
+      // at this price: an entry kept from the old book (at another date's price) would fire stop losses
+      // at once (a jump back to the September rally once had every agent sell and die behind holding)
+      const opened = (c as any).replay?.at ?? Math.floor(Date.now() / 1000);
+      for (const a of alive(c)) {
+        a.paper = openPaper(price);
+        a.seasonMark = markPaper(a.paper, price);
+        a.entryPrice = price;
+        a.entryAt = opened;
+      }
       c.selection = { since: c.tick };
       while (alive(c).length < want && c.nursery) {
         const counts: Record<Species, number> = { watcher: 0, reader: 0, swapper: 0 };

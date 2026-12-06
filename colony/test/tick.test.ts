@@ -58,6 +58,21 @@ test("a big buy with a quorum stakes a deposit and waits for the owner", async (
   assert.ok(chain.hbar.get(agent.id)! > before + ap!.hbarValue - 1e-6, "capital and stake arrived");
 });
 
+test("a capital request lapses when its agent dies, so the owner is never asked to fund the dead", async () => {
+  const g = eager();
+  const { chain, c, d } = await setup({ genes: [g, g, g], usdc: 2, laws: { bigMove: 5 } });
+  d.llm = llm({ action: "buy", size: 0.3, confidence: 0.9, reason: "strong trend", escalate: true });
+  await tick(c, d);
+  const ap = c.approvals.find((x) => x.status === "pending")!;
+  assert.ok(ap, "an approval is pending");
+  c.agents.find((x) => x.name === ap.agent)!.died = "starved";
+  d.llm = llm({ action: "hold", size: 0, confidence: 0.5, reason: "wait" });
+  await tick(c, d);
+  assert.equal(ap.status, "expired");
+  const e = chain.messages.find((m) => m.msg.kind === "approval" && m.msg.status === "expired")?.msg;
+  assert.equal(e?.why, "its agent died");
+});
+
 test("denying keeps the stake in the treasury", async () => {
   const g = eager();
   const { chain, c, d } = await setup({ genes: [g, g], usdc: 2, laws: { bigMove: 5 } });
@@ -150,6 +165,45 @@ test("an agent with no HBAR for fees eats through the colony bank instead of dea
   assert.ok(chain.log.includes(`bank ${a.id}`), "it sold USDC to the treasury");
   assert.ok(chain.hbar.get(a.id)! > 1, "it can pay fees again");
   assert.ok(!a.died);
+});
+
+test("paper only: a trade fills the paper book and is logged, with no swap on-chain", async () => {
+  const { chain, c, d } = await setup({ usdc: 0.2 });
+  (d as any).paperOnly = true;
+  d.selection = true;
+  c.selection = { since: c.tick }; // a race already under way (switching on reopens every book)
+  let swaps = 0;
+  const swap = chain.swap.bind(chain);
+  chain.swap = async (...args: Parameters<typeof swap>) => { swaps++; return swap(...args); };
+  await tick(c, d);
+  const t = chain.messages.find((m) => m.msg.kind === "trade")?.msg;
+  assert.ok(t, "a trade event");
+  assert.equal(swaps, 0, "nothing swapped on-chain");
+  assert.equal(t.via, "paper only");
+  const trader = c.agents.find((x) => x.name === t.agent)!;
+  assert.equal(trader.paper!.trades, 1);
+  assert.ok(trader.paper!.hbar > trader.paper!.holdHbar, "it bought HBAR on paper");
+});
+
+test("a treasury down to its birth reserve owes gas back instead of paying it, and pays once it can", async () => {
+  const { chain, c, d } = await setup({ usdc: 0.2 });
+  d.refundGas = true;
+  const a = alive(c)[0];
+  const reserve = c.startEnergy * 1.5;
+  chain.hbar.set(c.treasury.id, reserve); // nothing above the reserve
+  const sends: [string, string, number, string?][] = [];
+  const send = chain.send.bind(chain);
+  chain.send = async (from, to, v, memo) => { sends.push([from, to, v, memo]); return send(from, to, v, memo); };
+  await tick(c, d);
+  assert.equal(sends.filter((x) => x[3]?.startsWith("gas back")).length, 0, "no refund below the reserve");
+  assert.equal((a as any).gasOwed, 0.01, "the gas is owed");
+  chain.hbar.set(c.treasury.id, reserve + 10); // rent and deaths refill it
+  a.genes.trigger = 0; // and it trades again
+  await tick(c, d);
+  const back = sends.filter((x) => x[3]?.startsWith("gas back"));
+  assert.equal(back.length, 1);
+  assert.ok(Math.abs(back[0][2] - 0.02) < 1e-9, `this trade's gas and what was owed: ${back[0][2]}`);
+  assert.equal((a as any).gasOwed ?? 0, 0);
 });
 
 test("a trade is also filled on the agent's paper book at the real price, and testnet gas comes back", async () => {
@@ -264,6 +318,143 @@ test("a full colony makes room: the season's worst trader goes and the winner ha
   assert.ok(deaths.some(([n, why]) => n === worst.name && /last of the season/.test(why)), JSON.stringify(deaths));
   assert.ok(alive(c).some((a) => a.parents[0] === best.name), "the winner's child");
   assert.equal(alive(c).length, 3);
+});
+
+test("a season is won on that season's trading: an old lead held since does not win again", async () => {
+  const { chain, c, d } = await selecting(3);
+  await tick(c, d);
+  const early = alive(c)[0];
+  early.paper!.usd += 30; // +3%, once, in the first season
+  for (let i = 0; i < 24; i++) await tick(c, d); // two seasons; nobody trades again
+  const ends = chain.messages.filter((m) => m.msg.kind === "season" && m.msg.status === "ends").map((m) => m.msg);
+  assert.equal(ends.length, 2);
+  assert.equal(ends[0].winner, early.name);
+  assert.equal(ends[1].winner, undefined, `a stale lead won again: ${JSON.stringify(ends[1])}`);
+  assert.equal(alive(c).filter((a) => a.parents[0] === early.name).length, 1, "one child, for the one good season");
+});
+
+test("a season's winner that is behind holding over its life (a lucky season) has no child", async () => {
+  const { chain, c, d } = await selecting(3);
+  await tick(c, d);
+  const lucky = alive(c)[0];
+  lucky.paper!.usd -= 40; // -4% in season 1: behind holding, not yet outcompeted
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  lucky.paper!.usd += 25; // +2.5% in season 2: wins it, still behind over its life
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  const ends = chain.messages.filter((m) => m.msg.kind === "season" && m.msg.status === "ends").map((m) => m.msg);
+  assert.equal(ends.at(-1).winner, lucky.name);
+  assert.equal(alive(c).filter((a) => a.parents[0] === lucky.name).length, 0, "no child for a lucky season");
+});
+
+test("a proven winner's child has two parents: the winner and the season's runner-up", async () => {
+  const { c, d } = await selecting(3);
+  await tick(c, d);
+  const [winner, runner] = alive(c);
+  winner.paper!.usd += 30; // +3%
+  runner.paper!.usd += 15; // +1.5%
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  const child = alive(c).find((a) => a.parents[0] === winner.name)!;
+  assert.ok(child, "the winner's child");
+  assert.deepEqual(child.parents, [winner.name, runner.name]);
+});
+
+test("a parent has at most one child a season, however far its book has grown", async () => {
+  const { c, d } = await selecting(2);
+  await tick(c, d);
+  const parent = alive(c)[0];
+  parent.paper!.usd += 300; // +30%: far past the birth line
+  for (let i = 0; i < 5; i++) await tick(c, d);
+  assert.equal(alive(c).filter((a) => a.parents[0] === parent.name).length, 1);
+});
+
+test("a winner whose book is too small to split stays childless rather than seeding dust", async () => {
+  const { chain, c, d } = await selecting(3);
+  await tick(c, d);
+  const poor = alive(c)[0];
+  for (const k of ["hbar", "usd", "startUsd", "holdHbar", "holdUsd"] as const) poor.paper![k] /= 4; // a $250 book
+  (poor as any).seasonMark = undefined;
+  await tick(c, d);
+  poor.paper!.usd += 10; // +4% over holding this season
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  const end = chain.messages.find((m) => m.msg.kind === "season" && m.msg.status === "ends")!.msg;
+  assert.equal(end.winner, poor.name);
+  assert.equal(alive(c).filter((a) => a.parents[0] === poor.name).length, 0);
+});
+
+test("patience is not a fault: a full colony culls the season's worst trader, not an agent that never traded", async () => {
+  const { chain, c, d } = await selecting(3);
+  c.laws.maxPop = 3;
+  await tick(c, d);
+  const [best, idler, trier] = alive(c);
+  for (let i = 0; i < 24; i++) await tick(c, d); // seasons 1-2: nobody leads, no winner
+  best.paper!.usd += 30; // season 3: best leads
+  trier.paper!.usd -= 1; // trier traded, and is a little behind holding
+  (trier as any).lastTradeTick = c.tick;
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  const deaths = chain.messages.filter((m) => m.msg.kind === "death").map((m) => [m.msg.agent, m.msg.cause]);
+  assert.deepEqual(deaths.map((x) => x[0]), [trier.name], JSON.stringify(deaths));
+  assert.match(deaths[0][1], /last of the season/);
+  assert.ok(!idler.died, "the patient agent lives");
+});
+
+test("a season nobody wins passes without a birth or a death", async () => {
+  const { chain, c, d } = await selecting(3);
+  c.laws.maxPop = 8;
+  await tick(c, d);
+  for (let i = 0; i < 48; i++) await tick(c, d); // four seasons of nobody trading
+  assert.equal(chain.messages.filter((m) => m.msg.kind === "season" && m.msg.status === "ends").length, 4);
+  assert.equal(chain.messages.filter((m) => m.msg.kind === "death" || m.msg.kind === "birth").length, 0);
+  assert.equal(alive(c).length, 3);
+});
+
+test("a full colony's cull spares the child born last season", async () => {
+  const { chain, c, d } = await selecting(4);
+  c.laws.maxPop = 4;
+  await tick(c, d);
+  const [best, ...veterans] = alive(c); // three founders who never trade
+  best.paper!.usd += 30;
+  for (let i = 0; i < 12; i++) await tick(c, d); // season 1: a veteran goes, best has a child
+  const child = alive(c).find((a) => a.parents[0] === best.name)!;
+  assert.ok(child, "the winner's child");
+  best.paper!.usd += 30; // best wins season 2 as well
+  for (let i = 0; i < 12; i++) await tick(c, d);
+  const deaths = chain.messages.filter((m) => m.msg.kind === "death").map((m) => m.msg.agent);
+  assert.equal(deaths.length, 2, JSON.stringify(deaths));
+  assert.ok(deaths.every((n) => veterans.some((v) => v.name === n)), `veterans go, a season in: ${JSON.stringify(deaths)}`);
+  assert.ok(!deaths.includes(child.name), `the newborn was culled: ${JSON.stringify(deaths)}`);
+});
+
+test("paper only: a big buy fills on paper; the capital guardrail guards real money only", async () => {
+  const { chain, c, d } = await setup({ usdc: 2, laws: { bigMove: 0.1 } });
+  (d as any).paperOnly = true;
+  d.selection = true;
+  c.selection = { since: c.tick };
+  d.llm = llm({ action: "buy", size: 0.5, confidence: 0.9, reason: "strong trend", escalate: false });
+  await tick(c, d);
+  assert.equal(c.approvals.length, 0, "no capital request for a paper trade");
+  const t = chain.messages.find((m) => m.msg.kind === "trade")?.msg;
+  assert.ok(t && t.via === "paper only", "it bought on paper");
+});
+
+test("a child takes its parent's entry with half of its position", async () => {
+  const { c, d } = await selecting(2);
+  await tick(c, d);
+  const parent = alive(c)[0];
+  parent.entryPrice = 0.045;
+  parent.entryAt = 1_700_000_123;
+  parent.paper!.usd += 100;
+  await tick(c, d);
+  const child = alive(c).find((a) => a.parents[0] === parent.name)!;
+  assert.ok(child, "a child");
+  assert.equal(child.entryPrice, 0.045);
+  assert.equal(child.entryAt, 1_700_000_123);
+});
+
+test("in a time-lapse an entry is stamped with the market's hour, not the wall clock", async () => {
+  const { c, d } = await setup({ usdc: 0.2 });
+  d.now = rising.at(-1)!.t + 3600;
+  await tick(c, d);
+  assert.equal(alive(c)[0].entryAt, d.now);
 });
 
 test("under selection a child's on-chain body comes from the treasury; the parent's wallet is untouched", async () => {

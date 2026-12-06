@@ -31,6 +31,8 @@ export type Agent = {
   born: string;
   bornTick: number;
   died?: string;
+  /** its ERC-8004 agentId on Hedera's own IdentityRegistry (hedera/identity.ts) */
+  hederaId?: string;
   cause?: string;
   /** current HBAR position, for the gene policy's stop / take / hold rules */
   entryPrice?: number;
@@ -42,6 +44,11 @@ export type Agent = {
   wealth?: number;
   edge?: number;
   health?: number;
+  /** where its book stood when the current season began, and its lead over holding since */
+  seasonMark?: import("./paper.ts").SeasonMark;
+  seasonEdge?: number;
+  /** the tick of its last trade that went through (unset: it never has) */
+  lastTradeTick?: number;
   energy?: number;
   fitness?: number;
   last?: { action: string; reason: string; by: string; at: string };

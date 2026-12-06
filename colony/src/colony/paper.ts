@@ -109,7 +109,33 @@ export function splitPaper(p: PaperBook, price: number): PaperBook {
   p.holdUsd /= 2;
   p.costUsd = (p.costUsd ?? 0) / 2;
   p.incomeUsd = (p.incomeUsd ?? 0) / 2;
-  return { hbar, usd, startUsd: hbar * price + usd, startPrice: price, holdHbar: hbar, holdUsd: usd, trades: 0, gasHbar: 0, feeUsd: 0, costUsd: 0, incomeUsd: 0 };
+  // the child inherits the parent's position, but its lazy twin is what every agent's is: its
+  // starting money held half in HBAR, half in dollars, from its birth. (Benchmarked against its
+  // inherited position instead, a child of a parent sitting in cash could never lead when HBAR
+  // fell, while its parent, in the same cash, did: children were judged unfairly.)
+  const startUsd = hbar * price + usd;
+  return { hbar, usd, startUsd, startPrice: price, holdHbar: startUsd / 2 / price, holdUsd: startUsd / 2, trades: 0, gasHbar: 0, feeUsd: 0, costUsd: 0, incomeUsd: 0 };
+}
+
+/**
+ * Where a book stood when a season began: its trading (costs added back, income taken out, as in
+ * `paperScore`) and its "just holding" benchmark, both at the price then.
+ */
+export type SeasonMark = { traded: number; hold: number };
+
+export function markPaper(p: PaperBook, price: number): SeasonMark {
+  const usd = p.hbar * price + p.usd;
+  return { traded: usd + (p.costUsd ?? 0) - (p.incomeUsd ?? 0), hold: p.holdHbar * price + p.holdUsd };
+}
+
+/**
+ * The lead over holding gained this season alone: how much its trading grew against how much
+ * holding grew since `m`. A lead banked seasons ago and sat on since scores nothing.
+ */
+export function seasonEdge(p: PaperBook, m: SeasonMark, price: number) {
+  const now = markPaper(p, price);
+  if (!(m.traded > 0 && m.hold > 0 && now.hold > 0)) return 0;
+  return now.traded / m.traded / (now.hold / m.hold) - 1;
 }
 
 /** the selection rules' view of a book: growth since it opened, edge over holding, and health between death and a child */

@@ -5,7 +5,7 @@ import type { LLM } from "../llm.ts";
 import type { Candle } from "../market/prices.ts";
 import { alive, type Agent, type Approval, type Colony } from "./state.ts";
 import { birth, death, energyOf, metabolize, type LifeDeps } from "./lifecycle.ts";
-import { chargePaper, fillPaper, openPaper, paperScore, PAPER_USD, splitPaper, vitality } from "./paper.ts";
+import { chargePaper, fillPaper, markPaper, openPaper, paperScore, PAPER_USD, seasonEdge, splitPaper, vitality } from "./paper.ts";
 import { DEFAULT_COSTS } from "../nursery.ts";
 
 /** an agent pays for the news only if its genes trust it at least this much */
@@ -26,12 +26,18 @@ export type TickDeps = LifeDeps & {
   dayTicks?: number;
   /** testnet: the treasury gives an agent its swap gas back (the paper book charges the real cost) */
   refundGas?: boolean;
+  /** decide and fill on the paper book only, no testnet swap: for long evolution studies, which
+   * would otherwise burn ~1.75 testnet HBAR of gas per trade (selection reads the paper book anyway) */
+  paperOnly?: boolean;
   /** demo pace: the colony keeps one active trader (it acts on a 0.8% move) */
   activeTrader?: boolean;
   /** selection on trading: wealth is the paper book at real prices (docs/superpowers/specs/2026-12-05-selection-loop-design.md) */
   selection?: boolean;
   /** market hours a tick covers (a time-lapse step, or the real seconds between ticks) */
   hoursPerTick?: number;
+  /** the market's time now, in seconds: the replayed hour in a time-lapse (wall-clock time otherwise),
+   * so an agent's planned hold is counted in market hours, as the nursery bred it */
+  now?: number;
   /** false in a time-lapse: today's headlines say nothing about a replayed day, so nobody buys them */
   newsLive?: boolean;
   /** pay News Reader for its signal over x402; returns whether the payment settled */
@@ -47,7 +53,8 @@ const RESERVE = 3;
 export async function tick(c: Colony, d: TickDeps): Promise<TickReport> {
   c.tick++;
   const r: TickReport = { tick: c.tick, thought: [], traded: [], asked: [], born: [], died: [] };
-  const candles = [...d.candles, { t: Math.floor(Date.now() / 1000), o: d.price, h: d.price, l: d.price, c: d.price }];
+  const now = d.now ?? Math.floor(Date.now() / 1000);
+  const candles = [...d.candles, { t: now, o: d.price, h: d.price, l: d.price, c: d.price }];
   const starving = new Set<string>();
 
   await expireApprovals(c, d);
@@ -96,7 +103,10 @@ async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starvin
       }
     }
 
-    const b = await d.chain.balances(a.id);
+    const chainB = await d.chain.balances(a.id);
+    // paper only: the agent trades its paper book, so that is the position its genes see
+    const paperOnly = !!d.paperOnly && !!a.paper && d.price > 0;
+    const b = paperOnly ? { hbar: a.paper!.hbar, usdc: a.paper!.usd } : chainB;
     const pos: Position = { hbar: b.hbar, usd: b.usdc, entryPrice: a.entryPrice, entryAt: a.entryAt };
     const proposal = propose(a.genes, candles, pos, news.score);
     const dec = await decide(d.llm, {
@@ -110,27 +120,30 @@ async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starvin
 
     if (dec.action === "buy") {
       const usdc = b.usdc * dec.size;
-      const hbarValue = usdc / (d.venue ?? d.price);
-      const big = dec.escalate || hbarValue > c.laws.bigMove * (1 - 0.5 * a.genes.caution);
+      // the big-move guardrail is measured on the on-chain account either way
+      const hbarValue = (chainB.usdc * dec.size) / (d.venue ?? d.price);
+      // it guards real money: a paper-only trade moves none, and measured on the on-chain account it
+      // would stop founders (who hold testnet USDC) buying while children (who hold none) could
+      const big = !paperOnly && (dec.escalate || hbarValue > c.laws.bigMove * (1 - 0.5 * a.genes.caution));
       if (big) {
         if (await askForCapital(c, d, a, dec.reason, hbarValue, candles, news)) r.asked.push(a.name);
         return;
       }
-      const res = await d.chain.swap(a.id, "USDC", usdc);
-      await recordTrade(c, d, a, "USDC", usdc, res, res.ok ? paperFill(d, a, "USDC", dec.size, res.fee) : undefined);
+      const res = paperOnly ? onPaper(d, a, "USDC", dec.size) : await d.chain.swap(a.id, "USDC", usdc);
+      await recordTrade(c, d, a, "USDC", usdc, res, res.ok ? (paperOnly ? (res as any).paper : paperFill(d, a, "USDC", dec.size, res.fee)) : undefined);
       if (res.ok) {
         await gasBack(c, d, a, res.fee);
         const got = res.out;
         a.entryPrice = a.entryPrice && b.hbar > RESERVE ? (a.entryPrice * (b.hbar - RESERVE) + d.price * got) / (b.hbar - RESERVE + got) : d.price;
-        a.entryAt ??= Math.floor(Date.now() / 1000);
+        a.entryAt ??= candles.at(-1)!.t;
         r.traded.push(a.name);
       }
     } else {
       // selling (de-risking) is never blocked; it keeps a reserve for rent
-      const hbar = Math.min(b.hbar - RESERVE, b.hbar * dec.size);
+      const hbar = paperOnly ? b.hbar * dec.size : Math.min(b.hbar - RESERVE, b.hbar * dec.size);
       if (hbar <= 0.1) return;
-      const res = await d.chain.swap(a.id, "HBAR", hbar);
-      await recordTrade(c, d, a, "HBAR", hbar, res, res.ok ? paperFill(d, a, "HBAR", hbar / b.hbar, res.fee) : undefined);
+      const res = paperOnly ? onPaper(d, a, "HBAR", hbar / b.hbar) : await d.chain.swap(a.id, "HBAR", hbar);
+      await recordTrade(c, d, a, "HBAR", hbar, res, res.ok ? (paperOnly ? (res as any).paper : paperFill(d, a, "HBAR", hbar / b.hbar, res.fee)) : undefined);
       if (res.ok) {
         await gasBack(c, d, a, res.fee);
         r.traded.push(a.name);
@@ -144,14 +157,17 @@ async function live(c: Colony, d: TickDeps, a: Agent, candles: Candle[], starvin
   }
 }
 
-/** requests the owner never answered run out with their schedule (24 h); the stake goes back */
+/** requests the owner never answered run out with their schedule (24 h); the stake goes back. A
+ * request from an agent that has died lapses with it (its stake stays with the treasury, where its
+ * estate went), so the owner is never asked to fund the dead */
 async function expireApprovals(c: Colony, d: TickDeps) {
   for (const ap of c.approvals.filter((x) => x.status === "pending")) {
-    if (Date.now() - Date.parse(ap.createdAt) < 24 * 3600_000) continue;
+    const dead = !!c.agents.find((x) => x.name === ap.agent)?.died;
+    if (!dead && Date.now() - Date.parse(ap.createdAt) < 24 * 3600_000) continue;
     ap.status = "expired";
     ap.decidedAt = new Date().toISOString();
     await refundStake(c, d, ap);
-    await d.events.record("approval", { id: ap.id, agent: ap.agent, status: "expired", stakeReturned: ap.stake });
+    await d.events.record("approval", { id: ap.id, agent: ap.agent, status: "expired", why: dead ? "its agent died" : "unanswered for 24 hours", stakeReturned: dead ? 0 : ap.stake });
   }
 }
 
@@ -178,6 +194,7 @@ async function forage(c: Colony, d: TickDeps, a: Agent) {
 
 async function recordTrade(c: Colony, d: TickDeps, a: Agent, from: "HBAR" | "USDC", amount: number, res: { ok: boolean; out: number; tx?: string; fee?: number; error?: string }, paper?: object) {
   a.books.trades += res.ok ? 1 : 0;
+  if (res.ok) a.lastTradeTick = c.tick;
   a.books.tradeFees += res.fee ?? 0;
   await d.events.record("trade", { agent: a.name, account: a.id, from, to: from === "HBAR" ? "USDC" : "HBAR", amount: +amount.toFixed(6), out: +res.out.toFixed(6), ok: res.ok, tx: res.tx, fee: res.fee, error: res.error, price: d.price, via: (res as any).via ?? "SaucerSwap", paper });
 }
@@ -189,11 +206,31 @@ function paperFill(d: TickDeps, a: Agent, from: "HBAR" | "USDC", fraction: numbe
   return { in: +f.spent.toFixed(4), out: +f.got.toFixed(4), gas: +f.gas.toFixed(4), ...paperScore(a.paper, d.price) };
 }
 
+/** a paper-only trade: the fill on the book, priced with a real swap's gas (~1.2 HBAR); no refund owed */
+function onPaper(d: TickDeps, a: Agent, from: "HBAR" | "USDC", fraction: number) {
+  const paper = paperFill(d, a, from, fraction, PAPER_GAS_HBAR);
+  return { ok: !!paper, out: paper?.out ?? 0, fee: 0, via: "paper only", paper } as any;
+}
+
+/** a SaucerSwap swap's gas on Hedera, in HBAR (the median of the colony's real testnet swaps) */
+const PAPER_GAS_HBAR = 1.2;
+
 /** testnet: the treasury gives the swap's gas back, so a 20-HBAR testnet agent doesn't starve on gas a $1,000 one would not notice */
 async function gasBack(c: Colony, d: TickDeps, a: Agent, fee?: number) {
   if (!d.refundGas || !fee || fee <= 0) return;
-  await d.chain.send(c.treasury.id, a.id, +fee.toFixed(8), `gas back ${a.name}`).catch(() => {});
+  // a real testnet swap costs ~1.75 HBAR of gas: in a busy market the refunds would empty the
+  // treasury and leave no body for a child. Births come first: the treasury pays gas back only above
+  // a reserve, and owes the rest, paid with the agent's next refund once rent and deaths refill it
+  const owed = ((a as any).gasOwed ?? 0) + fee;
+  const room = await d.chain.balances(c.treasury.id).then((b) => b.hbar - c.startEnergy * GAS_RESERVE).catch(() => 0);
+  const pay = Math.min(owed, Math.max(0, room));
+  (a as any).gasOwed = +(owed - pay).toFixed(8);
+  if (pay <= 0) return;
+  await d.chain.send(c.treasury.id, a.id, +pay.toFixed(8), `gas back ${a.name}`).catch(() => { (a as any).gasOwed = owed; });
 }
+
+/** founders' endowments the treasury keeps for newborns' bodies before it pays any gas back */
+const GAS_RESERVE = 1.5;
 
 /** a painful loss becomes a lesson every agent reads from now on */
 async function scar(c: Colony, d: TickDeps, a: Agent, reason: string, lossPct: number, news: News) {
@@ -355,21 +392,31 @@ export function toUsd(c: Colony, hbar: number) {
 /**
  * Selection on trading (docs/superpowers/specs/2026-12-05-selection-loop-design.md). Wealth is the
  * paper book at the real price. Broke (below `dieAt` of its opening) or outcompeted (more than
- * `dieEdge` behind just holding, after its grace): it dies. Grown to `birthAt`, or the season's
- * best by at least 1% over holding: it has a child, which takes half of its book.
+ * `dieEdge` behind just holding, after its grace): it dies. Grown to `birthAt` ahead of holding, or
+ * the season's best trader: it has a child, which takes half of its book.
+ *
+ * A season is judged on that season's trading alone (`seasonEdge`), so a lead banked once and sat on
+ * does not keep winning; a parent has at most one child a season, and only from a book big enough
+ * to split; and when a full colony has to make room, the cull takes the season's worst trader among
+ * those who have had a whole season to prove themselves (patience is not a fault).
  */
 async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickReport) {
   // the rules switch on: every book reopens at today's price, so the race starts fair
   if (!c.selection) {
-    for (const a of alive(c)) a.paper = openPaper(d.price);
+    for (const a of alive(c)) {
+      a.paper = openPaper(d.price);
+      a.seasonMark = markPaper(a.paper, d.price);
+    }
     c.selection = { since: c.tick };
     await d.events.record("season", { status: "begins", tick: c.tick, price: d.price, agents: alive(c).map((a) => a.name), why: "every book reopens at the same price" });
   }
   for (const a of alive(c)) {
     a.paper ??= openPaper(d.price);
+    a.seasonMark ??= markPaper(a.paper, d.price);
     const v = vitality(a.paper, d.price, c.laws);
     a.wealth = +v.wealth.toFixed(2);
     a.edge = +v.edge.toFixed(6);
+    a.seasonEdge = +seasonEdge(a.paper, a.seasonMark, d.price).toFixed(6);
     a.health = +v.health.toFixed(4);
     a.fitness = +(v.growth - 1).toFixed(6);
   }
@@ -383,34 +430,71 @@ async function select(c: Colony, d: TickDeps, starving: Set<string>, r: TickRepo
       : null;
     if (cause && await death(c, d, a, cause)) r.died.push(a.name);
   }
-  const breed = async (a: Agent, reason: string) => {
+  const season = Math.max(1, c.laws.season);
+  const breed = async (a: Agent, reason: string, mate?: Agent) => {
     if (alive(c).length >= c.laws.maxPop || c.tick - a.bornTick < c.laws.grace || !a.paper) return;
-    const child = await birth(c, d, { parent: a, reason, bodyFromTreasury: true }).catch(bornFailed);
+    if (c.tick - ((a as any).lastBirthTick ?? -Infinity) < season) return; // one child a season
+    if (paperScore(a.paper, d.price).usd < MIN_SPLIT * PAPER_USD) return; // too small to split into two livings
+    const child = await birth(c, d, { parent: a, mate, reason, bodyFromTreasury: true }).catch(bornFailed);
     if (!child) return;
     child.paper = splitPaper(a.paper, d.price);
+    child.seasonMark = markPaper(child.paper, d.price);
+    // the child holds half of its parent's position, so it takes the position's entry too: without
+    // it, its stop loss, take profit and planned hold never apply to what it inherited
+    child.entryPrice = a.entryPrice;
+    child.entryAt = a.entryAt;
+    // the parent's book halved, benchmark and all: halve where its season began too
+    if (a.seasonMark) a.seasonMark = { traded: a.seasonMark.traded / 2, hold: a.seasonMark.hold / 2 };
     r.born.push(child.name);
   };
   // growing is not enough (in a rally every book grows): a child needs a lead over holding too
   for (const a of alive(c).filter((x) => x.paper && vitality(x.paper, d.price, c.laws).growth >= c.laws.birthAt && (x.edge ?? 0) >= SEASON_WIN)) {
     await breed(a, `${a.name} grew its book to $${a.wealth?.toFixed(0)}`);
   }
-  // the season: the agent furthest ahead of holding has a child
+  // the season: the agent furthest ahead of holding this season has a child
   if (c.laws.season > 0 && c.tick - (c.selection.seasonEnded ?? c.selection.since) >= c.laws.season) {
     c.selection.seasonEnded = c.tick;
-    const ranked = alive(c).filter((a) => a.paper).sort((x, y) => (y.edge ?? 0) - (x.edge ?? 0));
+    // rounded, so float dust from charging rent and adding it back cannot break a tie
+    const scored = alive(c).filter((a) => a.paper).map((a) => ({ a, s: +seasonEdge(a.paper!, a.seasonMark ?? markPaper(a.paper!, d.price), d.price).toFixed(6) }));
+    const ranked = [...scored].sort((x, y) => y.s - x.s);
     const best = ranked[0];
-    const won = best && (best.edge ?? 0) >= SEASON_WIN;
-    await d.events.record("season", { status: "ends", tick: c.tick, winner: won ? best.name : undefined, edge: best?.edge, ranking: ranked.map((a) => ({ agent: a.name, edge: a.edge, wealth: a.wealth })) });
+    const won = best && best.s >= SEASON_WIN;
+    await d.events.record("season", {
+      status: "ends", tick: c.tick, winner: won ? best.a.name : undefined, edge: best?.s,
+      ranking: ranked.map(({ a, s }) => ({ agent: a.name, season: +s.toFixed(6), edge: a.edge, wealth: a.wealth, trades: a.paper?.trades })),
+    });
     if (won) {
-      // a full colony makes room the way evolution does: the season's worst trader goes
+      // a full colony makes room the way evolution does, among those who have had a whole season
+      // to show what they can do: the season's worst trader goes; level, the lower lead since birth,
+      // then fewer trades, then the older. Patience is not a fault: an agent waiting for its move
+      // only matches its lazy twin, and the study (scripts/study.ts) showed that culling the idle
+      // first killed the nursery's patient strategies just before the moves they were bred for
       if (alive(c).length >= c.laws.maxPop) {
-        const worst = ranked.filter((a) => a !== best && c.tick - a.bornTick >= c.laws.grace).at(-1);
-        if (worst && await death(c, d, worst, `outcompeted: last of the season (${pct(worst.edge ?? 0)} vs holding)`)) r.died.push(worst.name);
+        const worst = scored
+          .filter(({ a }) => a !== best.a && c.tick - a.bornTick >= Math.max(c.laws.grace, season))
+          .sort((x, y) => x.s - y.s || (x.a.edge ?? 0) - (y.a.edge ?? 0) || (x.a.paper?.trades ?? 0) - (y.a.paper?.trades ?? 0) || x.a.bornTick - y.a.bornTick)[0];
+        const why = `outcompeted: last of the season (${pct(worst?.s ?? 0)} this season, ${worst?.a.paper?.trades ?? 0} trades)`;
+        if (worst && await death(c, d, worst.a, why)) r.died.push(worst.a.name);
       }
-      await breed(best, `${best.name} won the season, ${pct(best.edge!)} over holding`);
+      // a child is only as good as its parents on average, so breed from skill, not luck: the winner
+      // must be ahead of holding over its whole life too, and its genes mix with the season's
+      // runner-up when that one also beat holding this season
+      if ((best.a.edge ?? 0) > 0) {
+        const runner = ranked.find((x) => x.a !== best.a && x.s > 0)?.a;
+        await breed(best.a, `${best.a.name} won the season, ${pct(best.s)} over holding this season${runner ? `; crossed with ${runner.name}, the runner-up` : ""}`, runner);
+      }
     }
+    // a season nobody won passes without a birth or a death. (Newcomers used to join, a variation on
+    // the season's best trader, making room by culling an agent idle three seasons: across 24
+    // replayed windows they cost the colony about 3.7 points against holding, by killing patient
+    // strategies before their move and adding weaker quick ones. scripts/study.ts)
+    // a new season: every book's starting point is where it stands now
+    for (const a of alive(c)) if (a.paper) a.seasonMark = markPaper(a.paper, d.price);
   }
 }
+
+/** a parent's book must be worth at least this share of a founder's to split into two livings */
+const MIN_SPLIT = 0.5;
 
 /** the lead over just holding a season's best needs to have a child */
 const SEASON_WIN = 0.01;

@@ -6,7 +6,7 @@ import {
   GUARD_CONTROLLER_FUNCTION_SELECTORS as GC, GUARD_CONTROLLER_OPERATION_TYPES as GCOP,
   RUNTIME_RBAC_FUNCTION_SELECTORS as RB, RUNTIME_RBAC_OPERATION_TYPES as RBOP,
   guardConfigBatchExecutionParams, encodeAddTargetToWhitelist, encodeRegisterFunction,
-  roleConfigBatchExecutionParams, encodeAddFunctionToRole, encodeCreateRole, encodeAddWallet,
+  roleConfigBatchExecutionParams, encodeAddFunctionToRole, encodeCreateRole, encodeAddWallet, encodeRevokeWallet,
   resolveHandlerForSelectors, metaTxDeadlineFor, txIdFromReceipt, explainError, ALL_ERROR_ABI,
 } from "@bloxchain/sdk";
 
@@ -208,6 +208,17 @@ export class Governance {
   /** a newborn joins the AGENT role (request-only) */
   async addAgent(agent: Address): Promise<Outcome> {
     return this.roleBatch([{ actionType: RoleConfigActionType.ADD_WALLET, data: encodeAddWallet(this.pc as any, this.defs.rbac, R.AGENT, agent) }]);
+  }
+
+  /** dead agents' keys leave the AGENT role: it holds 15 wallets, and the living need the room */
+  async removeAgents(agents: Address[]): Promise<Outcome | null> {
+    if (!agents.length) return null;
+    return this.roleBatch(agents.map((a) => ({ actionType: RoleConfigActionType.REVOKE_WALLET, data: encodeRevokeWallet(this.pc as any, this.defs.rbac, R.AGENT, a) })));
+  }
+
+  /** the keys in the AGENT role now */
+  async agentWallets(): Promise<string[]> {
+    return ((await this.gc(this.owner.wallet).getAuthorizedWallets(R.AGENT).catch(() => [])) as string[]).map((w) => w.toLowerCase());
   }
 
   /** whether an agent's key is in the AGENT role (read as the owner: the account's views need an authorized caller) */

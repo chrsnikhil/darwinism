@@ -49,6 +49,10 @@ const DER_SECP256K1 = "3030020100300706052b8104000a04220420";
  * A secp256k1 private key as 0x-hex: raw hex (with or without 0x, the Hedera SDK's `toStringRaw()`)
  * or a DER-encoded ECDSA key. The error never echoes the input.
  */
+/** what a Sepolia transaction tips: at least 0.001 gwei (so it is mined), at most 0.1 gwei */
+const MIN_TIP = 1_000_000n;
+const MAX_TIP = 100_000_000n;
+
 export function toPrivateKey(k: string): Hex {
   let h = k.trim().replace(/^0x/i, "").toLowerCase();
   if (h.startsWith(DER_SECP256K1) && h.length === DER_SECP256K1.length + 64) h = h.slice(DER_SECP256K1.length);
@@ -172,8 +176,16 @@ export function liveExec(o: { log?: (line: string) => void } = {}): Exec {
       let w = wallets.get(from.address);
       if (!w) wallets.set(from.address, (w = wallet(from)));
       let hash: Hex;
+      // Sepolia's base fee is tiny but jumpy. A tip between 0.001 and 0.1 gwei, and a max fee of
+      // three times the current base: a base-fee jump can't strand the transaction (a stuck nonce
+      // holds up every later one from the same key), and an agent's 0.0003 ETH still covers
+      // hundreds of record writes (the balance must cover gas x max fee)
+      const block = await publicClient.getBlock().catch(() => null);
+      const est = await publicClient.estimateMaxPriorityFeePerGas().catch(() => MIN_TIP);
+      const tip = est < MIN_TIP ? MIN_TIP : est > MAX_TIP ? MAX_TIP : est;
+      const feeOpts = block?.baseFeePerGas != null ? { maxPriorityFeePerGas: tip, maxFeePerGas: block.baseFeePerGas * 3n + tip } : {};
       try {
-        hash = await w.sendTransaction({ account: from, chain: sepolia, to: c.to, data: c.data, value: c.value });
+        hash = await w.sendTransaction({ account: from, chain: sepolia, to: c.to, data: c.data, value: c.value, ...feeOpts });
       } catch (e) {
         const d = revertData(e);
         if (d) throw new RevertError(what, d);
