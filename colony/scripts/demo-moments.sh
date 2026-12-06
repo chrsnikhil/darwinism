@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Bloxchain moments for the film, one per Enter press, in the order Bloxchain asked for:
+# The governance moments, one per Enter press:
 #   an agent asks for lower rent -> you deny it (cancelled on-chain) -> it asks again -> you approve
 #   -> it tries to cheat twice and the chain refuses both.
 # You approve and deny with a pinch in the AR app ("Change a law?"); with --api the script decides

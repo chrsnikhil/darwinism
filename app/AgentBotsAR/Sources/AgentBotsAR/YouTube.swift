@@ -6,7 +6,7 @@ import WebKit
 // A YouTube window. iOS has no way to put a web page (or YouTube's player) onto a 3D surface,
 // and YouTube doesn't hand apps its video stream, so the real YouTube website runs in a live web
 // view laid over the camera view and bent onto the window's opening every frame with a
-// perspective transform (as the browser mockup did with CSS matrix3d). The window itself (rim,
+// perspective transform (as the browser prototype did with CSS matrix3d). The window itself (rim,
 // window bar) is an ordinary SpatialPanel, so it moves, posts on walls and pushes and pulls like
 // the others. You touch the page directly, as on YouTube; it plays with sound.
 

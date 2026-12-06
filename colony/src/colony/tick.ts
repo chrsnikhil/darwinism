@@ -31,7 +31,7 @@ export type TickDeps = LifeDeps & {
   paperOnly?: boolean;
   /** demo pace: the colony keeps one active trader (it acts on a 0.8% move) */
   activeTrader?: boolean;
-  /** selection on trading: wealth is the paper book at real prices (docs/superpowers/specs/2026-12-05-selection-loop-design.md) */
+  /** selection on trading: wealth is the paper book at real prices (`select`, below) */
   selection?: boolean;
   /** market hours a tick covers (a time-lapse step, or the real seconds between ticks) */
   hoursPerTick?: number;
@@ -390,7 +390,7 @@ export function toUsd(c: Colony, hbar: number) {
 }
 
 /**
- * Selection on trading (docs/superpowers/specs/2026-12-05-selection-loop-design.md). Wealth is the
+ * Selection on trading. Wealth is the
  * paper book at the real price. Broke (below `dieAt` of its opening) or outcompeted (more than
  * `dieEdge` behind just holding, after its grace): it dies. Grown to `birthAt` ahead of holding, or
  * the season's best trader: it has a child, which takes half of its book.

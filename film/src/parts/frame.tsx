@@ -12,7 +12,7 @@ import { Manicule, Stamp, Tick } from "./props";
 
 /* ------------------------------------------------------------------ the live footage */
 
-/** the clip for a slot if Chris has dropped it into public/live/, else null */
+/** the clip for a slot if it has been dropped into public/live/, else null */
 export function liveSrc(id: string) {
   const names = new Set(getStaticFiles().map((f) => f.name.replace(/\\/g, "/")));
   for (const ext of ["mp4", "mov", "webm", "m4v"]) {

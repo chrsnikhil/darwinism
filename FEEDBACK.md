@@ -1,6 +1,6 @@
 # Builder feedback
 
-Notes for the sponsors' teams, from building Agent OS during ETHGlobal Agentic Markets.
+Notes for the sponsors' teams, from building Darwinism during ETHGlobal Agentic Markets.
 
 ## Bloxchain (ParticleCS): @bloxchain/sdk 2.0.2, @bloxchain/contracts 2.0.0
 

@@ -2,7 +2,7 @@ import Foundation
 import simd
 import UIKit
 
-/// rig.json, written by agent-os-mockup/bots.js (botsDebug.rigSpec()): each character's
+/// rig.json, written by the browser prototype (botsDebug.rigSpec()): each character's
 /// measurements for the reach solver and props, plus who the agents are and their tasks.
 struct RigFile: Decodable {
     let characters: [CharacterSpec]

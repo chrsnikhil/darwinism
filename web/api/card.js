@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   const a = roster && roster.agents.find((x) => x.name === name);
   if (!a) return send(404, { error: `${name} is not in the colony's recent rosters (it may have died)` });
   const base = `https://${req.headers.host}`;
-  const description = `An agent in the Agent OS colony (${roster.colony}) that ${ROLE[a.species] || "trades"}. Generation ${a.gen}, DNA ${a.dna}.`;
+  const description = `An agent in the Darwinism colony (${roster.colony}) that ${ROLE[a.species] || "trades"}. Generation ${a.gen}, DNA ${a.dna}.`;
   // ERC-8004: the registration file its identity-registry entry points to
   if (url.searchParams.get("kind") === "registration") {
     return send(200, {
@@ -49,7 +49,7 @@ export default async function handler(req, res) {
     description,
     url: `${base}/agents/${a.name}/card.json`,
     version: "0.1.0",
-    provider: { organization: "Agent OS", url: base },
+    provider: { organization: "Darwinism", url: base },
     capabilities: { streaming: false },
     defaultInputModes: ["application/json"],
     defaultOutputModes: ["application/json"],

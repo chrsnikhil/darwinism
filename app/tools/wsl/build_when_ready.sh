@@ -8,7 +8,7 @@ for i in $(seq 1 720); do
   sleep 30
 done
 xtool sdk status
-rsync -a --delete --exclude .build --exclude xtool /mnt/c/Users/chrsn/Desktop/agent-os/app/AgentBotsAR/ ~/AgentBotsAR/
+rsync -a --delete --exclude .build --exclude xtool "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/AgentBotsAR/" ~/AgentBotsAR/
 cd ~/AgentBotsAR && xtool dev build > /tmp/agentbots-build.log 2>&1
 echo "build exit: $?"
 grep -E "error:" /tmp/agentbots-build.log | head -40

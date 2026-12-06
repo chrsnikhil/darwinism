@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sync the Windows source into the Linux home and build (no install); print just the errors.
-SRC=/mnt/c/Users/chrsn/Desktop/agent-os/app/AgentBotsAR
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/AgentBotsAR"
 rsync -a --delete --exclude .build --exclude xtool --exclude .bsp "$SRC/" ~/AgentBotsAR/
 cd ~/AgentBotsAR && xtool dev build > /tmp/agentbots-build.log 2>&1
 code=$?

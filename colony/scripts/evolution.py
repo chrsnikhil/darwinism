@@ -24,7 +24,7 @@ NOTES = {
     "race4": "Founders too cautious to trade: nothing to select (stopped early; on-chain swaps).",
     "race5": "Diverse founders, newcomers, idle cull (on-chain swaps).",
     "race6": "Paper-only; breeding from proven winners crossed with the runner-up (stopped early to fix the child benchmark).",
-    "race7": "Paper-only, with each child's fair 50/50 benchmark; the last race on the old rules (founders' big buys waited on unanswered approvals, patient agents culled for newcomers; stopped at 02:50 to fix them, docs/STUDY.md).",
+    "race7": "Paper-only, with each child's fair 50/50 benchmark; the last race on the old rules (founders' big buys waited on unanswered approvals, patient agents culled for newcomers; stopped at 02:50 to fix them, colony/scripts/study.ts).",
     "race8": "Paper-only, after the study's fixes: founders and children trade by the same rules, the replay clock counts market hours, children keep their position's entry, nobody dies for patience.",
 }
 
@@ -117,11 +117,11 @@ out += ["", "## Reading it", "",
         "- **Selection works**: losers die (broke, 6% behind holding, or idle), winners have children, and the traits that win spread "
         "(the mean trigger falls as active strategies win). Winners change with the market.",
         "- **Children vs parents** is the hard test. Until race 7, a child's benchmark was its inherited position instead of 50/50 at "
-        "its birth; until race 8, founders could not make big buys in paper-only races while children could (docs/STUDY.md). "
+        "its birth; until race 8, founders could not make big buys in paper-only races while children could (colony/scripts/study.ts). "
         "Race 8 is the first race where children and founders play by the same rules.",
-        "- **The offline study** (docs/STUDY.md) runs the same selection code over many out-of-sample windows: the colony beats "
+        "- **The offline study** (colony/scripts/study.ts) runs the same selection code over many out-of-sample windows: the colony beats "
         "holding in 114 of 138 runs, from its birth a winner's child gains more than its own parent in 54-64% of pairs, and "
         "selection inside a race is roughly break-even against keeping the founders.",
-        "- **Made** is paper money at real prices. Real HBAR revenue (x402 sales) is in docs/HIGHLIGHTS.md and on HashScan.", ""]
+        "- **Made** is paper money at real prices. Real HBAR revenue (x402 sales) is on the colony's HCS log and on HashScan.", ""]
 open("../docs/EVOLUTION.md", "w", encoding="utf-8").write("\n".join(out))
 print("\n".join(out[:4 + len(races) + 3]))

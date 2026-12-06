@@ -7,10 +7,17 @@ dist/
 __pycache__/
 *.log
 .DS_Store
-colony/data/
+colony/data/*
+# the frozen price history the offline study reads (public market data; no keys)
+!colony/data/study-history.json
 web/.vercel/
 
 # raw recordings and build output (multi-GB; not for the repo)
 film/raw/
 app/out/
 colony/cache/
+
+# only the README and FEEDBACK are published; other notes stay local
+*.md
+!/README.md
+!/FEEDBACK.md

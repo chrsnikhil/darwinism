@@ -28,7 +28,8 @@ if not defined XIP (
   goto waitxip
 )
 echo Building the iOS SDK from %XIP%. This takes a while.
-wsl -d Ubuntu-24.04 -- bash -lc "xtool sdk status | grep -q 'Not installed' && xtool sdk install '/mnt/c/Users/chrsn/Downloads/%XIP%'; xtool sdk status"
+for /f "delims=" %%d in ('wsl -d Ubuntu-24.04 wslpath -a "%USERPROFILE%\Downloads\%XIP%"') do set XIPWSL=%%d
+wsl -d Ubuntu-24.04 -- bash -lc "xtool sdk status | grep -q 'Not installed' && xtool sdk install '%XIPWSL%'; xtool sdk status"
 echo.
 
 echo === 4. iPhone ===

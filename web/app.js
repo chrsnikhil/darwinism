@@ -1,4 +1,4 @@
-// The Agent OS colony page. Reads the colony engine when it is reachable (GET /state plus the
+// The Darwinism colony page. Reads the colony engine when it is reachable (GET /state plus the
 // /events stream); otherwise rebuilds the colony from its public HCS log on the Hedera mirror node.
 import * as C from "./colony.js";
 
@@ -485,7 +485,7 @@ function tile(label, big, sub, extra) {
 function renderHeader(st) {
   const c = st.colony || {};
   $("#colony-name").textContent = c.name || "colony";
-  document.title = `${c.name || "colony"} | Agent OS`;
+  document.title = `${c.name || "colony"} | Darwinism`;
   const agents = st.agents || [];
   const alive = agents.filter((a) => a.alive).length;
   const dead = agents.length - alive;

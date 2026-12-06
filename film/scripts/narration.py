@@ -15,12 +15,12 @@ for block in re.split(r"\n  \{", body)[1:]:
 def tc(s):
     return f"{int(s // 60)}:{s % 60:04.1f}"
 
-out = ["# Agent OS film: narration and recordings", "",
+out = ["# Darwinism film: narration and recordings", "",
        "Generated from `src/script.ts` by `python scripts/narration.py`; edit the script, not this file.", "",
        "## The narration", "",
        "Read it as a cheerful 1960s training-film announcer: warm, bright, a little too pleased with itself.",
        "`/` is a short pause, `//` a beat, *italics* a stress. Each line has its slot in the film; if a take runs",
-       "long or short, tell me and I will re-time that segment (or set its `secs` in `src/script.ts`).", ""]
+       "long or short, re-time that segment by setting its `secs` in `src/script.ts`.", ""]
 at = 0.0
 for s in segs:
     if s["vo"]:

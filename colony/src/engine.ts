@@ -98,8 +98,8 @@ export class Engine {
     const t = await createAccount(op, o.treasuryHbar ?? 300, "agent-os treasury");
     this.keys.put(t.id, `${t.key}|${t.evm}`);
     const tSigner: Signer = { id: t.id, key: parseKey(t.key) };
-    const colonyTopic = await createTopic(tSigner, `Agent OS colony log (${o.name ?? "colony"})`, tSigner.key);
-    const immuneTopic = await createTopic(tSigner, `Agent OS immune memory (${o.name ?? "colony"})`, tSigner.key);
+    const colonyTopic = await createTopic(tSigner, `Darwinism colony log (${o.name ?? "colony"})`, tSigner.key);
+    const immuneTopic = await createTopic(tSigner, `Darwinism immune memory (${o.name ?? "colony"})`, tSigner.key);
     this.c = newColony({
       name: o.name ?? "agent-os", network: cfg.NETWORK, treasury: { id: t.id, evm: t.evm },
       topics: { colony: colonyTopic, immune: immuneTopic }, startEnergy: o.startEnergy ?? 20, laws: o.laws,
@@ -354,7 +354,7 @@ export class Engine {
   }
 
   /**
-   * For filming a clean race: a fresh season. The time-lapse can jump to the most dramatic three
+   * A fresh season, the way a race starts. The time-lapse can jump to the most dramatic three
    * days of the last 90 (`dramatic`), every living book reopens at that moment's price, and the
    * colony is filled to `agents` with variations on the nursery's champion (real births, real
    * accounts), so different strategies start level.

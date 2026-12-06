@@ -1,4 +1,4 @@
-// Resolve the living colony's ENS names on Sepolia right now, the way a judge's tools would: every
+// Resolve the living colony's ENS names on Sepolia right now, the way any ENS client would: every
 // alive agent's records through the Universal Resolver (proofs verified), plus the colony's own name.
 //   npx tsx scripts/ens-live.ts [engine-url]
 import { readAgent } from "../src/sepolia/ens.ts";

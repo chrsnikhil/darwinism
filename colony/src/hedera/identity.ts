@@ -63,7 +63,7 @@ export function registrationFile(a: Agent, network: "testnet" | "mainnet", topic
   const file = {
     type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
     name: a.name,
-    description: `Agent OS: a ${a.species} that trades on Hedera and must earn its living (gen ${a.gen})`,
+    description: `Darwinism: a ${a.species} that trades on Hedera and must earn its living (gen ${a.gen})`,
     services: [
       { name: "agentWallet", endpoint: `eip155:${chainId}:${a.evm}` },
       { name: "hedera", endpoint: `hedera:${network}:${a.id}` },

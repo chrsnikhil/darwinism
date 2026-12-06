@@ -37,7 +37,7 @@ async function paywall() {
         payTo: () => current.payTo ?? "0.0.0",
         price: { amount: String(current.price), asset: "0.0.0" },
       },
-      description: "Agent OS News Reader: a score from -1 to 1 for what the latest crypto headlines mean for HBAR over the next hours, with its reason and the headlines it read. Paid to the reader's own Hedera account.",
+      description: "Darwinism News Reader: a score from -1 to 1 for what the latest crypto headlines mean for HBAR over the next hours, with its reason and the headlines it read. Paid to the reader's own Hedera account.",
       mimeType: "application/json",
     },
   });

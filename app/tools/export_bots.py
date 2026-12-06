@@ -1,6 +1,7 @@
 import base64, json, os, time, zipfile, io
 from playwright.sync_api import sync_playwright
-DEST = r"C:\Users\chrsn\Desktop\ARCA\agent-os-mockup\assets\bots"
+# where to write the exported characters (the browser prototype's assets/bots folder)
+DEST = os.environ.get("BOTS_DIR") or exit("set BOTS_DIR to the folder for the exported characters")
 os.makedirs(DEST, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", headless=True, args=["--force_high_performance_gpu"])

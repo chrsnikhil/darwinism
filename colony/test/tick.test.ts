@@ -240,7 +240,7 @@ test("at demo pace the colony keeps one active trader", async () => {
   assert.equal(alive(c).filter((a) => a.genes.trigger <= 1).length, 1, "only one");
 });
 
-// ---- selection on trading (docs/superpowers/specs/2026-12-05-selection-loop-design.md)
+// ---- selection on trading (tick.ts `select`)
 
 async function selecting(n = 3) {
   const quiet = (over: Partial<Genes> = {}) => eager({ thinkRate: 4, trigger: 4, ...over });

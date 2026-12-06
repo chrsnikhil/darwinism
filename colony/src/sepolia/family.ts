@@ -48,7 +48,7 @@ export class FamilyTree {
   }
 
   async setupColony(label: string) {
-    this.s.colony = (await registerColonyName(label, 1, { records: { context: "Agent OS: a colony of evolving AI trading agents living on Hedera. Each agent's name is a subname of its parent's.", status: "alive" } })) as ColonyName;
+    this.s.colony = (await registerColonyName(label, 1, { records: { context: "Darwinism: a colony of evolving AI trading agents living on Hedera. Each agent's name is a subname of its parent's.", status: "alive" } })) as ColonyName;
     this.save();
     return this.s.colony;
   }
@@ -66,7 +66,7 @@ export class FamilyTree {
       agentEvm: evm,
       parent,
       records: {
-        context: `${a.name}, generation ${a.gen}, ${ROLE[a.species] ?? "trades"}. Lives in the Agent OS colony on Hedera (account ${a.id}); its genes are in the dna record.`,
+        context: `${a.name}, generation ${a.gen}, ${ROLE[a.species] ?? "trades"}. Lives in the Darwinism colony on Hedera (account ${a.id}); its genes are in the dna record.`,
         endpoints,
         species: a.species,
         dna: dnaString(a.genes),
@@ -84,7 +84,7 @@ export class FamilyTree {
     this.save();
 
     // ERC-8004 identity, handed to the agent's own key, linked from the name (ENSIP-25)
-    const uri = base ? `${base}/agents/${a.name}/registration.json` : agentRegistrationFile({ name: a.name, description: `Agent OS colony agent (${a.species})`, ens: info.name, x402: a.species === "reader" });
+    const uri = base ? `${base}/agents/${a.name}/registration.json` : agentRegistrationFile({ name: a.name, description: `Darwinism colony agent (${a.species})`, ens: info.name, x402: a.species === "reader" });
     const id = await registerAgentIdentity(undefined, uri, { transferTo: evm });
     info.agentId = id.agentId.toString();
     await setAgentRecords(info, { agentId: id.agentId });

@@ -1,4 +1,4 @@
-// Buy Agent OS News Reader's HBAR news signal over x402, from YOUR OWN Hedera testnet account.
+// Buy Darwinism News Reader's HBAR news signal over x402, from YOUR OWN Hedera testnet account.
 // 0.05 HBAR, paid straight to the reader agent's own account; settled by the public facilitator.
 //
 //   npm i @x402/core@2.30.0 @x402/hedera@2.30.0

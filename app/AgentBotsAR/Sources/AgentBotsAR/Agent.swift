@@ -3,7 +3,7 @@ import UIKit
 import simd
 
 // One agent living in the room: its task, its body (the exported character and its named
-// joints), and the per-frame brain ported from the Bot class in agent-os-mockup/bots.js.
+// joints), and the per-frame brain ported from the browser prototype's Bot class.
 
 enum AgentState { case stand, held, air }
 enum AgentPhase { case working, done, idle }

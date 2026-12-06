@@ -40,10 +40,10 @@ const ROLE: Record<string, string> = {
 function agentCard(a: any, base: string, v: any) {
   return {
     name: a.name,
-    description: `An agent in the Agent OS colony (${v.colony?.name}) that ${ROLE[a.species] ?? "trades"}. Generation ${a.gen}, DNA ${a.dna}. ${a.alive ? "Alive" : `Dead: ${a.cause}`}.`,
+    description: `An agent in the Darwinism colony (${v.colony?.name}) that ${ROLE[a.species] ?? "trades"}. Generation ${a.gen}, DNA ${a.dna}. ${a.alive ? "Alive" : `Dead: ${a.cause}`}.`,
     url: `${base}/agents/${a.name}`,
     version: "0.1.0",
-    provider: { organization: "Agent OS", url: base },
+    provider: { organization: "Darwinism", url: base },
     capabilities: { streaming: true },
     defaultInputModes: ["application/json"],
     defaultOutputModes: ["application/json"],

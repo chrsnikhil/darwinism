@@ -433,18 +433,6 @@ final class AgentStore: ObservableObject {
         if activity.count > 60 { activity.removeLast() }
     }
 
-    /// an agent finished a step of its task: payments and finished tasks go in the log
-    func agentStep(_ a: Agent, step: String, finished: Bool) {
-        let color = Color(uiColor: a.color)
-        if step.localizedCaseInsensitiveContains("pay") {
-            let amount = step.range(of: "[0-9.]+ HBAR", options: .regularExpression).map { String(step[$0]) } ?? "0.02 HBAR"
-            log(ActivityEvent(kind: .payment, title: "\(a.name) paid \(amount)", body: "x402 on Hedera testnet, to newsreader.agentmarket.eth", amount: "-\(amount)", tx: fakeHederaTx(), color: color))
-        }
-        if finished {
-            log(ActivityEvent(kind: .task, title: "\(a.name) finished", body: a.task.title, amount: nil, tx: nil, color: color))
-        }
-    }
-
     func setAgentHeight(_ cm: Double) {
         agentHeightCM = cm
         stage?.setAgentHeight(Float(cm) / 100)

@@ -37,7 +37,7 @@ final class Recorder {
     }
 
     func stop() {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Agent OS \(Int(Date().timeIntervalSince1970)).mp4")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Darwinism \(Int(Date().timeIntervalSince1970)).mp4")
         RPScreenRecorder.shared().stopRecording(withOutput: url) { [weak self] error in
             Task { @MainActor in
                 guard let self else { return }

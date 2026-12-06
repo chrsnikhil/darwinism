@@ -1,7 +1,7 @@
 import Foundation
 import simd
 
-// Port of the pose and clip system in agent-os-mockup/bots.js.
+// Port of the browser prototype's pose and clip system.
 // A pose is joint -> Euler XYZ radians (q = qx * qy * qz), plus lift (a raise off the
 // surface; feet are planted automatically), squash (squash and stretch) and reach (how far
 // the rubber-hose arms stretch). Conventions: shoulder/hip x < 0 swings forward;

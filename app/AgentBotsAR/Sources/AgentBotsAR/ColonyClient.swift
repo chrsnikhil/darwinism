@@ -1,6 +1,6 @@
 import Foundation
 
-// The colony engine on the laptop (colony/src/server.ts, docs/api.md): GET /state every 3 s, the
+// The colony engine on the laptop (colony/src/server.ts): GET /state every 3 s, the
 // live events over SSE from GET /events, and the owner's POST /approve/:id and /deny/:id (with
 // the owner token, `Authorization: Bearer <token>`, when the engine has one). Every field is
 // decoded leniently (anything may be missing, numbers may come as strings), so a change in the
@@ -316,7 +316,7 @@ struct ColonyNews: Decodable, Equatable {
 
 // MARK: - GET /events
 
-/// one event, with the fields the app uses (docs/api.md, "Events")
+/// one event, with the fields the app uses (colony/src/events.ts)
 struct ColonyEvent: Decodable {
     var kind: String
     var at: Date?

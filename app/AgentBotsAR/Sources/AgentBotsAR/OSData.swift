@@ -1,19 +1,7 @@
 import SwiftUI
 
 // The OS's own data: the activity log (filled from the colony's events, see AgentStore) and,
-// from agent-os-mockup/app.js, the old market catalogue and notifications (fake, unused now).
-
-let agentPerms: [String: [String]] = [
-    "watcher": ["Read your ETH balance on Optimism", "Hire market agents, up to 0.1 HBAR a day"],
-    "newsreader": ["Read public news feeds", "Charge 0.02 HBAR a run, paid to its author"],
-    "swapper": ["Swap up to 0.25 ETH a day", "Trade only in the agents-only pool"],
-]
-
-let agentAuthor: [String: String] = [
-    "watcher": "chris.eth",
-    "newsreader": "agentmarket.eth",
-    "swapper": "chris.eth",
-]
+// from the browser prototype, a sample market catalogue that only the debug preview hooks show.
 
 struct MarketItem: Identifiable, Equatable {
     let id: String
@@ -51,20 +39,6 @@ struct ActivityEvent: Identifiable {
     let color: Color
     /// when it happened (the engine's time for the colony's events)
     var time = Date()
-}
-
-struct Note: Identifiable {
-    let id = UUID()
-    let title: String
-    let body: String
-    let color: Color
-    let icon: String
-}
-
-/// a made-up Hedera transaction ID in the real format (account@seconds.nanos)
-func fakeHederaTx() -> String {
-    let now = Date().timeIntervalSince1970
-    return "0.0.\(Int.random(in: 4_100_000...4_900_000))@\(Int(now)).\(Int.random(in: 100_000_000...999_999_999))"
 }
 
 /// "about 2 min ago"

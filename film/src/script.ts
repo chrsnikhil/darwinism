@@ -1,7 +1,7 @@
 /**
  * The film, segment by segment: how long each runs, what the narrator says, the section label,
  * and which real recording (if any) plays in it. Timings follow the narration at about 2.4 words
- * a second plus the beats; once Chris has recorded the VO, set each `secs` to his take.
+ * a second plus the beats; once the VO is recorded, set each `secs` to its take.
  *
  * In `vo`, "/" is a short pause and "//" a beat (they split the on-screen captions); *word* is a
  * stress for the reader and is not shown.
@@ -65,7 +65,7 @@ export const SEGMENTS: Seg[] = [
   },
   {
     id: "hashscan", secs: 10.5, label: "§ 1 · THE RECEIPTS", sponsor: "hedera",
-    vo: "And every trade / is real, / on *Hedera*: // its own account, / rent under a spending cap it signed, // every decision / on the public log.",
+    vo: "And every agent / is real, / on *Hedera*: // its own account, / rent under a spending cap it signed, // every decision / on the public log.",
     live: { id: "L5", what: "HashScan (testnet): an agent's own account, a SaucerSwap swap, then the colony's HCS topic scrolling", secs: 10.5 },
   },
   { id: "ch2", secs: 2.5, label: "", vo: "" },
