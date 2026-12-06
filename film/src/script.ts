@@ -128,7 +128,7 @@ export const SEGMENTS: Seg[] = [
   },
   {
     id: "result", secs: 12, label: "WHAT IT ADDS UP TO",
-    vo: "Season after season, / good strategies spread, // bad ones die out. // Over one replayed week, / the colony beat holding. // Every birth, / trade / and death // is a receipt on-chain.",
+    vo: "Season after season, / winners have children, // losers die out. // Over one replayed week, / the colony beat holding. // Every birth, / trade / and death // is a receipt on-chain.",
   },
   {
     id: "wide", secs: 7, label: "LIVE ON THE DESK · THE WHOLE COLONY",
